@@ -2,3 +2,5 @@ fastapi[standard]
 pytest
 httpx
 sentence-transformers
+groq
+python-dotenv
