@@ -1,0 +1,9 @@
+filename,topic,coverage,primary_source
+01_database_indexing_guide.md,Database indexes,"PostgreSQL B-tree, GIN, GiST, BRIN, composite and partial indexes",https://www.postgresql.org/docs/current/indexes.html
+02_query_performance_and_explain.md,Query performance,"EXPLAIN plans, scans, joins, benchmarking",https://www.postgresql.org/docs/current/using-explain.html
+03_caching_patterns_guide.md,Caching patterns,"Cache-aside, write-through, TTL, invalidation, stampede",https://redis.io/docs/latest/develop/use-cases/cache-aside/
+04_redis_practical_reference.md,Redis reference,"Redis data structures, commands, failure handling",https://redis.io/docs/latest/commands/
+05_embeddings_and_vector_search.md,Embeddings and vector search,"Embedding pipeline, similarity, metadata, vector retrieval",https://developers.openai.com/api/docs/guides/embeddings
+06_document_chunking_for_rag.md,Document chunking,"Chunk size, overlap, structure-aware chunking, experiments",https://www.pinecone.io/learn/chunking-strategies/
+07_rag_retrieval_architecture.md,RAG architecture,"Ingestion to retrieval, hybrid search, authorization, citations",https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation
+08_rag_evaluation_checklist.md,RAG evaluation,"Precision@k, Recall@k, MRR, groundedness, citations, abstention",https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-evaluators/rag-evaluators
