@@ -1,0 +1,6 @@
+question_id,run,completion_reason,answer_complete,citation_format_valid,citations_supported,notes
+Q-013,1,stop,yes,yes,partial,"Recognized labels grouped at the end; authorization wording overstates metadata's role and ingestion-version detail is not explicit."
+Q-014,1,stop,yes,no,partial,"Uses grouped label [S1, S3] that the current checker does not recognize; S2 does not support the final comparison claim."
+Q-013,2,stop,yes,yes,partial,"Recognized labels appear at the end; the definition of ingestion version and some operational details are not explicit in the cited passages."
+Q-014,2,stop,yes,yes,partial,"S1 supports avoiding incompatible models and dimensions and using the expected metric; the blanket statement about all different models is broader than the source."
+Q-014,3,stop,yes,yes,partial,"S1 and S3 are valid labels; the answer generalizes from incompatible models to all different models."
