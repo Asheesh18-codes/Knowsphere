@@ -16,6 +16,9 @@ from app.document_service import list_documents
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from fastapi import File, UploadFile
+from app.indexing_service import MAX_FILE_BYTES, index_markdown_upload
+
 app = fastapi.FastAPI(title="KnowSphere API")
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
@@ -100,3 +103,35 @@ def ask_question(
             status_code=502,
             detail="The answer service could not complete the request.",
         )
+
+@app.post("/documents/upload", status_code=201)
+async def upload_document(
+    file: UploadFile = File(...),
+    model=Depends(get_embedding_model),
+):
+    try:
+        # Read one byte beyond the limit to detect oversized uploads.
+        content = await file.read(MAX_FILE_BYTES + 1)
+
+        result = index_markdown_upload(
+            filename=file.filename or "",
+            content=content,
+            model=model,
+        )
+
+        # Reload the searchable chunks on the next /ask request.
+        get_chunks.cache_clear()
+
+        return result
+
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+
+    except (OSError, KeyError):
+        raise HTTPException(
+            status_code=500,
+            detail="The document could not be indexed.",
+        )
+
+    finally:
+        await file.close()

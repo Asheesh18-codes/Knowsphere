@@ -4,3 +4,5 @@ httpx
 sentence-transformers
 groq
 python-dotenv
+pydantic
+python-multipart

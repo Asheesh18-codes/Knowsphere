@@ -55,7 +55,7 @@ function renderAnswerWithCitations(answer, sources) {
 
   // Preserve any remaining text after the last citation.
   answerElement.append(document.createTextNode(answer.slice(lastIndex)));
-};
+}
 
 
 form.addEventListener("submit", async (event) => {
@@ -168,3 +168,48 @@ async function loadDocuments() {
 }
 
 loadDocuments();
+
+const uploadForm = document.querySelector("#upload-form");
+const fileInput = document.querySelector("#document-file");
+const uploadButton = document.querySelector("#upload-button");
+const uploadStatus = document.querySelector("#upload-status");
+
+uploadForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const file = fileInput.files[0];
+
+  if (!file) {
+    uploadStatus.textContent = "Choose a Markdown file first.";
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("file", file);
+
+  uploadButton.disabled = true;
+  uploadStatus.textContent = "Uploading and indexing the document...";
+
+  try {
+    const response = await fetch("/documents/upload", {
+      method: "POST",
+      body: formData,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || "Upload failed.");
+    }
+
+    uploadStatus.textContent =
+      `${data.filename} is ready. Added ${data.chunks_added} chunks.`;
+
+    uploadForm.reset();
+    await loadDocuments();
+  } catch (error) {
+    uploadStatus.textContent = `Upload failed: ${error.message}`;
+  } finally {
+    uploadButton.disabled = false;
+  }
+});
