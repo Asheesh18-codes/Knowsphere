@@ -1,7 +1,84 @@
 import fastapi
+import os
+from functools import lru_cache
+from pathlib import Path
+
+from dotenv import load_dotenv
+from fastapi import Depends, FastAPI, HTTPException
+from groq import Groq, GroqError
+from pydantic import BaseModel, Field, field_validator
+
+from app.answer_service import generate_answer
+from app.embedding_service import load_embedding_model
+from app.search_service import load_embedded_chunks, search_chunks
 
 app = fastapi.FastAPI(title="KnowSphere API")
 
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=2000)
+    top_k: int = Field(default=5, ge=1, le=10)
+
+    @field_validator("question")
+    @classmethod
+    def question_must_not_be_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Question cannot be blank.")
+        return value
+
+@lru_cache(maxsize=1)
+def get_embedding_model():
+    """Load the model once per server process."""
+    return load_embedding_model()
+
+
+@lru_cache(maxsize=1)
+def get_chunks():
+    """Load the prepared chunks once per server process."""
+    return load_embedded_chunks()
+
+
+def get_groq_client():
+    """Load the local API key and create a Groq client."""
+    backend_dir = Path(__file__).resolve().parent.parent
+    load_dotenv(backend_dir / ".env")
+
+    if not os.environ.get("GROQ_API_KEY"):
+        raise HTTPException(
+            status_code=503,
+            detail="The answer service is not configured.",
+        )
+
+    return Groq()
+
+
+@app.post("/ask")
+def ask_question(
+    request: AskRequest,
+    model=Depends(get_embedding_model),
+    chunks=Depends(get_chunks),
+    client=Depends(get_groq_client),
+):
+    try:
+        results = search_chunks(
+            query=request.question,
+            model=model,
+            chunks=chunks,
+            top_k=request.top_k,
+        )
+
+        return generate_answer(
+            client=client,
+            question=request.question,
+            results=results,
+        )
+
+    except GroqError:
+        raise HTTPException(
+            status_code=502,
+            detail="The answer service could not complete the request.",
+        )
