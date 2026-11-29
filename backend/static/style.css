@@ -86,3 +86,21 @@ button:disabled {
 #status {
   min-height: 1.5rem;
 }
+
+.citation-link {
+  color: #2457c5;
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.citation-link:focus-visible {
+  outline: 2px solid #2457c5;
+  outline-offset: 2px;
+}
+
+.source:target {
+  background: #eef4ff;
+  outline: 2px solid #2457c5;
+  padding: 1rem;
+  border-radius: 6px;
+}

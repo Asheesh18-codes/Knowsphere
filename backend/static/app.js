@@ -10,6 +10,54 @@ const warningElement = document.querySelector("#citation-warning");
 const sourcesSection = document.querySelector("#sources-section");
 const sourcesElement = document.querySelector("#sources");
 
+
+function renderAnswerWithCitations(answer, sources) {
+  answerElement.replaceChildren();
+
+  // Only make labels clickable when the API returned a matching source.
+  const sourceLabels = new Set(sources.map((source) => source.label));
+
+  // Matches [S1] as well as grouped citations such as [S1, S3].
+  const citationPattern = /\[\s*(S\d+(?:\s*,\s*S\d+)*)\s*\]/g;
+  let lastIndex = 0;
+
+  for (const match of answer.matchAll(citationPattern)) {
+    // Preserve the ordinary answer text before the citation.
+    answerElement.append(document.createTextNode(
+      answer.slice(lastIndex, match.index)
+    ));
+
+    const labels = match[1].split(",").map((label) => label.trim());
+
+    answerElement.append(document.createTextNode("["));
+
+    labels.forEach((label, index) => {
+      if (index > 0) {
+        answerElement.append(document.createTextNode(", "));
+      }
+
+      if (sourceLabels.has(label)) {
+        const link = document.createElement("a");
+        link.href = `#source-${label}`;
+        link.textContent = label;
+        link.className = "citation-link";
+        link.setAttribute("aria-label", `Go to source ${label}`);
+        answerElement.append(link);
+      } else {
+        // Leave unknown labels as text so they don't link to a missing source.
+        answerElement.append(document.createTextNode(label));
+      }
+    });
+
+    answerElement.append(document.createTextNode("]"));
+    lastIndex = match.index + match[0].length;
+  }
+
+  // Preserve any remaining text after the last citation.
+  answerElement.append(document.createTextNode(answer.slice(lastIndex)));
+};
+
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -47,7 +95,7 @@ form.addEventListener("submit", async (event) => {
 
     const data = await response.json();
 
-    answerElement.textContent = data.answer;
+    renderAnswerWithCitations(data.answer, data.sources);
     answerSection.hidden = false;
 
     if (data.citation_warning) {
@@ -58,6 +106,7 @@ form.addEventListener("submit", async (event) => {
     for (const source of data.sources) {
       const article = document.createElement("article");
       article.className = "source";
+      article.id = `source-${source.label}`;
 
       const heading = document.createElement("h3");
       heading.textContent = `[${source.label}] ${source.filename} — ${source.heading}`;
