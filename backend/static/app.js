@@ -132,3 +132,39 @@ form.addEventListener("submit", async (event) => {
     submitButton.disabled = false;
   }
 });
+
+async function loadDocuments() {
+  const list = document.querySelector("#documents-list");
+  const status = document.querySelector("#documents-status");
+
+  list.replaceChildren();
+  status.textContent = "Loading documents...";
+
+  try {
+    const response = await fetch("/documents");
+
+    if (!response.ok) {
+      throw new Error(`Request failed with status ${response.status}.`);
+    }
+
+    const data = await response.json();
+
+    if (data.documents.length === 0) {
+      status.textContent = "No Markdown documents found.";
+      return;
+    }
+
+    for (const document of data.documents) {
+      const item = window.document.createElement("li");
+      item.textContent = document.filename;
+      list.append(item);
+    }
+
+    status.textContent = `${data.documents.length} documents found.`;
+  } catch (error) {
+    console.error(error);
+    status.textContent = "Could not load the document list.";
+  }
+}
+
+loadDocuments();

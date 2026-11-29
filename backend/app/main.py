@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field, field_validator
 from app.answer_service import generate_answer
 from app.embedding_service import load_embedding_model
 from app.search_service import load_embedded_chunks, search_chunks
+from app.document_service import list_documents
 
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -29,6 +30,11 @@ def home():
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
+
+@app.get("/documents")
+def get_documents():
+    return {"documents": list_documents()}
+
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
