@@ -1,0 +1,13 @@
+query,method,relevant_in_top_5,first_relevant_rank,notes
+"Which index is useful for JSONB?",semantic,yes,1,"GIN index section ranked first."
+"Which index is useful for JSONB?",keyword,yes,1,"GIN index section ranked first; Redis failure handling also appeared."
+"Which index is useful for JSONB?",hybrid,yes,1,"GIN index section ranked first; no rank improvement over semantic."
+"What does EXPLAIN ANALYZE show?",semantic,yes,1,"Verify section ranked first; tuning workflow absent from top five."
+"What does EXPLAIN ANALYZE show?",keyword,yes,1,"Tuning workflow ranked first and describes actual execution and I/O."
+"What does EXPLAIN ANALYZE show?",hybrid,yes,1,"Verify section ranked first; tuning workflow appeared at rank 3."
+"How can I find information by meaning?",semantic,yes,1,"Retrieval modes ranked first."
+"How can I find information by meaning?",keyword,no,,"Top five did not include the retrieval modes or embeddings sections."
+"How can I find information by meaning?",hybrid,yes,1,"Retrieval modes ranked first; embeddings section appeared at rank 4."
+"owner_id",semantic,yes,1,"SQL example ranked first; metadata-filter discussion ranked third."
+"owner_id",keyword,yes,1,"Both sections containing owner_id appeared."
+"owner_id",hybrid,yes,1,"SQL example and metadata-filter discussion ranked first and second."
