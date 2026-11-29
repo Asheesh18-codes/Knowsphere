@@ -1,0 +1,6 @@
+question_id,expected_passage_in_top_5,first_relevant_rank,answer_quality,citation_format_valid,citations_supported,notes
+Q-021,yes,1,good,yes,yes,"S1 directly states that an Index Only Scan can answer from the index when visibility information permits."
+Q-022,yes,1,good,yes,yes,"S1 directly describes retrieving a focused child chunk and providing its larger parent section as context."
+Q-023,yes,1,good,yes,yes,"S1-S2 support the abstention behavior and the Abstention evaluation check."
+Q-024,not applicable,,good,not applicable,not applicable,"Correctly states that the supplied passages do not specify a monthly hosting cost and uses no source citation."
+Q-025,yes,1,good,yes,yes,"S1-S2 support tunable chunk size and overlap, labelled comparison, retrieval, answer quality, latency, and token usage."
