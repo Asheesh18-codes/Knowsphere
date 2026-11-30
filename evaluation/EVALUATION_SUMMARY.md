@@ -30,6 +30,35 @@ A retrieval hit means at least one labelled relevant passage appeared
 in the top five. It does not guarantee that every passage needed for
 a complete answer was retrieved.
 
+## V2 development evaluation
+
+The V2 development set contained 20 questions: 17 answerable,
+one unanswerable, and two ambiguous.
+
+For the 17 answerable questions, all three retrieval methods returned
+at least one labelled relevant section in the top five for every question.
+
+| Method | Hit at 5 | First labelled section at rank 1 |
+|---|---:|---:|
+| Semantic | 17/17 | 13/17 |
+| Weighted hybrid | 17/17 | 17/17 |
+| Hybrid + reranker | 17/17 | 15/17 |
+
+Semantic-based answer generation produced 18 answers marked good and two
+marked partial. V2-012 omitted the query-embedding step despite retrieving
+the relevant passage. V2-019 gave general advice without clarifying the
+ambiguous request.
+
+The system appropriately abstained on the unanswerable V2-018 question.
+V2-020 received conditional guidance, while V2-019 needs improvement.
+
+Some answers used citation labels in a bracket format that the current
+checker and clickable links did not recognize, even when the cited
+passages supported the claims.
+
+This was a small, manually reviewed development set. Results depend on the
+current corpus and labels. The test split has not yet been evaluated.
+
 ## Improvements tested
 
 The answer instruction was updated to request citations beside factual
