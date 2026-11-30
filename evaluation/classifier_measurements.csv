@@ -1,0 +1,11 @@
+question_id,run,classification,elapsed_seconds,finish_reason,prompt_tokens,completion_tokens,total_tokens,error_type
+V2-019,1,AMBIGUOUS,0.816,stop,154,120,274,
+V2-019,2,AMBIGUOUS,0.561,stop,154,120,274,
+V2-020,1,AMBIGUOUS,0.578,stop,152,122,274,
+V2-020,2,AMBIGUOUS,0.472,stop,152,122,274,
+V2-001,1,CLEAR,0.500,stop,160,74,234,
+V2-001,2,CLEAR,0.840,stop,160,74,234,
+V2-010,1,CLEAR,0.513,stop,160,82,242,
+V2-010,2,CLEAR,0.458,stop,160,82,242,
+V2-018,1,CLEAR,0.346,stop,156,102,258,
+V2-018,2,CLEAR,0.525,stop,156,102,258,

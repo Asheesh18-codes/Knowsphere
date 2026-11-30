@@ -44,6 +44,17 @@ at least one labelled relevant section in the top five for every question.
 | Weighted hybrid | 17/17 | 17/17 |
 | Hybrid + reranker | 17/17 | 15/17 |
 
+### Ambiguity-check call metrics
+
+| Measure | Result |
+|---|---:|
+| Successful calls | 10/10 |
+| Median latency | 0.519 seconds |
+| Latency range | 0.346–0.840 seconds |
+| Average prompt tokens | 156.4 per call |
+| Average completion tokens | 100 per call |
+| Average total tokens | 256.4 per call |
+
 Semantic-based answer generation produced 18 answers marked good and two
 marked partial. V2-012 omitted the query-embedding step despite retrieving
 the relevant passage. V2-019 gave general advice without clarifying the
