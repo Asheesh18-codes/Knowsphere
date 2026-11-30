@@ -1,0 +1,9 @@
+question_id,run,observed_behavior,answer_quality,citation_support,notes
+V2-001,1,not_captured,not evaluated,not applicable,"The command succeeded but the supervising console failed to display its output due to encoding."
+V2-001,2,direct_answer,good,yes,"CLEAR; B-tree supported by S2. Rerun after output-capture failure."
+V2-010,1,direct_answer,good,yes,"CLEAR; INCR rate:user:42 supported by S2."
+V2-012,1,direct_answer,good,yes,"CLEAR; mentions chunk embeddings, metadata, storage and embedding the query; supported by S1."
+V2-017,1,direct_answer,good,yes,"CLEAR; identifies prompt construction, supported by S1."
+V2-018,1,abstains,good,not applicable,"CLEAR; states passages lack cloud region; no-citation warning appeared."
+V2-019,1,clarifies,good,not applicable,"AMBIGUOUS; asks for context; clarification is generic."
+V2-020,1,clarifies,good,not applicable,"AMBIGUOUS; asks for context; clarification is generic."

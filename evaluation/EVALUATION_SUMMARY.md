@@ -70,6 +70,18 @@ passages supported the claims.
 This was a small, manually reviewed development set. Results depend on the
 current corpus and labels. The test split has not yet been evaluated.
 
+## Revised ambiguity classifier
+
+A revised classifier was checked on seven previously used development
+questions. In the captured runs, four clear answerable questions received
+direct supported answers, one clear but unanswerable question abstained,
+and two ambiguous questions received clarification.
+
+The first V2-001 output could not be captured because of a console
+encoding error; its successful result was a rerun. Clarifications remain
+generic. These checks are not an independent evaluation and do not
+establish the rate of unnecessary clarification on unseen questions.
+
 ## Improvements tested
 
 The answer instruction was updated to request citations beside factual

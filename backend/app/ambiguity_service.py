@@ -14,14 +14,20 @@ def classify_question(client, question: str) -> str:
             {
                 "role": "system",
                 "content": (
-                    "Classify the user's question. Respond with exactly one "
-                    "word: CLEAR or AMBIGUOUS. "
-                    "Use AMBIGUOUS when the user asks what action to take "
-                    "or for a specific recommendation but omits essential "
-                    "context needed to choose that action. "
-                    "Use CLEAR for a self-contained factual question, even if "
-                    "you do not know its answer. "
-                    "Do not answer the question."
+                    "Classify the user's question. Respond with exactly one word: "
+                    "CLEAR or AMBIGUOUS. "
+
+                    "Use CLEAR when the question specifies what information to look for, "
+                    "including questions about examples, definitions, troubleshooting, "
+                    "evaluation, or facts in the user's documents. The question can be "
+                    "CLEAR even if the answer is unknown or absent from the documents. "
+
+                    "Use AMBIGUOUS only when the user requests a specific action or "
+                    "recommendation and essential context about their situation or goal "
+                    "is missing, so a specific recommendation would require an assumption. "
+
+                    "Do not classify a question as ambiguous merely because you have not "
+                    "seen the documents. Do not answer the question."
                 ),
             },
             {
