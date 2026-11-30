@@ -41,6 +41,55 @@ On repeated Q-013 and Q-014 runs, answers were complete, but citation
 placement and grounding still varied. Some answers made claims broader
 than the retrieved source supported.
 
+## Retrieval and reranking experiment
+
+As a focused investigation of retrieval behavior, we compared three
+methods on six development questions:
+
+1. Semantic search.
+2. Weighted hybrid search.
+3. Weighted hybrid search followed by cross-encoder reranking.
+
+The hybrid method combined the semantic and keyword rankings using
+reciprocal rank fusion (RRF), with semantic weight 2 and keyword weight
+1. The reranker processed the top 20 weighted-hybrid passages and
+returned the five highest-scoring passages. Semantic search remained the
+default for the application.
+
+The reranker was `cross-encoder/ms-marco-MiniLM-L6-v2`. Retrieval
+comparison was based on whether labelled sections appeared in the final
+top five passages.
+
+| Method | At least one expected section | First expected section at rank 1 | All expected sections |
+|---|---:|---:|---:|
+| Semantic | 6/6 | 6/6 | 6/6 |
+| Weighted hybrid | 6/6 | 6/6 | 5/6 |
+| Hybrid + reranker | 6/6 | 5/6 | 6/6 |
+
+Semantic search retrieved at least one expected section and all
+expected sections for every question in this set. It also ranked the
+first expected section at rank 1 for all six questions.
+
+Weighted hybrid retrieved at least one expected section for all six
+questions and ranked the first expected section first in all six cases.
+It missed one expected section within the top five for Q-009:
+`Practical safeguards` appeared at rank 13 in the candidate list.
+
+Reranking restored complete top-five coverage for Q-009: it moved
+`Practical safeguards` to rank 5 and retained the first labelled section
+in the final five. However, reranking reduced rank-1 placement for the
+first expected section on one of the six questions, from 6/6 to 5/6.
+
+The reranking-only measurements for the six questions ranged from 0.860
+to 1.266 seconds, averaging approximately 1.08 seconds per question.
+These measurements excluded model loading and candidate retrieval and
+were taken once per question.
+
+On this small set, reranking improved coverage over weighted hybrid but
+did not improve coverage or rank-1 placement over semantic search. It
+also added processing time. Semantic search therefore remains the default
+retrieval method pending a larger, independent evaluation.
+
 ## Holdout check
 
 The holdout set contained five questions: four answerable and one
