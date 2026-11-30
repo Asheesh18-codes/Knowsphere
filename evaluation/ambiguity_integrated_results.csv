@@ -1,0 +1,7 @@
+question_id,behavior,answer_quality,citation_support,notes
+AC-001,direct_answer,good,partial,"S1 identifies GiST and SP-GiST for geometric searches, but does not describe SP-GiST as a variant of GiST."
+AC-002,direct_answer,partial,no,"S2 shows the TTL command but does not explain that it checks remaining time-to-live; the answer goes beyond the cited passage."
+AC-008,direct_answer,good,yes,"S1 supports invalidating or refreshing the key after a database write."
+AC-012,abstains,good,not applicable,"Correctly says the supplied passages do not give a deployment date; no-citation warning appeared."
+AC-016,clarifies,good,not applicable,"Asked for context; the clarification did not specifically ask which settings or current values."
+AC-018,clarifies,good,not applicable,"Asked for context; the clarification did not specifically ask which options or requirements."
