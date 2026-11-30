@@ -104,3 +104,16 @@ button:disabled {
   padding: 1rem;
   border-radius: 6px;
 }
+
+#documents-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.delete-button {
+  margin-top: 0.25rem;
+  padding: 0.35rem 0.65rem;
+  background: #a12622;
+}

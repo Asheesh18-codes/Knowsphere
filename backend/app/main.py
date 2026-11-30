@@ -18,6 +18,11 @@ from fastapi.staticfiles import StaticFiles
 
 from fastapi import File, UploadFile
 from app.indexing_service import MAX_FILE_BYTES, index_markdown_upload
+from app.indexing_service import (
+    MAX_FILE_BYTES,
+    delete_indexed_document,
+    index_markdown_upload,
+)
 
 app = fastapi.FastAPI(title="KnowSphere API")
 
@@ -135,3 +140,23 @@ async def upload_document(
 
     finally:
         await file.close()
+
+
+@app.delete("/documents/{filename}")
+def delete_document(filename: str):
+    try:
+        result = delete_indexed_document(filename)
+        get_chunks.cache_clear()
+        return result
+
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+
+    except OSError as error:
+        raise HTTPException(
+            status_code=500,
+            detail="The document could not be deleted.",
+        ) from error

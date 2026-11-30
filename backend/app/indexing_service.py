@@ -14,6 +14,7 @@ from app.section_splitter import split_markdown_sections
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 DOCUMENTS_DIR = PROJECT_ROOT / "knowledge_base_docs"
 INDEX_PATH = PROJECT_ROOT / "backend" / "data" / "embedded_chunks.json"
+DELETED_DOCUMENTS_DIR = PROJECT_ROOT / "backend" / "data" / "deleted_documents"
 
 MAX_FILE_BYTES = 1_000_000
 FILENAME_PATTERN = re.compile(r"^\d{2}_[A-Za-z0-9_-]+\.md$")
@@ -138,4 +139,94 @@ def index_markdown_upload(
         "filename": filename,
         "status": "ready",
         "chunks_added": len(new_chunks),
+    }
+
+def delete_indexed_document(filename: str) -> dict:
+    """Remove a document from the active collection and search index."""
+    if not FILENAME_PATTERN.fullmatch(filename):
+        raise ValueError("Invalid document filename.")
+
+    target = DOCUMENTS_DIR / filename
+
+    with UPLOAD_LOCK:
+        if not target.is_file():
+            raise FileNotFoundError("Document not found.")
+
+        if not INDEX_PATH.is_file():
+            raise ValueError("The embedding index was not found.")
+
+        chunks = json.loads(INDEX_PATH.read_text(encoding="utf-8"))
+
+        if not isinstance(chunks, list):
+            raise ValueError("The embedding index is invalid.")
+
+        remaining = [
+            chunk for chunk in chunks
+            if chunk.get("filename") != filename
+        ]
+
+        removed_count = len(chunks) - len(remaining)
+
+        if removed_count == 0:
+            raise ValueError(
+                "No indexed chunks were found for this document. "
+                "The file was not deleted."
+            )
+
+        # Your current search loader and upload service expect a non-empty index.
+        if not remaining:
+            raise ValueError(
+                "Cannot delete the last indexed document yet."
+            )
+
+        DELETED_DOCUMENTS_DIR.mkdir(parents=True, exist_ok=True)
+
+        # Use a unique backup name so a previous deleted file isn't overwritten.
+        with tempfile.NamedTemporaryFile(
+            dir=DELETED_DOCUMENTS_DIR,
+            prefix=f"{target.stem}_",
+            suffix=".md",
+            delete=False,
+        ) as backup_file:
+            backup_path = Path(backup_file.name)
+
+        temporary_index = None
+        moved_to_backup = False
+
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                encoding="utf-8",
+                dir=INDEX_PATH.parent,
+                suffix=".tmp",
+                delete=False,
+            ) as temp_file:
+                temporary_index = Path(temp_file.name)
+                json.dump(remaining, temp_file, ensure_ascii=False)
+
+            # Move the source file out of the active document folder.
+            os.replace(target, backup_path)
+            moved_to_backup = True
+
+            try:
+                # Replace the index only after the new version is fully written.
+                os.replace(temporary_index, INDEX_PATH)
+            except OSError:
+                # Restore the document if the index replacement fails.
+                os.replace(backup_path, target)
+                moved_to_backup = False
+                raise
+
+        finally:
+            if temporary_index is not None and temporary_index.exists():
+                temporary_index.unlink()
+
+            # Remove the empty placeholder if the source was never moved.
+            if not moved_to_backup and backup_path.exists():
+                backup_path.unlink()
+
+    return {
+        "filename": filename,
+        "chunks_removed": removed_count,
+        "status": "deleted",
     }

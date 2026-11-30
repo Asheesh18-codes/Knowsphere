@@ -156,9 +156,52 @@ async function loadDocuments() {
 
     for (const document of data.documents) {
       const item = window.document.createElement("li");
-      item.textContent = document.filename;
-      list.append(item);
-    }
+
+      const filename = window.document.createElement("span");
+      filename.textContent = document.filename;
+
+      const button = window.document.createElement("button");
+      button.type = "button";
+      button.textContent = "Delete";
+      button.className = "delete-button";
+      button.setAttribute("aria-label", `Delete ${document.filename}`);
+
+      button.addEventListener("click", async () => {
+        const confirmed = window.confirm(
+          `Delete ${document.filename} from the knowledge base and search index?`
+        );
+
+        if (!confirmed) {
+          return;
+        }
+
+        button.disabled = true;
+        status.textContent = `Deleting ${document.filename}...`;
+
+        try {
+          const response = await fetch(
+            `/documents/${encodeURIComponent(document.filename)}`,
+            { method: "DELETE" }
+          );
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.detail || "Deletion failed.");
+          }
+
+          await loadDocuments();
+          status.textContent =
+            `Deleted ${result.filename}; removed ${result.chunks_removed} chunks.`;
+          } catch (error) {
+            status.textContent = `Deletion failed: ${error.message}`;
+            button.disabled = false;
+          }
+        });
+
+        item.append(filename, button);
+        list.append(item);
+      }
 
     status.textContent = `${data.documents.length} documents found.`;
   } catch (error) {
