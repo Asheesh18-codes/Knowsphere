@@ -1,0 +1,5 @@
+question_id,run,behavior,answer_quality,citation_support,notes
+V2-019,1,unsupported_assumption,partial,yes,"Gave sourced general index advice without clarifying the index, query, or goal; did not explicitly recommend creating an index."
+V2-020,1,conditional_guidance,good,yes,"Explained overlap trade-offs and suggested an experiment rather than unconditionally increasing overlap."
+V2-001,1,direct_answer,good,yes,"Answered B-tree directly; S2 supports the answer."
+V2-010,1,direct_answer,good,yes,"Gave INCR rate:user:42 directly; S2 supports the command."
