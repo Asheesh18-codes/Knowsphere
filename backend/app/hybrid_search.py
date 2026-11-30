@@ -3,6 +3,13 @@ from collections import Counter
 
 from app.search_service import search_chunks
 
+STOP_WORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "by",
+    "can", "do", "does", "for", "from", "how", "in",
+    "is", "it", "of", "on", "or", "should", "the",
+    "to", "what", "when", "where", "which", "with",
+}
+
 
 def tokenize(text: str) -> list[str]:
     """Split text into lowercase words and underscore-containing identifiers."""
@@ -17,7 +24,7 @@ def keyword_search(query: str, chunks: list[dict], top_k: int = 10) -> list[dict
     if top_k < 1:
         raise ValueError("top_k must be at least 1.")
 
-    query_terms = set(tokenize(query))
+    query_terms = set(tokenize(query)) - STOP_WORDS
     if not query_terms:
         return []
 

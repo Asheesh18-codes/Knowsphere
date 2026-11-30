@@ -44,3 +44,31 @@ def test_keyword_search_returns_empty_when_nothing_matches():
     chunks = [make_chunk("first", "Database indexes")]
 
     assert keyword_search("nonexistentterm", chunks) == []
+
+def test_keyword_search_ignores_common_query_words():
+    chunks = [
+        make_chunk("relevant", "GIN is useful for JSONB."),
+        make_chunk("unrelated", "The application is ready for use."),
+    ]
+
+    results = keyword_search("What is useful for JSONB?", chunks)
+
+    assert results[0]["chunk_id"] == "relevant"
+    assert all(result["chunk_id"] != "unrelated" for result in results)
+
+
+def test_keyword_search_returns_empty_for_only_stop_words():
+    chunks = [make_chunk("first", "The document is ready.")]
+
+    assert keyword_search("what is the", chunks) == []
+
+
+def test_keyword_search_keeps_underscore_identifiers():
+    chunks = [
+        make_chunk("relevant", "Filter documents by owner_id."),
+        make_chunk("unrelated", "This document discusses caching."),
+    ]
+
+    results = keyword_search("owner_id", chunks)
+
+    assert [result["chunk_id"] for result in results] == ["relevant"]
