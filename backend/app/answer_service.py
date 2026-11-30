@@ -20,6 +20,25 @@ def extract_citation_labels(answer: str) -> set[str]:
 
     return labels
 
+
+def normalize_citations(answer: str) -> str:
+    """Normalize supported source-label brackets and spacing."""
+    pattern = re.compile(
+        r"(?:"
+        r"\[\s*(S\d+(?:\s*,\s*S\d+)*)\s*\]"
+        r"|"
+        r"【\s*(S\d+(?:\s*,\s*S\d+)*)\s*】"
+        r")"
+    )
+
+    def replace_citation(match):
+        group = match.group(1) or match.group(2)
+        labels = [label.strip() for label in group.split(",")]
+        return f"[{', '.join(labels)}]"
+
+    return pattern.sub(replace_citation, answer)
+
+
 def generate_answer(client, question: str, results: list[dict]) -> dict:
     """Generate an answer from retrieved passages and retain their sources."""
     if not question.strip():
@@ -90,6 +109,13 @@ def generate_answer(client, question: str, results: list[dict]) -> dict:
 
     print(f"Completion reason: {response.choices[0].finish_reason}")
     answer = response.choices[0].message.content
+
+    if not answer or not answer.strip():
+        raise ValueError("Groq returned an empty answer.")
+
+    answer = normalize_citations(answer)
+
+    cited_labels = extract_citation_labels(answer)
     if not answer or not answer.strip():
         raise ValueError("Groq returned an empty answer.")
 

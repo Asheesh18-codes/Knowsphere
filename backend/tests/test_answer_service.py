@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from app.answer_service import generate_answer,extract_citation_labels
+from app.answer_service import generate_answer,extract_citation_labels,normalize_citations
 
 
 class FakeCompletions:
@@ -139,4 +139,89 @@ def test_accepts_group_when_all_labels_exist():
 
     output = generate_answer(client, "A question", results)
 
+    assert output["citation_warning"] is None
+
+
+def test_normalizes_supported_citation_formats():
+    answer = (
+        "First 【S1】. Second 【 S2, S3 】. "
+        "Third [ S4 , S5 ]. Ordinary text 【example】."
+    )
+
+    assert normalize_citations(answer) == (
+        "First [S1]. Second [S2, S3]. "
+        "Third [S4, S5]. Ordinary text 【example】."
+    )
+
+
+def test_normalizes_alternate_brackets_and_warns_for_unknown_label():
+    class FakeAlternateCitationCompletions:
+        def create(self, **kwargs):
+            return SimpleNamespace(
+                choices=[
+                    SimpleNamespace(
+                        message=SimpleNamespace(
+                            content="A claim with sources 【S1, S9】."
+                        ),
+                        finish_reason="stop",
+                    )
+                ]
+            )
+
+    client = SimpleNamespace(
+        chat=SimpleNamespace(
+            completions=FakeAlternateCitationCompletions()
+        )
+    )
+
+    results = [
+        {
+            "chunk_id": "chunk-1",
+            "filename": "notes.md",
+            "heading": "Notes",
+            "text": "A source passage.",
+            "score": 0.9,
+        }
+    ]
+
+    output = generate_answer(client, "A question", results)
+
+    assert output["answer"] == "A claim with sources [S1, S9]."
+    assert output["citation_warning"] is not None
+    assert "S9" in output["citation_warning"]
+
+
+def test_normalized_known_label_has_no_citation_warning():
+    class FakeAlternateCitationCompletions:
+        def create(self, **kwargs):
+            return SimpleNamespace(
+                choices=[
+                    SimpleNamespace(
+                        message=SimpleNamespace(
+                            content="A supported claim 【S1】."
+                        ),
+                        finish_reason="stop",
+                    )
+                ]
+            )
+
+    client = SimpleNamespace(
+        chat=SimpleNamespace(
+            completions=FakeAlternateCitationCompletions()
+        )
+    )
+
+    results = [
+        {
+            "chunk_id": "chunk-1",
+            "filename": "notes.md",
+            "heading": "Notes",
+            "text": "A supporting passage.",
+            "score": 0.9,
+        }
+    ]
+
+    output = generate_answer(client, "A question", results)
+
+    assert output["answer"] == "A supported claim [S1]."
     assert output["citation_warning"] is None
