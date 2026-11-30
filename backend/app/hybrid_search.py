@@ -60,20 +60,29 @@ def fuse_rankings(
     rankings: list[list[dict]],
     top_k: int = 5,
     rank_constant: int = 60,
+    weights: list[float] | None = None,
 ) -> list[dict]:
-    """Combine ranked lists using reciprocal rank fusion."""
+    """Combine ranked lists using weighted reciprocal rank fusion."""
     if top_k < 1 or rank_constant < 1:
         raise ValueError("top_k and rank_constant must be at least 1.")
 
+    if weights is None:
+        weights = [1.0] * len(rankings)
+
+    if len(weights) != len(rankings):
+        raise ValueError("Provide one weight for each ranking.")
+
+    if any(weight < 0 for weight in weights) or not any(weights):
+        raise ValueError("Weights must be non-negative and not all zero.")
+
     combined = {}
 
-    for ranking in rankings:
+    for ranking, weight in zip(rankings, weights):
         seen_in_ranking = set()
 
         for rank, result in enumerate(ranking, start=1):
             chunk_id = result["chunk_id"]
 
-            # Count a chunk at most once per ranking.
             if chunk_id in seen_in_ranking:
                 continue
             seen_in_ranking.add(chunk_id)
@@ -84,7 +93,7 @@ def fuse_rankings(
                     "score": 0.0,
                 }
 
-            combined[chunk_id]["score"] += 1 / (rank_constant + rank)
+            combined[chunk_id]["score"] += weight / (rank_constant + rank)
 
     return sorted(
         combined.values(),
@@ -119,4 +128,5 @@ def hybrid_search(
     return fuse_rankings(
         [semantic_results, keyword_results],
         top_k=top_k,
+        weights=[2.0, 1.0],
     )

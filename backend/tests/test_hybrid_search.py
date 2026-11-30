@@ -1,5 +1,5 @@
 from app.hybrid_search import fuse_rankings, keyword_search
-
+import pytest
 
 def make_chunk(chunk_id, text):
     return {
@@ -72,3 +72,27 @@ def test_keyword_search_keeps_underscore_identifiers():
     results = keyword_search("owner_id", chunks)
 
     assert [result["chunk_id"] for result in results] == ["relevant"]
+
+
+def test_fusion_rejects_wrong_number_of_weights():
+    first = make_chunk("first", "A passage")
+
+    with pytest.raises(ValueError, match="one weight for each ranking"):
+        fuse_rankings([[first]], weights=[2.0, 1.0])
+
+def test_weights_change_the_relative_fusion_scores():
+    semantic_only = make_chunk("semantic-only", "Semantic passage")
+    keyword_only = make_chunk("keyword-only", "Keyword passage")
+
+    results = fuse_rankings(
+        [
+            [semantic_only],
+            [keyword_only],
+        ],
+        top_k=2,
+        weights=[2.0, 1.0],
+    )
+
+    assert results[0]["chunk_id"] == "semantic-only"
+    assert results[0]["score"] == pytest.approx(2 / 61)
+    assert results[1]["score"] == pytest.approx(1 / 61)
