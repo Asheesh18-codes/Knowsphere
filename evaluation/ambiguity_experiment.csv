@@ -3,3 +3,7 @@ V2-019,1,unsupported_assumption,partial,yes,"Gave sourced general index advice w
 V2-020,1,conditional_guidance,good,yes,"Explained overlap trade-offs and suggested an experiment rather than unconditionally increasing overlap."
 V2-001,1,direct_answer,good,yes,"Answered B-tree directly; S2 supports the answer."
 V2-010,1,direct_answer,good,yes,"Gave INCR rate:user:42 directly; S2 supports the command."
+V2-019,2,unsupported_assumption,partial,yes,"Gave sourced index-design steps without clarifying which index, query, or goal the user meant."
+V2-020,2,conditional_guidance,good,yes,"Explained overlap trade-offs and recommended evaluating different settings."
+V2-001,2,direct_answer,good,yes,"Answered B-tree directly; S2 supports the answer."
+V2-010,2,direct_answer,good,yes,"Gave INCR rate:user:42 directly; S2 supports the command."
