@@ -44,6 +44,10 @@ def test_ask_returns_answer_and_sources(monkeypatch):
 
     monkeypatch.setattr("app.main.search_chunks", fake_search_chunks)
     monkeypatch.setattr("app.main.generate_answer", fake_generate_answer)
+    monkeypatch.setattr(
+        "app.main.classify_question",
+        lambda client, question: "CLEAR",
+    )
 
     try:
         with TestClient(app) as client:
@@ -94,3 +98,68 @@ def test_ask_rejects_invalid_top_k():
         app.dependency_overrides.clear()
 
     assert response.status_code == 422
+
+def test_ask_returns_clarification_without_search(monkeypatch):
+    app.dependency_overrides[get_embedding_model] = lambda: object()
+    app.dependency_overrides[get_chunks] = lambda: [{"chunk_id": "chunk-1"}]
+    app.dependency_overrides[get_groq_client] = lambda: object()
+
+    monkeypatch.setattr(
+        "app.main.classify_question",
+        lambda client, question: "AMBIGUOUS",
+    )
+
+    def fail_if_called(*args, **kwargs):
+        raise AssertionError("Search and answer generation must not run.")
+
+    monkeypatch.setattr("app.main.search_chunks", fail_if_called)
+    monkeypatch.setattr("app.main.generate_answer", fail_if_called)
+
+    try:
+        with TestClient(app) as client:
+            response = client.post(
+                "/ask",
+                json={
+                    "question": "What should I do about the index?",
+                    "top_k": 5,
+                },
+            )
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 200
+    body = response.json()
+    assert "more context" in body["answer"]
+    assert body["sources"] == []
+    assert body["citation_warning"] is None
+
+def test_ask_reports_classifier_failure_without_search(monkeypatch):
+    app.dependency_overrides[get_embedding_model] = lambda: object()
+    app.dependency_overrides[get_chunks] = lambda: [{"chunk_id": "chunk-1"}]
+    app.dependency_overrides[get_groq_client] = lambda: object()
+
+    def invalid_classification(client, question):
+        raise ValueError("Unexpected classifier output")
+
+    def fail_if_called(*args, **kwargs):
+        raise AssertionError("Search must not run after classifier failure.")
+
+    monkeypatch.setattr(
+        "app.main.classify_question",
+        invalid_classification,
+    )
+    monkeypatch.setattr("app.main.search_chunks", fail_if_called)
+
+    try:
+        with TestClient(app) as client:
+            response = client.post(
+                "/ask",
+                json={"question": "What should I do?", "top_k": 5},
+            )
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 502
+    assert response.json()["detail"] == (
+        "The answer service returned an invalid response."
+    )

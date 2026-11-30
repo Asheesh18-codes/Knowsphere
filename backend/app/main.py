@@ -23,6 +23,8 @@ from app.indexing_service import (
     delete_indexed_document,
     index_markdown_upload,
 )
+from app.ambiguity_service import classify_question
+
 
 app = fastapi.FastAPI(title="KnowSphere API")
 
@@ -83,6 +85,7 @@ def get_groq_client():
 
 
 @app.post("/ask")
+@app.post("/ask")
 def ask_question(
     request: AskRequest,
     model=Depends(get_embedding_model),
@@ -90,6 +93,19 @@ def ask_question(
     client=Depends(get_groq_client),
 ):
     try:
+        classification = classify_question(client, request.question)
+
+        if classification == "AMBIGUOUS":
+            return {
+                "answer": (
+                    "Could you share more context about your current setup, "
+                    "your goal, and the problem you are trying to solve? "
+                    "Please include that context in a new question."
+                ),
+                "sources": [],
+                "citation_warning": None,
+            }
+
         results = search_chunks(
             query=request.question,
             model=model,
@@ -103,11 +119,17 @@ def ask_question(
             results=results,
         )
 
-    except GroqError:
+    except GroqError as error:
         raise HTTPException(
             status_code=502,
             detail="The answer service could not complete the request.",
-        )
+        ) from error
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=502,
+            detail="The answer service returned an invalid response.",
+        ) from error
 
 @app.post("/documents/upload", status_code=201)
 async def upload_document(
