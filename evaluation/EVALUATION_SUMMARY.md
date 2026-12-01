@@ -6,6 +6,18 @@ This evaluation checks whether KnowSphere can retrieve useful passages,
 answer questions using the supplied documents, and provide inspectable
 citations.
 
+## Citation policy for introductory summaries
+
+- A factual introductory sentence must include an associated citation.
+- A non-factual transition, such as "The notes describe two checks:",
+  used only as an introduction, does not need a citation.
+- Each factual bullet or paragraph must have a citation supporting its claim.
+- A grouped citation is acceptable when the cited passages together support
+  the associated claims.
+- Citations on later bullets do not automatically cite an earlier factual
+  introductory sentence.
+- An uncited plain abstention is assessed separately from factual claims.
+
 ## System evaluated
 
 - Corpus: eight Markdown documents about backend engineering and RAG.

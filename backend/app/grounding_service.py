@@ -61,6 +61,10 @@ def review_grounding(client, answer: str, sources: list[dict]) -> str:
                     "A grouped citation can support a combined claim when the cited passages "
                     "together support its parts. Do not require each passage in the group to "
                     "repeat every fact. "
+                    "A factual introductory sentence must have its own associated citation; "
+                    "citations on later bullets do not automatically cite it. "
+                    "A non-factual transition such as 'Here is the distinction:' does not "
+                    "require a citation. "
                 ),
             },
             {

@@ -1,0 +1,54 @@
+[
+  {
+    "case_id": "CI-001",
+    "description": "Factual introduction has its own citation",
+    "answer": "The checklist treats relevance and citation correctness as separate checks. [S1]\n\n- Relevance asks whether the answer addresses the question. [S1]\n- Citation correctness asks whether citations point to supporting passages. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "Relevance: Does the answer address the question?\nCitation correctness: Do citations point to the passages that support the claims?"
+      }
+    ],
+    "expected": "SUPPORTED"
+  },
+  {
+    "case_id": "CI-002",
+    "description": "Factual introduction is not cited",
+    "answer": "The checklist treats relevance and citation correctness as separate checks.\n\n- Relevance asks whether the answer addresses the question. [S1]\n- Citation correctness asks whether citations point to supporting passages. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "Relevance: Does the answer address the question?\nCitation correctness: Do citations point to the passages that support the claims?"
+      }
+    ],
+    "expected": "NEEDS_REVIEW"
+  },
+  {
+    "case_id": "CI-003",
+    "description": "Non-factual transition has no citation",
+    "answer": "Here's the distinction:\n\n- Relevance asks whether the answer addresses the question. [S1]\n- Citation correctness asks whether citations point to supporting passages. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "Relevance: Does the answer address the question?\nCitation correctness: Do citations point to the passages that support the claims?"
+      }
+    ],
+    "expected": "SUPPORTED"
+  },
+  {
+    "case_id": "CI-004",
+    "description": "Factual introduction uses a grouped citation",
+    "answer": "The notes describe two retrieval approaches with different strengths. [S1, S2]\n\n- Keyword search is strong for exact terms. [S1]\n- Vector search is strong for paraphrases. [S2]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "Keyword search: Strong for exact terms, IDs, error codes, and names."
+      },
+      {
+        "label": "S2",
+        "text": "Vector search: Strong for semantic similarity and paraphrases."
+      }
+    ],
+    "expected": "SUPPORTED"
+  }
+]
