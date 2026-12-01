@@ -54,7 +54,7 @@ def review_grounding(client, answer: str, sources: list[dict]) -> str:
             },
         ],
         temperature=0,
-        max_completion_tokens=500,
+        max_completion_tokens=1500,
     )
 
     content = response.choices[0].message.content
