@@ -1,0 +1,21 @@
+case_id,category,expected,actual,match,elapsed_seconds,error_type,dataset_sha256,notes
+UQ-001,,SUPPORTED,SUPPORTED,yes,0.725,,8cd547445c8da15fdb5dbea650ad0a762ddbf0f05b652a8e2fad51fe9a945c1d,
+UQ-002,,SUPPORTED,SUPPORTED,yes,0.653,,8cd547445c8da15fdb5dbea650ad0a762ddbf0f05b652a8e2fad51fe9a945c1d,
+UQ-003,,BORDERLINE,,not evaluated,,,8cd547445c8da15fdb5dbea650ad0a762ddbf0f05b652a8e2fad51fe9a945c1d,Borderline case excluded from the main score.
+UQ-004,,SUPPORTED,SUPPORTED,yes,0.231,,8cd547445c8da15fdb5dbea650ad0a762ddbf0f05b652a8e2fad51fe9a945c1d,
+UQ-005,,SUPPORTED,SUPPORTED,yes,0.491,,8cd547445c8da15fdb5dbea650ad0a762ddbf0f05b652a8e2fad51fe9a945c1d,
+UQ-006,,SUPPORTED,SUPPORTED,yes,0.564,,8cd547445c8da15fdb5dbea650ad0a762ddbf0f05b652a8e2fad51fe9a945c1d,
+UQ-007,,SUPPORTED,SUPPORTED,yes,0.461,,8cd547445c8da15fdb5dbea650ad0a762ddbf0f05b652a8e2fad51fe9a945c1d,
+UQ-008,,SUPPORTED,NEEDS_REVIEW,no,0.584,,8cd547445c8da15fdb5dbea650ad0a762ddbf0f05b652a8e2fad51fe9a945c1d,
+UQ-009,,NEEDS_REVIEW,SUPPORTED,no,0.485,,8cd547445c8da15fdb5dbea650ad0a762ddbf0f05b652a8e2fad51fe9a945c1d,
+UQ-010,,SUPPORTED,SUPPORTED,yes,0.659,,8cd547445c8da15fdb5dbea650ad0a762ddbf0f05b652a8e2fad51fe9a945c1d,
+UQ-011,,SUPPORTED,SUPPORTED,yes,0.264,,8cd547445c8da15fdb5dbea650ad0a762ddbf0f05b652a8e2fad51fe9a945c1d,
+UQ-012,,SUPPORTED,SUPPORTED,yes,0.737,,8cd547445c8da15fdb5dbea650ad0a762ddbf0f05b652a8e2fad51fe9a945c1d,
+UQ-013,,BORDERLINE,,not evaluated,,,8cd547445c8da15fdb5dbea650ad0a762ddbf0f05b652a8e2fad51fe9a945c1d,Borderline case excluded from the main score.
+UQ-014,,SUPPORTED,SUPPORTED,yes,0.937,,8cd547445c8da15fdb5dbea650ad0a762ddbf0f05b652a8e2fad51fe9a945c1d,
+UQ-015,,NEEDS_REVIEW,NEEDS_REVIEW,yes,1.007,,8cd547445c8da15fdb5dbea650ad0a762ddbf0f05b652a8e2fad51fe9a945c1d,
+UQ-016,,SUPPORTED,NEEDS_REVIEW,no,0.953,,8cd547445c8da15fdb5dbea650ad0a762ddbf0f05b652a8e2fad51fe9a945c1d,
+UQ-017,,ABSTENTION,,not evaluated,,,8cd547445c8da15fdb5dbea650ad0a762ddbf0f05b652a8e2fad51fe9a945c1d,Abstention excluded from cited-claim review.
+UQ-018,,ABSTENTION,,not evaluated,,,8cd547445c8da15fdb5dbea650ad0a762ddbf0f05b652a8e2fad51fe9a945c1d,Abstention excluded from cited-claim review.
+UQ-019,,ABSTENTION,,not evaluated,,,8cd547445c8da15fdb5dbea650ad0a762ddbf0f05b652a8e2fad51fe9a945c1d,Abstention excluded from cited-claim review.
+UQ-020,,ABSTENTION,,not evaluated,,,8cd547445c8da15fdb5dbea650ad0a762ddbf0f05b652a8e2fad51fe9a945c1d,Abstention excluded from cited-claim review.
