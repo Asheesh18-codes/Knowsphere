@@ -1,0 +1,82 @@
+[
+  {
+    "case_id": "G-001",
+    "description": "Supported factual claim",
+    "answer": "B-tree is the default choice. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "B-tree: Default choice; equality, range comparisons, sorting, and prefix-like ordered access."
+      }
+    ],
+    "expected": "SUPPORTED"
+  },
+  {
+    "case_id": "G-002",
+    "description": "Claim adds a detail absent from the cited passage",
+    "answer": "The TTL command checks the remaining time-to-live of the key. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "Commands to know:\nSET cache:doc:123 value EX 300\nTTL cache:doc:123"
+      }
+    ],
+    "expected": "NEEDS_REVIEW"
+  },
+  {
+    "case_id": "G-003",
+    "description": "Correct fact cited to a passage that does not support it",
+    "answer": "B-tree is the default index type. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "Indexes consume storage and add work to INSERT, UPDATE, and DELETE operations."
+      },
+      {
+        "label": "S2",
+        "text": "B-tree: Default choice; equality and range comparisons."
+      }
+    ],
+    "expected": "NEEDS_REVIEW"
+  },
+  {
+    "case_id": "G-004",
+    "description": "Grouped citations support two claims",
+    "answer": "Indexes can speed up selected reads but add write overhead. [S1, S2]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "An index can speed up selected reads."
+      },
+      {
+        "label": "S2",
+        "text": "An index adds work to INSERT, UPDATE, and DELETE operations."
+      }
+    ],
+    "expected": "SUPPORTED"
+  },
+  {
+    "case_id": "G-005",
+    "description": "Unknown citation label",
+    "answer": "B-tree is the default choice. [S9]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "B-tree is the default choice."
+      }
+    ],
+    "expected": "NEEDS_REVIEW"
+  },
+  {
+    "case_id": "G-006",
+    "description": "Unsupported guarantee about authorization",
+    "answer": "Owner metadata alone guarantees that unauthorized retrieval is impossible. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "Store tenant or owner metadata. Metadata supports filtering."
+      }
+    ],
+    "expected": "NEEDS_REVIEW"
+  }
+]
