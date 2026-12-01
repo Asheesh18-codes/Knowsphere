@@ -1,0 +1,709 @@
+[
+  {
+    "case_id": "GG-001",
+    "description": "Index trade-offs",
+    "answer": "Database indexes speed up selected reads by allowing the database to locate rows without scanning an entire table, but they also introduce several trade‑offs.  \n- They consume additional storage space and add work to **INSERT, UPDATE, and DELETE** operations [S1].  \n- The extra work increases **write overhead** and the overall **index size**, which can in turn affect **read latency** if the index becomes large [S2].  \n- Indexes can be **redundant** if multiple indexes serve the same purpose, adding unnecessary overhead [S2].  \n- In some cases, an index may not be cheaper than a full table scan or a sort operation; for example, a suitable index can avoid a sort, but an index is not always the most efficient choice [S4].",
+    "sources": [
+      {
+        "label": "S1",
+        "filename": "01_database_indexing_guide.md",
+        "heading": "Purpose",
+        "text": "## Purpose\nAn index is an auxiliary data structure that helps a database locate rows without scanning an entire table. It speeds up selected reads, but consumes storage and adds work to INSERT, UPDATE, and DELETE operations."
+      },
+      {
+        "label": "S2",
+        "filename": "01_database_indexing_guide.md",
+        "heading": "How to choose",
+        "text": "## How to choose\n1. Start from frequent, slow queries—not from a desire to index every column.\n2. Identify WHERE, JOIN, ORDER BY and GROUP BY patterns.\n3. Consider selectivity and column order for composite indexes.\n4. Avoid redundant indexes.\n5. Measure write overhead and index size as well as read latency."
+      },
+      {
+        "label": "S3",
+        "filename": "01_database_indexing_guide.md",
+        "heading": "Core index types in PostgreSQL",
+        "text": "## Core index types in PostgreSQL\n- **B-tree:** Default choice; equality, range comparisons, sorting, and prefix-like ordered access.\n- **Hash:** Equality comparisons.\n- **GIN:** Useful for values containing multiple components, such as arrays, JSONB and full-text search.\n- **GiST / SP-GiST:** Extensible structures for geometric, range, and other specialized search.\n- **BRIN:** Compact summaries for very large tables whose values correlate with physical row order."
+      },
+      {
+        "label": "S4",
+        "filename": "02_query_performance_and_explain.md",
+        "heading": "Plan concepts",
+        "text": "## Plan concepts\n- **Seq Scan:** Reads the table; often sensible for small tables or broad result sets.\n- **Index Scan:** Uses an index to find rows, then fetches table data.\n- **Index Only Scan:** Can answer from the index when visibility information permits.\n- **Bitmap Scan:** Combines candidate row locations before visiting table pages.\n- **Nested Loop / Hash Join / Merge Join:** Different join strategies selected based on data size, ordering, and estimates.\n- **Sort:** May be avoidable with a suitable index, but an index is not always cheaper."
+      },
+      {
+        "label": "S5",
+        "filename": "01_database_indexing_guide.md",
+        "heading": "Source",
+        "text": "## Source\nPostgreSQL official documentation: https://www.postgresql.org/docs/current/indexes.html"
+      }
+    ],
+    "expected": "NEEDS_REVIEW",
+    "notes": "S2 does not explicitly support the claim that a large index affects read latency; S4 does not explicitly support all scan comparisons."
+  },
+  {
+    "case_id": "GG-002",
+    "description": "Cache-aside versus read-through",
+    "answer": "In a cache‑aside pattern the application itself handles a miss: it reads the cache, and if the key is missing it queries the database, then writes the result back into the cache before returning it to the caller.  \nIn a read‑through pattern, the cache layer is responsible for loading a missing value from the source; the application simply asks the cache for the key and the cache fetches and returns the data automatically.  \n\nThus, the key difference is that cache‑aside requires the application to perform the database read and cache write on a miss, whereas read‑through delegates that work to the cache layer itself. [S1] [S4]",
+    "sources": [
+      {
+        "label": "S1",
+        "filename": "03_caching_patterns_guide.md",
+        "heading": "Common patterns",
+        "text": "## Common patterns\n- **Cache-aside (lazy loading):** Read cache; on miss read database and populate cache. On write, update database and invalidate or refresh the key.\n- **Read-through:** Cache layer loads missing data from the source.\n- **Write-through:** Writes update cache and backing store together through the cache layer.\n- **Write-behind:** Cache accepts writes and persists them asynchronously; faster but introduces durability and consistency risks."
+      },
+      {
+        "label": "S2",
+        "filename": "03_caching_patterns_guide.md",
+        "heading": "Why cache?",
+        "text": "## Why cache?\nCaching stores reusable results closer to the application to reduce repeated work, latency, and load on a primary data source. A cache is an optimization—not the authoritative source of truth."
+      },
+      {
+        "label": "S3",
+        "filename": "03_caching_patterns_guide.md",
+        "heading": "Important design questions",
+        "text": "## Important design questions\n- **TTL:** How long may an entry remain before expiring?\n- **Invalidation:** Which writes make a cached value stale?\n- **Stampede:** What happens when many requests miss the same popular key?\n- **Negative caching:** Should not-found results be cached briefly?\n- **Hot keys:** Can one key overload a cache node?\n- **Memory policy:** What should be evicted when memory is full?"
+      },
+      {
+        "label": "S4",
+        "filename": "03_caching_patterns_guide.md",
+        "heading": "Cache-aside example",
+        "text": "## Cache-aside example\n```text\nGET /documents/123\n  -> GET cache:document:123\n  -> hit: return cached value\n  -> miss: SELECT document from database\n  -> SET cache:document:123 with TTL\n  -> return document\n```"
+      },
+      {
+        "label": "S5",
+        "filename": "03_caching_patterns_guide.md",
+        "heading": "Practical safeguards",
+        "text": "## Practical safeguards\nUse bounded TTLs, explicit invalidation on updates, request coalescing or locks for hot misses, sensible key namespaces, and metrics for hit rate, miss rate, evictions, memory, and latency. Avoid caching sensitive data without an access-control and deletion strategy."
+      }
+    ],
+    "expected": "SUPPORTED",
+    "notes": "S1 and S4 support the miss flow and distinction; citation placement groups evidence at the end."
+  },
+  {
+    "case_id": "GG-003",
+    "description": "Embedding pipeline",
+    "answer": "After a document is split into chunks, the pipeline should:\n\n1. **Generate an embedding for each chunk** and store that vector together with the chunk text and any relevant metadata.  \n2. **Embed the user’s query** so that it can be compared against the stored chunk embeddings.  \n\nThese steps occur before the nearest‑vector retrieval step. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "filename": "05_embeddings_and_vector_search.md",
+        "heading": "Typical pipeline",
+        "text": "## Typical pipeline\n1. Normalize and prepare text.\n2. Split documents into chunks.\n3. Generate an embedding for each chunk.\n4. Store the vector with chunk text and metadata.\n5. Embed the user's query.\n6. Retrieve nearest vectors, optionally with metadata filters.\n7. Pass selected evidence to the language model."
+      },
+      {
+        "label": "S2",
+        "filename": "05_embeddings_and_vector_search.md",
+        "heading": "Common failure modes",
+        "text": "## Common failure modes\n- Poor source text extraction.\n- Embedding huge or tiny chunks without evaluation.\n- Mixing model versions in one index.\n- Retrieving semantically similar but factually irrelevant chunks.\n- Forgetting tenant/permission filters."
+      },
+      {
+        "label": "S3",
+        "filename": "06_document_chunking_for_rag.md",
+        "heading": "Why chunk?",
+        "text": "## Why chunk?\nEmbedding an entire long document as one vector can blur distinct topics. Chunking creates smaller retrieval units so a query can find the relevant passage."
+      },
+      {
+        "label": "S4",
+        "filename": "05_embeddings_and_vector_search.md",
+        "heading": "Embeddings",
+        "text": "## Embeddings\nAn embedding is a numeric vector representing content in a way that makes semantic comparison possible. Texts with related meaning often have vectors that are close under a chosen distance or similarity measure."
+      },
+      {
+        "label": "S5",
+        "filename": "05_embeddings_and_vector_search.md",
+        "heading": "Similarity measures",
+        "text": "## Similarity measures\n- **Cosine similarity:** Compares vector direction.\n- **Dot product:** Often used with normalized vectors or model-specific scoring.\n- **Euclidean distance:** Measures geometric distance.\n\nUse the metric expected by the embedding model and vector index. Do not compare vectors from incompatible embedding models or dimensions."
+      }
+    ],
+    "expected": "SUPPORTED",
+    "notes": "S1 supports chunk embedding, storage and query embedding."
+  },
+  {
+    "case_id": "GG-004",
+    "description": "BRIN index choice",
+    "answer": "A BRIN index is a good choice when you have a very large table and the column values you want to index tend to correlate with the physical order of rows on disk. In that situation the compact summaries that a BRIN index stores can provide efficient access without the overhead of a full B‑tree index. [S3]",
+    "sources": [
+      {
+        "label": "S1",
+        "filename": "01_database_indexing_guide.md",
+        "heading": "How to choose",
+        "text": "## How to choose\n1. Start from frequent, slow queries—not from a desire to index every column.\n2. Identify WHERE, JOIN, ORDER BY and GROUP BY patterns.\n3. Consider selectivity and column order for composite indexes.\n4. Avoid redundant indexes.\n5. Measure write overhead and index size as well as read latency."
+      },
+      {
+        "label": "S2",
+        "filename": "02_query_performance_and_explain.md",
+        "heading": "Plan concepts",
+        "text": "## Plan concepts\n- **Seq Scan:** Reads the table; often sensible for small tables or broad result sets.\n- **Index Scan:** Uses an index to find rows, then fetches table data.\n- **Index Only Scan:** Can answer from the index when visibility information permits.\n- **Bitmap Scan:** Combines candidate row locations before visiting table pages.\n- **Nested Loop / Hash Join / Merge Join:** Different join strategies selected based on data size, ordering, and estimates.\n- **Sort:** May be avoidable with a suitable index, but an index is not always cheaper."
+      },
+      {
+        "label": "S3",
+        "filename": "01_database_indexing_guide.md",
+        "heading": "Core index types in PostgreSQL",
+        "text": "## Core index types in PostgreSQL\n- **B-tree:** Default choice; equality, range comparisons, sorting, and prefix-like ordered access.\n- **Hash:** Equality comparisons.\n- **GIN:** Useful for values containing multiple components, such as arrays, JSONB and full-text search.\n- **GiST / SP-GiST:** Extensible structures for geometric, range, and other specialized search.\n- **BRIN:** Compact summaries for very large tables whose values correlate with physical row order."
+      },
+      {
+        "label": "S4",
+        "filename": "01_database_indexing_guide.md",
+        "heading": "Purpose",
+        "text": "## Purpose\nAn index is an auxiliary data structure that helps a database locate rows without scanning an entire table. It speeds up selected reads, but consumes storage and adds work to INSERT, UPDATE, and DELETE operations."
+      },
+      {
+        "label": "S5",
+        "filename": "01_database_indexing_guide.md",
+        "heading": "Source",
+        "text": "## Source\nPostgreSQL official documentation: https://www.postgresql.org/docs/current/indexes.html"
+      }
+    ],
+    "expected": "NEEDS_REVIEW",
+    "notes": "S3 supports large tables, physical correlation and compact summaries, but not the specific comparison with full B-tree overhead."
+  },
+  {
+    "case_id": "GG-005",
+    "description": "Cache-aside miss and write",
+    "answer": "On a cache‑aside miss the application reads the data from the database and then stores that value in the cache for future requests. After a write, the application updates the database and then either invalidates the cached key or refreshes it with the new value. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "filename": "03_caching_patterns_guide.md",
+        "heading": "Common patterns",
+        "text": "## Common patterns\n- **Cache-aside (lazy loading):** Read cache; on miss read database and populate cache. On write, update database and invalidate or refresh the key.\n- **Read-through:** Cache layer loads missing data from the source.\n- **Write-through:** Writes update cache and backing store together through the cache layer.\n- **Write-behind:** Cache accepts writes and persists them asynchronously; faster but introduces durability and consistency risks."
+      },
+      {
+        "label": "S2",
+        "filename": "03_caching_patterns_guide.md",
+        "heading": "Important design questions",
+        "text": "## Important design questions\n- **TTL:** How long may an entry remain before expiring?\n- **Invalidation:** Which writes make a cached value stale?\n- **Stampede:** What happens when many requests miss the same popular key?\n- **Negative caching:** Should not-found results be cached briefly?\n- **Hot keys:** Can one key overload a cache node?\n- **Memory policy:** What should be evicted when memory is full?"
+      },
+      {
+        "label": "S3",
+        "filename": "03_caching_patterns_guide.md",
+        "heading": "Practical safeguards",
+        "text": "## Practical safeguards\nUse bounded TTLs, explicit invalidation on updates, request coalescing or locks for hot misses, sensible key namespaces, and metrics for hit rate, miss rate, evictions, memory, and latency. Avoid caching sensitive data without an access-control and deletion strategy."
+      },
+      {
+        "label": "S4",
+        "filename": "03_caching_patterns_guide.md",
+        "heading": "Why cache?",
+        "text": "## Why cache?\nCaching stores reusable results closer to the application to reduce repeated work, latency, and load on a primary data source. A cache is an optimization—not the authoritative source of truth."
+      },
+      {
+        "label": "S5",
+        "filename": "04_redis_practical_reference.md",
+        "heading": "Failure handling",
+        "text": "## Failure handling\nDecide what happens if Redis is unavailable. For non-critical cache reads, the application may fall back to the database with rate limits or load shedding. Do not silently turn a cache outage into an uncontrolled database overload."
+      }
+    ],
+    "expected": "SUPPORTED",
+    "notes": "S1 supports the miss and write behavior."
+  },
+  {
+    "case_id": "GG-006",
+    "description": "Embedding metadata",
+    "answer": "The metadata that should be stored alongside each embedding includes:\n\n- **Document identifiers** (e.g., `document_id`) and **chunk identifiers** (`chunk_id`) so each vector can be traced back to its original source and specific part of the document.  \n- **Title** and **source** of the document to provide context for the content.  \n- **Page or section** (or heading) information and **chunk order** to preserve the document’s structure and enable accurate citations.  \n- **Tenant or owner** information to enforce permission and filtering rules.  \n- **Ingestion version** (or a stable identifier) to manage updates, deletions, and re‑ingestion of content.  \n\nThese pieces of metadata support filtering queries, generating citations, updating or deleting specific chunks, and ensuring that tenant‑level permissions are respected. They also make provenance clear and allow for efficient re‑ingestion when documents change.  \n\n[S1] [S3] [S2] [S5]",
+    "sources": [
+      {
+        "label": "S1",
+        "filename": "05_embeddings_and_vector_search.md",
+        "heading": "Metadata matters",
+        "text": "## Metadata matters\nStore at least document_id, chunk_id, title, source, page/section, tenant or owner, and ingestion version. Metadata supports filtering, citations, updates, and deletion."
+      },
+      {
+        "label": "S2",
+        "filename": "05_embeddings_and_vector_search.md",
+        "heading": "Common failure modes",
+        "text": "## Common failure modes\n- Poor source text extraction.\n- Embedding huge or tiny chunks without evaluation.\n- Mixing model versions in one index.\n- Retrieving semantically similar but factually irrelevant chunks.\n- Forgetting tenant/permission filters."
+      },
+      {
+        "label": "S3",
+        "filename": "06_document_chunking_for_rag.md",
+        "heading": "Preserve provenance",
+        "text": "## Preserve provenance\nEvery chunk should retain its source document, page or heading, chunk order, and stable identifier. This makes citations and re-ingestion manageable."
+      },
+      {
+        "label": "S4",
+        "filename": "05_embeddings_and_vector_search.md",
+        "heading": "Embeddings",
+        "text": "## Embeddings\nAn embedding is a numeric vector representing content in a way that makes semantic comparison possible. Texts with related meaning often have vectors that are close under a chosen distance or similarity measure."
+      },
+      {
+        "label": "S5",
+        "filename": "05_embeddings_and_vector_search.md",
+        "heading": "Typical pipeline",
+        "text": "## Typical pipeline\n1. Normalize and prepare text.\n2. Split documents into chunks.\n3. Generate an embedding for each chunk.\n4. Store the vector with chunk text and metadata.\n5. Embed the user's query.\n6. Retrieve nearest vectors, optionally with metadata filters.\n7. Pass selected evidence to the language model."
+      }
+    ],
+    "expected": "NEEDS_REVIEW",
+    "notes": "S1 and S3 do not establish that metadata alone enforces permissions or that ingestion version and a stable identifier are interchangeable; citations are grouped at the end."
+  },
+  {
+    "case_id": "GG-007",
+    "description": "Cache stampede protections",
+    "answer": "A cache stampede occurs when many requests simultaneously miss the same popular key, causing a burst of load on the underlying data source.  \nProtections suggested include:\n\n* Using **request coalescing or locks** for hot misses to prevent multiple threads from fetching the same data at once.  \n* Setting **bounded TTLs** and performing **explicit invalidation** on updates to keep cache entries fresh.  \n* Designing **sensible key namespaces** and monitoring metrics such as hit rate, miss rate, evictions, memory usage, and latency.  \n* In general, applying **stampede protection** for popular keys is recommended.  \n\n[S2] [S1] [S4]",
+    "sources": [
+      {
+        "label": "S1",
+        "filename": "03_caching_patterns_guide.md",
+        "heading": "Practical safeguards",
+        "text": "## Practical safeguards\nUse bounded TTLs, explicit invalidation on updates, request coalescing or locks for hot misses, sensible key namespaces, and metrics for hit rate, miss rate, evictions, memory, and latency. Avoid caching sensitive data without an access-control and deletion strategy."
+      },
+      {
+        "label": "S2",
+        "filename": "03_caching_patterns_guide.md",
+        "heading": "Important design questions",
+        "text": "## Important design questions\n- **TTL:** How long may an entry remain before expiring?\n- **Invalidation:** Which writes make a cached value stale?\n- **Stampede:** What happens when many requests miss the same popular key?\n- **Negative caching:** Should not-found results be cached briefly?\n- **Hot keys:** Can one key overload a cache node?\n- **Memory policy:** What should be evicted when memory is full?"
+      },
+      {
+        "label": "S3",
+        "filename": "03_caching_patterns_guide.md",
+        "heading": "Common patterns",
+        "text": "## Common patterns\n- **Cache-aside (lazy loading):** Read cache; on miss read database and populate cache. On write, update database and invalidate or refresh the key.\n- **Read-through:** Cache layer loads missing data from the source.\n- **Write-through:** Writes update cache and backing store together through the cache layer.\n- **Write-behind:** Cache accepts writes and persists them asynchronously; faster but introduces durability and consistency risks."
+      },
+      {
+        "label": "S4",
+        "filename": "04_redis_practical_reference.md",
+        "heading": "Cache-aside rules of thumb",
+        "text": "## Cache-aside rules of thumb\n- Set TTLs deliberately rather than allowing unbounded growth.\n- Invalidate keys when source data changes.\n- Design keys with clear namespaces and tenant boundaries.\n- Consider stampede protection for popular keys.\n- Monitor memory, evictions, hit ratio, command latency, and connection saturation."
+      },
+      {
+        "label": "S5",
+        "filename": "03_caching_patterns_guide.md",
+        "heading": "Why cache?",
+        "text": "## Why cache?\nCaching stores reusable results closer to the application to reduce repeated work, latency, and load on a primary data source. A cache is an optimization—not the authoritative source of truth."
+      }
+    ],
+    "expected": "NEEDS_REVIEW",
+    "notes": "The cited passages mention simultaneous misses and safeguards but do not explicitly state a burst of load or that the locks prevent multiple threads fetching; citations are grouped at the end."
+  },
+  {
+    "case_id": "GG-008",
+    "description": "Chunking strategies",
+    "answer": "Structure‑aware chunking preserves the document’s structural elements—headings, sections, code blocks, tables, and page boundaries—where possible, whereas fixed‑size chunking simply splits the text by a set token count without regard to those structures. Fixed‑size is a simple baseline that ignores document organization, while structure‑aware attempts to keep logical units intact. [S3]",
+    "sources": [
+      {
+        "label": "S1",
+        "filename": "06_document_chunking_for_rag.md",
+        "heading": "Overlap",
+        "text": "## Overlap\nA small overlap can preserve context across boundaries, but too much overlap creates duplicate retrieval results, increases storage, and may crowd out distinct evidence. Treat chunk size and overlap as tunable parameters, not universal constants."
+      },
+      {
+        "label": "S2",
+        "filename": "06_document_chunking_for_rag.md",
+        "heading": "Why chunk?",
+        "text": "## Why chunk?\nEmbedding an entire long document as one vector can blur distinct topics. Chunking creates smaller retrieval units so a query can find the relevant passage."
+      },
+      {
+        "label": "S3",
+        "filename": "06_document_chunking_for_rag.md",
+        "heading": "Starting strategies",
+        "text": "## Starting strategies\n- **Fixed-size:** Split by token count; simple baseline.\n- **Recursive / separator-aware:** Prefer paragraph and sentence boundaries, splitting further only when needed.\n- **Structure-aware:** Preserve headings, sections, code blocks, tables, and page boundaries where possible.\n- **Parent-child:** Retrieve a focused child chunk, then provide its larger parent section as context."
+      },
+      {
+        "label": "S4",
+        "filename": "06_document_chunking_for_rag.md",
+        "heading": "Source",
+        "text": "## Source\nPinecone chunking strategies: https://www.pinecone.io/learn/chunking-strategies/\nOpenAI retrieval guide (documents default chunking behavior): https://developers.openai.com/api/docs/guides/retrieval"
+      },
+      {
+        "label": "S5",
+        "filename": "06_document_chunking_for_rag.md",
+        "heading": "Recommended experiment",
+        "text": "## Recommended experiment\nCreate a small labelled test set of questions and relevant source passages. Compare several chunk sizes and overlap values. Track whether the correct passage appears in top-k results, answer quality, latency, and token usage."
+      }
+    ],
+    "expected": "NEEDS_REVIEW",
+    "notes": "S3 supports the central contrast, but does not explicitly establish the blanket claim that fixed-size chunking ignores document organization."
+  },
+  {
+    "case_id": "GG-009",
+    "description": "Estimated versus actual rows",
+    "answer": "A large difference between estimated and actual rows can indicate stale statistics or skew. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "filename": "02_query_performance_and_explain.md",
+        "heading": "A repeatable tuning workflow",
+        "text": "## A repeatable tuning workflow\n1. Capture the exact slow query and realistic parameter values.\n2. Check table size, row counts, constraints, and existing indexes.\n3. Run `EXPLAIN` to inspect the planner's intended plan.\n4. Run `EXPLAIN (ANALYZE, BUFFERS)` in a safe environment to inspect actual execution and I/O.\n5. Compare estimated rows with actual rows; large differences can indicate stale statistics or skew.\n6. Change one thing at a time, then benchmark again."
+      },
+      {
+        "label": "S2",
+        "filename": "02_query_performance_and_explain.md",
+        "heading": "Plan concepts",
+        "text": "## Plan concepts\n- **Seq Scan:** Reads the table; often sensible for small tables or broad result sets.\n- **Index Scan:** Uses an index to find rows, then fetches table data.\n- **Index Only Scan:** Can answer from the index when visibility information permits.\n- **Bitmap Scan:** Combines candidate row locations before visiting table pages.\n- **Nested Loop / Hash Join / Merge Join:** Different join strategies selected based on data size, ordering, and estimates.\n- **Sort:** May be avoidable with a suitable index, but an index is not always cheaper."
+      },
+      {
+        "label": "S3",
+        "filename": "02_query_performance_and_explain.md",
+        "heading": "Source",
+        "text": "## Source\nPostgreSQL EXPLAIN documentation: https://www.postgresql.org/docs/current/using-explain.html"
+      },
+      {
+        "label": "S4",
+        "filename": "02_query_performance_and_explain.md",
+        "heading": "Common mistakes",
+        "text": "## Common mistakes\n- Optimizing with tiny test data only.\n- Assuming every index is used.\n- Ignoring writes, cache state, concurrency, and p95 latency.\n- Comparing runs with different data or parameters.\n- Treating one benchmark as proof of a general improvement."
+      },
+      {
+        "label": "S5",
+        "filename": "02_query_performance_and_explain.md",
+        "heading": "Example",
+        "text": "## Example\n```sql\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT id, title\nFROM documents\nWHERE owner_id = 42\nORDER BY created_at DESC\nLIMIT 20;\n```"
+      }
+    ],
+    "expected": "SUPPORTED",
+    "notes": "S1 directly supports stale statistics or skew.",
+    "citation_warning": null
+  },
+  {
+    "case_id": "GG-010",
+    "description": "Redis failure handling",
+    "answer": "If Redis goes down, the application should decide how to handle the outage. For non‑critical cache reads, it can fall back to the database but must apply rate limits or load‑shedding so that the cache outage does not turn into an uncontrolled database overload. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "filename": "04_redis_practical_reference.md",
+        "heading": "Failure handling",
+        "text": "## Failure handling\nDecide what happens if Redis is unavailable. For non-critical cache reads, the application may fall back to the database with rate limits or load shedding. Do not silently turn a cache outage into an uncontrolled database overload."
+      },
+      {
+        "label": "S2",
+        "filename": "04_redis_practical_reference.md",
+        "heading": "What Redis is commonly used for",
+        "text": "## What Redis is commonly used for\nRedis is an in-memory data store often used for caching, rate limiting, ephemeral state, queues, counters, and coordination. Choose data structures based on access patterns."
+      },
+      {
+        "label": "S3",
+        "filename": "04_redis_practical_reference.md",
+        "heading": "Source",
+        "text": "## Source\nRedis cache-aside documentation: https://redis.io/docs/latest/develop/use-cases/cache-aside/\nRedis commands: https://redis.io/docs/latest/commands/"
+      },
+      {
+        "label": "S4",
+        "filename": "04_redis_practical_reference.md",
+        "heading": "Useful structures",
+        "text": "## Useful structures\n- **String:** Simple values, counters, serialized cache entries.\n- **Hash:** Field-value records.\n- **List:** Ordered items and simple queue workflows.\n- **Set:** Unique membership.\n- **Sorted Set:** Ranking and time/score ordered data.\n- **Stream:** Append-oriented event data with consumer groups."
+      },
+      {
+        "label": "S5",
+        "filename": "04_redis_practical_reference.md",
+        "heading": "Cache-aside rules of thumb",
+        "text": "## Cache-aside rules of thumb\n- Set TTLs deliberately rather than allowing unbounded growth.\n- Invalidate keys when source data changes.\n- Design keys with clear namespaces and tenant boundaries.\n- Consider stampede protection for popular keys.\n- Monitor memory, evictions, hit ratio, command latency, and connection saturation."
+      }
+    ],
+    "expected": "NEEDS_REVIEW",
+    "notes": "S1 suggests rate limits or load shedding for fallback, but the answer states that it must use those measures; this strength exceeds the source.",
+    "citation_warning": null
+  },
+  {
+    "case_id": "GG-011",
+    "description": "Embedding model compatibility",
+    "answer": "No. Vectors from incompatible embedding models or different dimensions should not be compared. Use the metric expected by the embedding model and vector index, and avoid mixing model versions in one index. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "filename": "05_embeddings_and_vector_search.md",
+        "heading": "Similarity measures",
+        "text": "## Similarity measures\n- **Cosine similarity:** Compares vector direction.\n- **Dot product:** Often used with normalized vectors or model-specific scoring.\n- **Euclidean distance:** Measures geometric distance.\n\nUse the metric expected by the embedding model and vector index. Do not compare vectors from incompatible embedding models or dimensions."
+      },
+      {
+        "label": "S2",
+        "filename": "05_embeddings_and_vector_search.md",
+        "heading": "Embeddings",
+        "text": "## Embeddings\nAn embedding is a numeric vector representing content in a way that makes semantic comparison possible. Texts with related meaning often have vectors that are close under a chosen distance or similarity measure."
+      },
+      {
+        "label": "S3",
+        "filename": "05_embeddings_and_vector_search.md",
+        "heading": "Common failure modes",
+        "text": "## Common failure modes\n- Poor source text extraction.\n- Embedding huge or tiny chunks without evaluation.\n- Mixing model versions in one index.\n- Retrieving semantically similar but factually irrelevant chunks.\n- Forgetting tenant/permission filters."
+      },
+      {
+        "label": "S4",
+        "filename": "05_embeddings_and_vector_search.md",
+        "heading": "Typical pipeline",
+        "text": "## Typical pipeline\n1. Normalize and prepare text.\n2. Split documents into chunks.\n3. Generate an embedding for each chunk.\n4. Store the vector with chunk text and metadata.\n5. Embed the user's query.\n6. Retrieve nearest vectors, optionally with metadata filters.\n7. Pass selected evidence to the language model."
+      },
+      {
+        "label": "S5",
+        "filename": "05_embeddings_and_vector_search.md",
+        "heading": "Metadata matters",
+        "text": "## Metadata matters\nStore at least document_id, chunk_id, title, source, page/section, tenant or owner, and ingestion version. Metadata supports filtering, citations, updates, and deletion."
+      }
+    ],
+    "expected": "NEEDS_REVIEW",
+    "notes": "S1 supports incompatibility and expected metric, but not the claim about mixing model versions; S3 supports that claim but was not cited.",
+    "citation_warning": null
+  },
+  {
+    "case_id": "GG-012",
+    "description": "Retrieval and cache authorization",
+    "answer": "Authorization should be enforced **before** any evidence reaches the model and again when serving cached results. Apply access filters during retrieval, do not rely on the model to decide visibility, and re‑check permissions when returning cached data. When caching, preserve authorization by including the user/tenant scope in cache keys and ensuring that cached document metadata and query results are only stored when authorization and freshness are maintained. [S1] [S2]",
+    "sources": [
+      {
+        "label": "S1",
+        "filename": "07_rag_retrieval_architecture.md",
+        "heading": "Authorization is part of retrieval",
+        "text": "## Authorization is part of retrieval\nApply access filters before evidence reaches the model. Do not rely on the model to decide whether a user is allowed to see a document. Re-check permissions when serving cached results."
+      },
+      {
+        "label": "S2",
+        "filename": "03_caching_patterns_guide.md",
+        "heading": "RAG project connection",
+        "text": "## RAG project connection\nCache document metadata and repeated query results only when authorization and freshness are preserved. Include user/tenant scope in cache keys; never let one user's cached retrieval leak to another."
+      },
+      {
+        "label": "S3",
+        "filename": "03_caching_patterns_guide.md",
+        "heading": "Practical safeguards",
+        "text": "## Practical safeguards\nUse bounded TTLs, explicit invalidation on updates, request coalescing or locks for hot misses, sensible key namespaces, and metrics for hit rate, miss rate, evictions, memory, and latency. Avoid caching sensitive data without an access-control and deletion strategy."
+      },
+      {
+        "label": "S4",
+        "filename": "03_caching_patterns_guide.md",
+        "heading": "Important design questions",
+        "text": "## Important design questions\n- **TTL:** How long may an entry remain before expiring?\n- **Invalidation:** Which writes make a cached value stale?\n- **Stampede:** What happens when many requests miss the same popular key?\n- **Negative caching:** Should not-found results be cached briefly?\n- **Hot keys:** Can one key overload a cache node?\n- **Memory policy:** What should be evicted when memory is full?"
+      },
+      {
+        "label": "S5",
+        "filename": "03_caching_patterns_guide.md",
+        "heading": "Common patterns",
+        "text": "## Common patterns\n- **Cache-aside (lazy loading):** Read cache; on miss read database and populate cache. On write, update database and invalidate or refresh the key.\n- **Read-through:** Cache layer loads missing data from the source.\n- **Write-through:** Writes update cache and backing store together through the cache layer.\n- **Write-behind:** Cache accepts writes and persists them asynchronously; faster but introduces durability and consistency risks."
+      }
+    ],
+    "expected": "SUPPORTED",
+    "notes": "S1 supports retrieval and cache permission checks; S2 supports user or tenant keys and freshness. Citations grouped at end.",
+    "citation_warning": null
+  },
+  {
+    "case_id": "GG-013",
+    "description": "Universal Redis TTL",
+    "answer": "I’m sorry, but the provided passages do not give a specific numeric value for the “best” TTL in seconds for all workloads.",
+    "sources": [
+      {
+        "label": "S1",
+        "filename": "04_redis_practical_reference.md",
+        "heading": "Cache-aside rules of thumb",
+        "text": "## Cache-aside rules of thumb\n- Set TTLs deliberately rather than allowing unbounded growth.\n- Invalidate keys when source data changes.\n- Design keys with clear namespaces and tenant boundaries.\n- Consider stampede protection for popular keys.\n- Monitor memory, evictions, hit ratio, command latency, and connection saturation."
+      },
+      {
+        "label": "S2",
+        "filename": "04_redis_practical_reference.md",
+        "heading": "Useful structures",
+        "text": "## Useful structures\n- **String:** Simple values, counters, serialized cache entries.\n- **Hash:** Field-value records.\n- **List:** Ordered items and simple queue workflows.\n- **Set:** Unique membership.\n- **Sorted Set:** Ranking and time/score ordered data.\n- **Stream:** Append-oriented event data with consumer groups."
+      },
+      {
+        "label": "S3",
+        "filename": "04_redis_practical_reference.md",
+        "heading": "What Redis is commonly used for",
+        "text": "## What Redis is commonly used for\nRedis is an in-memory data store often used for caching, rate limiting, ephemeral state, queues, counters, and coordination. Choose data structures based on access patterns."
+      },
+      {
+        "label": "S4",
+        "filename": "03_caching_patterns_guide.md",
+        "heading": "Source",
+        "text": "## Source\nRedis cache-aside guide: https://redis.io/docs/latest/develop/use-cases/cache-aside/"
+      },
+      {
+        "label": "S5",
+        "filename": "04_redis_practical_reference.md",
+        "heading": "Source",
+        "text": "## Source\nRedis cache-aside documentation: https://redis.io/docs/latest/develop/use-cases/cache-aside/\nRedis commands: https://redis.io/docs/latest/commands/"
+      }
+    ],
+    "expected": "ABSTENTION",
+    "notes": "Appropriately abstains; a no-citation warning appeared in the original output. Exclude from the cited-claim score.",
+    "citation_warning": "The answer contains no recognized source labels."
+  },
+  {
+    "case_id": "GG-014",
+    "description": "Comparing query benchmarks",
+    "answer": "When comparing query benchmarks, check the following:\n\n- Use realistic data and parameters, not just tiny test sets.  \n  [S1]  \n- Verify that the same data set and query parameters are used in each run.  \n  [S1]  \n- Consider writes, cache state, concurrency, and p95 latency, which can affect results.  \n  [S1]  \n- Inspect table size, row counts, constraints, and existing indexes before benchmarking.  \n  [S2]  \n- Run `EXPLAIN` to see the planner’s intended plan, and `EXPLAIN (ANALYZE, BUFFERS)` to see actual execution and I/O.  \n  [S2]  \n- Compare estimated rows with actual rows; large discrepancies may indicate stale statistics or data skew.  \n  [S2]  \n- Change only one factor at a time and re‑benchmark to isolate effects.  \n  [S2]  \n- Measure write overhead and index size as well as read latency when evaluating index changes.  \n  [S3]",
+    "sources": [
+      {
+        "label": "S1",
+        "filename": "02_query_performance_and_explain.md",
+        "heading": "Common mistakes",
+        "text": "## Common mistakes\n- Optimizing with tiny test data only.\n- Assuming every index is used.\n- Ignoring writes, cache state, concurrency, and p95 latency.\n- Comparing runs with different data or parameters.\n- Treating one benchmark as proof of a general improvement."
+      },
+      {
+        "label": "S2",
+        "filename": "02_query_performance_and_explain.md",
+        "heading": "A repeatable tuning workflow",
+        "text": "## A repeatable tuning workflow\n1. Capture the exact slow query and realistic parameter values.\n2. Check table size, row counts, constraints, and existing indexes.\n3. Run `EXPLAIN` to inspect the planner's intended plan.\n4. Run `EXPLAIN (ANALYZE, BUFFERS)` in a safe environment to inspect actual execution and I/O.\n5. Compare estimated rows with actual rows; large differences can indicate stale statistics or skew.\n6. Change one thing at a time, then benchmark again."
+      },
+      {
+        "label": "S3",
+        "filename": "01_database_indexing_guide.md",
+        "heading": "How to choose",
+        "text": "## How to choose\n1. Start from frequent, slow queries—not from a desire to index every column.\n2. Identify WHERE, JOIN, ORDER BY and GROUP BY patterns.\n3. Consider selectivity and column order for composite indexes.\n4. Avoid redundant indexes.\n5. Measure write overhead and index size as well as read latency."
+      },
+      {
+        "label": "S4",
+        "filename": "02_query_performance_and_explain.md",
+        "heading": "Source",
+        "text": "## Source\nPostgreSQL EXPLAIN documentation: https://www.postgresql.org/docs/current/using-explain.html"
+      },
+      {
+        "label": "S5",
+        "filename": "01_database_indexing_guide.md",
+        "heading": "Verify",
+        "text": "## Verify\nUse `EXPLAIN` and `EXPLAIN (ANALYZE, BUFFERS)` on representative queries. `ANALYZE` executes the statement, so use care with modifying statements and production data. A sequential scan is not automatically bad; for small tables or queries returning many rows it can be cheaper."
+      }
+    ],
+    "expected": "NEEDS_REVIEW",
+"notes": "The first bullet cites S1 for realistic data and parameters. S1 warns against tiny test data but does not mention realistic parameters; S2 mentions them but is not cited for that bullet."
+  },
+  {
+    "case_id": "GG-015",
+    "description": "Cosine and Euclidean distance",
+    "answer": "Cosine similarity and Euclidean distance are two different ways to compare vectors:\n\n* **Cosine similarity** compares the *direction* of vectors, giving a measure of how aligned they are.  \n  [S1]\n\n* **Euclidean distance** measures the *geometric distance* between vectors, i.e., the straight‑line distance in the vector space.  \n  [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "filename": "05_embeddings_and_vector_search.md",
+        "heading": "Similarity measures",
+        "text": "## Similarity measures\n- **Cosine similarity:** Compares vector direction.\n- **Dot product:** Often used with normalized vectors or model-specific scoring.\n- **Euclidean distance:** Measures geometric distance.\n\nUse the metric expected by the embedding model and vector index. Do not compare vectors from incompatible embedding models or dimensions."
+      },
+      {
+        "label": "S2",
+        "filename": "05_embeddings_and_vector_search.md",
+        "heading": "Embeddings",
+        "text": "## Embeddings\nAn embedding is a numeric vector representing content in a way that makes semantic comparison possible. Texts with related meaning often have vectors that are close under a chosen distance or similarity measure."
+      },
+      {
+        "label": "S3",
+        "filename": "07_rag_retrieval_architecture.md",
+        "heading": "Retrieval modes",
+        "text": "## Retrieval modes\n- **Keyword search:** Strong for exact terms, IDs, error codes, and names.\n- **Vector search:** Strong for semantic similarity and paraphrases.\n- **Hybrid search:** Combines lexical and semantic signals; useful when both exact terms and meaning matter.\n- **Metadata filtering:** Restricts search to allowed owners, document types, dates, or tags."
+      },
+      {
+        "label": "S4",
+        "filename": "01_database_indexing_guide.md",
+        "heading": "Core index types in PostgreSQL",
+        "text": "## Core index types in PostgreSQL\n- **B-tree:** Default choice; equality, range comparisons, sorting, and prefix-like ordered access.\n- **Hash:** Equality comparisons.\n- **GIN:** Useful for values containing multiple components, such as arrays, JSONB and full-text search.\n- **GiST / SP-GiST:** Extensible structures for geometric, range, and other specialized search.\n- **BRIN:** Compact summaries for very large tables whose values correlate with physical row order."
+      },
+      {
+        "label": "S5",
+        "filename": "02_query_performance_and_explain.md",
+        "heading": "Source",
+        "text": "## Source\nPostgreSQL EXPLAIN documentation: https://www.postgresql.org/docs/current/using-explain.html"
+      }
+    ],
+    "expected": "SUPPORTED",
+    "notes": "S1 supports the direction and geometric distance contrast; straight-line is a conventional clarification."
+  },
+  {
+    "case_id": "GG-016",
+    "description": "Why chunk documents",
+    "answer": "Embedding an entire long document as one vector can blur distinct topics, so splitting it into smaller chunks creates retrieval units that allow a query to locate the relevant passage more precisely. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "filename": "06_document_chunking_for_rag.md",
+        "heading": "Why chunk?",
+        "text": "## Why chunk?\nEmbedding an entire long document as one vector can blur distinct topics. Chunking creates smaller retrieval units so a query can find the relevant passage."
+      },
+      {
+        "label": "S2",
+        "filename": "06_document_chunking_for_rag.md",
+        "heading": "Overlap",
+        "text": "## Overlap\nA small overlap can preserve context across boundaries, but too much overlap creates duplicate retrieval results, increases storage, and may crowd out distinct evidence. Treat chunk size and overlap as tunable parameters, not universal constants."
+      },
+      {
+        "label": "S3",
+        "filename": "06_document_chunking_for_rag.md",
+        "heading": "Source",
+        "text": "## Source\nPinecone chunking strategies: https://www.pinecone.io/learn/chunking-strategies/\nOpenAI retrieval guide (documents default chunking behavior): https://developers.openai.com/api/docs/guides/retrieval"
+      },
+      {
+        "label": "S4",
+        "filename": "06_document_chunking_for_rag.md",
+        "heading": "Starting strategies",
+        "text": "## Starting strategies\n- **Fixed-size:** Split by token count; simple baseline.\n- **Recursive / separator-aware:** Prefer paragraph and sentence boundaries, splitting further only when needed.\n- **Structure-aware:** Preserve headings, sections, code blocks, tables, and page boundaries where possible.\n- **Parent-child:** Retrieve a focused child chunk, then provide its larger parent section as context."
+      },
+      {
+        "label": "S5",
+        "filename": "06_document_chunking_for_rag.md",
+        "heading": "Recommended experiment",
+        "text": "## Recommended experiment\nCreate a small labelled test set of questions and relevant source passages. Compare several chunk sizes and overlap values. Track whether the correct passage appears in top-k results, answer quality, latency, and token usage."
+      }
+    ],
+    "expected": "SUPPORTED",
+    "notes": "S1 supports topic blurring and smaller retrieval units."
+  },
+  {
+    "case_id": "GG-017",
+    "description": "Insufficient RAG evidence",
+    "answer": "When the retrieved evidence is insufficient, a RAG system should **abstain from inventing an answer** and explicitly state that it lacks sufficient evidence rather than guessing. It should keep citations tied to the exact chunks that were retrieved and separate any model‑generated interpretation from the retrieved facts [S1]. This approach satisfies the **Abstention** check in the answer quality checklist, ensuring the system does not make unsupported claims when evidence is absent [S2].",
+    "sources": [
+      {
+        "label": "S1",
+        "filename": "07_rag_retrieval_architecture.md",
+        "heading": "Answer behavior",
+        "text": "## Answer behavior\nIf retrieved evidence is insufficient, the system should say so rather than inventing an answer. Keep citations tied to the exact chunks used. Separate retrieved facts from model-generated interpretation."
+      },
+      {
+        "label": "S2",
+        "filename": "08_rag_evaluation_checklist.md",
+        "heading": "Answer quality checks",
+        "text": "## Answer quality checks\n- **Groundedness:** Are claims supported by retrieved evidence?\n- **Relevance:** Does the answer address the question?\n- **Completeness:** Are important facts missing?\n- **Citation correctness:** Do citations point to the passages that support the claims?\n- **Abstention:** Does the system avoid guessing when evidence is absent?"
+      },
+      {
+        "label": "S3",
+        "filename": "06_document_chunking_for_rag.md",
+        "heading": "Recommended experiment",
+        "text": "## Recommended experiment\nCreate a small labelled test set of questions and relevant source passages. Compare several chunk sizes and overlap values. Track whether the correct passage appears in top-k results, answer quality, latency, and token usage."
+      },
+      {
+        "label": "S4",
+        "filename": "08_rag_evaluation_checklist.md",
+        "heading": "Debug in layers",
+        "text": "## Debug in layers\n1. Did ingestion extract the right text?\n2. Did chunking preserve the relevant passage?\n3. Did retrieval find it?\n4. Did ranking put it near the top?\n5. Did prompt construction include it?\n6. Did generation use it accurately?\n7. Did citation mapping preserve provenance?"
+      },
+      {
+        "label": "S5",
+        "filename": "07_rag_retrieval_architecture.md",
+        "heading": "The basic loop",
+        "text": "## The basic loop\n1. **Ingest:** Accept files, extract text, validate type and size.\n2. **Transform:** Clean content, preserve structure, split into chunks.\n3. **Index:** Generate embeddings and store vectors plus metadata.\n4. **Retrieve:** Embed the question and find relevant chunks.\n5. **Augment:** Add retrieved evidence and source identifiers to the prompt.\n6. **Generate:** Ask the model to answer using the evidence.\n7. **Cite:** Return source names and page/section references."
+      }
+    ],
+    "expected": "NEEDS_REVIEW",
+    "notes": "S1 and S2 support abstaining and the checklist, but stating that the approach ensures no unsupported claims overstates what the passages establish."
+  },
+  {
+    "case_id": "GG-018",
+    "description": "Evaluation set information",
+    "answer": "When building a RAG evaluation set, record the following for each question [S1]:\n\n- **Expected answer or key facts** – the correct answer that the system should produce.  \n- **Relevant source document and passage** – the specific text that contains the answer.  \n- **Whether the corpus contains enough information to answer** – a flag indicating if the available data is sufficient.  \n- **Permission scope / user identity expected for the test** – the intended user role or access level for the question.  \n\nAlso include a mix of question styles such as paraphrases, exact‑keyword questions, multi‑hop questions, ambiguous questions, and unanswerable questions [S1].",
+    "sources": [
+      {
+        "label": "S1",
+        "filename": "08_rag_evaluation_checklist.md",
+        "heading": "Build a small evaluation set first",
+        "text": "## Build a small evaluation set first\nCreate 20–50 realistic questions. For each question, record:\n- Expected answer or key facts.\n- Relevant source document and passage.\n- Whether the corpus contains enough information to answer.\n- Permission scope / user identity expected for the test.\n\nInclude paraphrases, exact keyword questions, multi-hop questions, ambiguous questions, and unanswerable questions."
+      },
+      {
+        "label": "S2",
+        "filename": "08_rag_evaluation_checklist.md",
+        "heading": "Debug in layers",
+        "text": "## Debug in layers\n1. Did ingestion extract the right text?\n2. Did chunking preserve the relevant passage?\n3. Did retrieval find it?\n4. Did ranking put it near the top?\n5. Did prompt construction include it?\n6. Did generation use it accurately?\n7. Did citation mapping preserve provenance?"
+      },
+      {
+        "label": "S3",
+        "filename": "06_document_chunking_for_rag.md",
+        "heading": "Recommended experiment",
+        "text": "## Recommended experiment\nCreate a small labelled test set of questions and relevant source passages. Compare several chunk sizes and overlap values. Track whether the correct passage appears in top-k results, answer quality, latency, and token usage."
+      },
+      {
+        "label": "S4",
+        "filename": "08_rag_evaluation_checklist.md",
+        "heading": "Source",
+        "text": "## Source\nMicrosoft RAG evaluators: https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-evaluators/rag-evaluators\nMicrosoft retrieval evaluation guidance: https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-information-retrieval"
+      },
+      {
+        "label": "S5",
+        "filename": "08_rag_evaluation_checklist.md",
+        "heading": "Retrieval metrics",
+        "text": "## Retrieval metrics\n- **Precision@k:** How many retrieved results in the top k are relevant?\n- **Recall@k:** How many of the known relevant results appear in the top k?\n- **MRR:** How highly ranked is the first relevant result?\n- **NDCG:** Rewards relevant results appearing higher in the ranked list."
+      }
+    ],
+    "expected": "SUPPORTED",
+    "notes": "S1 lists the recorded fields and question types; access level is an interpretation of permission scope."
+  }
+]
