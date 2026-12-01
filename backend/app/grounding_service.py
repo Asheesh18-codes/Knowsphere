@@ -53,6 +53,14 @@ def review_grounding(client, answer: str, sources: list[dict]) -> str:
                     "SUPPORTED without citations. "
 
                     "Return exactly one word: SUPPORTED or NEEDS_REVIEW."
+                    "When a cited passage contains a command or code example, the example "
+                    "alone does not support an explanation of an option, argument, unit, "
+                    "or behavior unless the cited evidence states or directly establishes it. "
+                    "Do not supply missing details from general knowledge. "
+
+                    "A grouped citation can support a combined claim when the cited passages "
+                    "together support its parts. Do not require each passage in the group to "
+                    "repeat every fact. "
                 ),
             },
             {
