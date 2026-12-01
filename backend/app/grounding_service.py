@@ -65,6 +65,12 @@ def review_grounding(client, answer: str, sources: list[dict]) -> str:
                     "citations on later bullets do not automatically cite it. "
                     "A non-factual transition such as 'Here is the distinction:' does not "
                     "require a citation. "
+                    "Before deciding, identify the introductory sentence, if there is one. "
+                    "Determine whether it makes a factual claim and whether a citation is "
+                    "attached to that sentence. "
+                    "If a factual introduction has no attached citation, return NEEDS_REVIEW, "
+                    "even when later bullets cite passages that support the introduction. "
+                    "Do not flag a purely non-factual transition for lacking a citation. "
                 ),
             },
             {
