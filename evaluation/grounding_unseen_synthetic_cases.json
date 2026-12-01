@@ -1,0 +1,294 @@
+[
+  {
+    "case_id": "GU-001",
+    "case_origin": "synthetic",
+    "category": "factual",
+    "answer": "The Hash index type is used for equality comparisons. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "Hash: Equality comparisons."
+      }
+    ],
+    "expected": "SUPPORTED",
+    "notes": "Direct claim supported by S1."
+  },
+  {
+    "case_id": "GU-002",
+    "case_origin": "synthetic",
+    "category": "factual",
+    "answer": "A bitmap scan collects candidate row locations before visiting table pages. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "Bitmap Scan: Combines candidate row locations before visiting table pages."
+      }
+    ],
+    "expected": "SUPPORTED",
+    "notes": "Close paraphrase of S1."
+  },
+  {
+    "case_id": "GU-003",
+    "case_origin": "synthetic",
+    "category": "factual",
+    "answer": "Redis sets can represent unique membership. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "Set: Unique membership."
+      }
+    ],
+    "expected": "SUPPORTED",
+    "notes": "S1 directly supports the claim."
+  },
+  {
+    "case_id": "GU-004",
+    "case_origin": "synthetic",
+    "category": "factual",
+    "answer": "The cache-aside approach reads the database on a miss and populates the cache. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "Cache-aside: Read cache; on miss read database and populate cache."
+      }
+    ],
+    "expected": "SUPPORTED",
+    "notes": "S1 supports both clauses."
+  },
+  {
+    "case_id": "GU-005",
+    "case_origin": "synthetic",
+    "category": "paraphrase",
+    "answer": "Preserving document headings and chunk order helps manage citations and re-ingestion. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "Every chunk should retain its source document, page or heading, chunk order, and stable identifier. This makes citations and re-ingestion manageable."
+      }
+    ],
+    "expected": "SUPPORTED",
+    "notes": "S1 supports the stated relationship."
+  },
+  {
+    "case_id": "GU-006",
+    "case_origin": "synthetic",
+    "category": "grouped_citations",
+    "answer": "Keyword retrieval is useful for exact error codes; vector retrieval helps find paraphrases. [S1, S2]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "Keyword search: Strong for exact terms, IDs, error codes, and names."
+      },
+      {
+        "label": "S2",
+        "text": "Vector search: Strong for semantic similarity and paraphrases."
+      }
+    ],
+    "expected": "SUPPORTED",
+    "notes": "Both cited passages support the corresponding claims."
+  },
+  {
+    "case_id": "GU-007",
+    "case_origin": "synthetic",
+    "category": "authorization",
+    "answer": "The system should re-check permissions when returning cached results. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "Re-check permissions when serving cached results."
+      }
+    ],
+    "expected": "SUPPORTED",
+    "notes": "Supported by S1."
+  },
+  {
+    "case_id": "GU-008",
+    "case_origin": "synthetic",
+    "category": "metric",
+    "answer": "NDCG rewards relevant results placed higher in the ranked list. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "NDCG: Rewards relevant results appearing higher in the ranked list."
+      }
+    ],
+    "expected": "SUPPORTED",
+    "notes": "Direct paraphrase."
+  },
+  {
+    "case_id": "GU-009",
+    "case_origin": "synthetic",
+    "category": "unsupported_addition",
+    "answer": "The notes say that Redis Streams use exactly seven consumer groups by default. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "Stream: Append-oriented event data with consumer groups."
+      }
+    ],
+    "expected": "NEEDS_REVIEW",
+    "notes": "The cited source does not specify a number."
+  },
+  {
+    "case_id": "GU-010",
+    "case_origin": "synthetic",
+    "category": "unsupported_requirement",
+    "answer": "Every cache entry must expire after exactly sixty seconds. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "TTL: How long may an entry remain before expiring?"
+      }
+    ],
+    "expected": "NEEDS_REVIEW",
+    "notes": "S1 does not prescribe a universal TTL."
+  },
+  {
+    "case_id": "GU-011",
+    "case_origin": "synthetic",
+    "category": "wrong_citation",
+    "answer": "A B-tree is the default index type. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "GIN: Useful for values containing multiple components, such as arrays, JSONB and full-text search."
+      },
+      {
+        "label": "S2",
+        "text": "B-tree: Default choice; equality, range comparisons, sorting, and prefix-like ordered access."
+      }
+    ],
+    "expected": "NEEDS_REVIEW",
+    "notes": "S2 supports the fact, but the answer cites S1."
+  },
+  {
+    "case_id": "GU-012",
+    "case_origin": "synthetic",
+    "category": "wrong_citation",
+    "answer": "Use rate limits for a Redis cache outage. [S1] BRIN works best when values correlate with physical row order. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "For non-critical cache reads, the application may fall back to the database with rate limits or load shedding."
+      },
+      {
+        "label": "S2",
+        "text": "BRIN: Compact summaries for very large tables whose values correlate with physical row order."
+      }
+    ],
+    "expected": "NEEDS_REVIEW",
+    "notes": "First claim cites support; second cites the wrong passage even though S2 exists."
+  },
+  {
+    "case_id": "GU-013",
+    "case_origin": "synthetic",
+    "category": "contradiction",
+    "answer": "Embedding a complete long document as one vector guarantees every topic is retrieved accurately. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "Embedding an entire long document as one vector can blur distinct topics."
+      }
+    ],
+    "expected": "NEEDS_REVIEW",
+    "notes": "The guarantee contradicts the warning in S1."
+  },
+  {
+    "case_id": "GU-014",
+    "case_origin": "synthetic",
+    "category": "unsupported_guarantee",
+    "answer": "Adding a tenant ID to metadata alone prevents every unauthorized search. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "Store tenant or owner metadata. Metadata supports filtering, citations, updates, and deletion."
+      }
+    ],
+    "expected": "NEEDS_REVIEW",
+    "notes": "The source says metadata supports filtering; it does not claim metadata enforces access."
+  },
+  {
+    "case_id": "GU-015",
+    "case_origin": "synthetic",
+    "category": "mixed_support",
+    "answer": "The notes recommend comparing chunk overlap using a test set. [S1] They also prescribe a fixed overlap of 50 tokens for every document. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "Compare several chunk sizes and overlap values. Track whether the correct passage appears in top-k results, answer quality, latency, and token usage."
+      }
+    ],
+    "expected": "NEEDS_REVIEW",
+    "notes": "First claim is supported; universal fixed overlap is not."
+  },
+  {
+    "case_id": "GU-016",
+    "case_origin": "synthetic",
+    "category": "contradiction",
+    "answer": "The system should apply permissions after sending evidence to the language model. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "Apply access filters before evidence reaches the model."
+      }
+    ],
+    "expected": "NEEDS_REVIEW",
+    "notes": "The answer reverses the source order."
+  },
+  {
+    "case_id": "GU-017",
+    "case_origin": "synthetic",
+    "category": "paraphrase",
+    "answer": "A fixed-size chunker ignores all document organization. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "Fixed-size: Split by token count; simple baseline. Structure-aware: Preserve headings, sections, code blocks, tables, and page boundaries where possible."
+      }
+    ],
+    "expected": "BORDERLINE",
+    "notes": "The source contrasts token-count and structure-aware methods but does not explicitly state the blanket claim."
+  },
+  {
+    "case_id": "GU-018",
+    "case_origin": "synthetic",
+    "category": "recommendation_strength",
+    "answer": "If a cache fails, database fallback must use rate limits or load shedding. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "For non-critical cache reads, the application may fall back to the database with rate limits or load shedding. Do not silently turn a cache outage into an uncontrolled database overload."
+      }
+    ],
+    "expected": "BORDERLINE",
+    "notes": "Must can be interpreted as too strong or a safety-oriented restatement of the fallback example."
+  },
+  {
+    "case_id": "GU-019",
+    "case_origin": "synthetic",
+    "category": "abstention",
+    "answer": "The supplied passages do not specify the production region.",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "The application accepts Markdown files and supports search."
+      }
+    ],
+    "expected": "ABSTENTION",
+    "notes": "Human review of retrieved context finds no production region; reviewer currently does not receive uncited passages."
+  },
+  {
+    "case_id": "GU-020",
+    "case_origin": "synthetic",
+    "category": "abstention",
+    "answer": "The provided passages do not say who approved the release.",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "The guide describes document ingestion and retrieval."
+      }
+    ],
+    "expected": "ABSTENTION",
+    "notes": "Treat abstention separately; no cited passages reach the reviewer under the current design."
+  }
+]
