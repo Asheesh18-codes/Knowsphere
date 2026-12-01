@@ -1,0 +1,5 @@
+case_id,verdict,raw_content,finish_reason,prompt_tokens,completion_tokens,total_tokens,error_type,error_message,dataset_sha256
+GG-001,,,length,572,500,1072,ValueError,Grounding reviewer returned an unexpected response.,4cc133bbb74b4c9b6ca21580807059641b9ac54381325446abaa357399a9ab98
+GG-006,,,length,575,500,1075,ValueError,Grounding reviewer returned an unexpected response.,4cc133bbb74b4c9b6ca21580807059641b9ac54381325446abaa357399a9ab98
+GG-007,,,length,533,500,1033,ValueError,Grounding reviewer returned an unexpected response.,4cc133bbb74b4c9b6ca21580807059641b9ac54381325446abaa357399a9ab98
+GG-014,,,length,634,500,1134,ValueError,Grounding reviewer returned an unexpected response.,4cc133bbb74b4c9b6ca21580807059641b9ac54381325446abaa357399a9ab98
