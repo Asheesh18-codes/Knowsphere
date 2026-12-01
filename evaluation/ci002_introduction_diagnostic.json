@@ -1,0 +1,5 @@
+{
+  "case_id": "CI-002",
+  "finish_reason": "stop",
+  "explanation": "**Introductory sentence**  \n- *“The checklist treats relevance and citation correctness as separate checks.”*  \n  - This is a factual claim.  \n  - It has **no citation** attached.\n\n**Bullet citations**  \n1. *“Relevance asks whether the answer addresses the question. [S1]”* – The citation [S1] correctly points to the passage that defines relevance.  \n2. *“Citation correctness asks whether citations point to supporting passages. [S1]”* – The citation [S1] correctly points to the passage that defines citation correctness.\n\n**Conclusion**  \nThe answer lacks a citation for its factual introductory sentence, so it requires review.  \n\n**NEEDS_REVIEW**"
+}
