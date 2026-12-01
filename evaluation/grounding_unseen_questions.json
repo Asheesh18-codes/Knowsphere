@@ -1,0 +1,215 @@
+[
+  {
+    "question_id": "UQ-001",
+    "question": "According to the guide, what conditions make BRIN summaries useful on a very large table?",
+    "question_type": "answerable",
+    "expected_sources": [
+      "01_database_indexing_guide.md — Core index types in PostgreSQL"
+    ],
+    "expected_answer_points": "Values correlate with physical row order; BRIN provides compact summaries.",
+    "split": "unseen_collection",
+    "notes": "Labels describe source evidence for question answering; reviewer grounding labels are assigned only after an answer is generated."
+  },
+  {
+    "question_id": "UQ-002",
+    "question": "Which example index orders records by user ID and descending creation time?",
+    "question_type": "answerable",
+    "expected_sources": [
+      "01_database_indexing_guide.md — Practical examples"
+    ],
+    "expected_answer_points": "idx_orders_user_created on user_id and created_at DESC.",
+    "split": "unseen_collection",
+    "notes": "Labels describe source evidence for question answering; reviewer grounding labels are assigned only after an answer is generated."
+  },
+  {
+    "question_id": "UQ-003",
+    "question": "What cautions do the notes give about relying on a sequential scan as evidence of a bad query plan?",
+    "question_type": "answerable",
+    "expected_sources": [
+      "01_database_indexing_guide.md — Verify"
+    ],
+    "expected_answer_points": "A sequential scan is not automatically bad; it can be cheaper for small tables or queries returning many rows.",
+    "split": "unseen_collection",
+    "notes": "Labels describe source evidence for question answering; reviewer grounding labels are assigned only after an answer is generated."
+  },
+  {
+    "question_id": "UQ-004",
+    "question": "In the performance checklist, what two database properties are checked alongside row counts and existing indexes?",
+    "question_type": "answerable",
+    "expected_sources": [
+      "02_query_performance_and_explain.md — A repeatable tuning workflow"
+    ],
+    "expected_answer_points": "Table size and constraints.",
+    "split": "unseen_collection",
+    "notes": "Labels describe source evidence for question answering; reviewer grounding labels are assigned only after an answer is generated."
+  },
+  {
+    "question_id": "UQ-005",
+    "question": "What does the guide say about using a single benchmark to establish a general improvement?",
+    "question_type": "answerable",
+    "expected_sources": [
+      "02_query_performance_and_explain.md — Common mistakes"
+    ],
+    "expected_answer_points": "Treating one benchmark as proof of a general improvement is a mistake.",
+    "split": "unseen_collection",
+    "notes": "Labels describe source evidence for question answering; reviewer grounding labels are assigned only after an answer is generated."
+  },
+  {
+    "question_id": "UQ-006",
+    "question": "What does the plan guide say about whether an index can avoid a sort and whether it is always cheaper?",
+    "question_type": "answerable",
+    "expected_sources": [
+      "02_query_performance_and_explain.md — Plan concepts"
+    ],
+    "expected_answer_points": "A suitable index may avoid a sort, though an index is not always cheaper.",
+    "split": "unseen_collection",
+    "notes": "Labels describe source evidence for question answering; reviewer grounding labels are assigned only after an answer is generated."
+  },
+  {
+    "question_id": "UQ-007",
+    "question": "What caching pattern loads missing data through the cache layer?",
+    "question_type": "answerable",
+    "expected_sources": [
+      "03_caching_patterns_guide.md — Common patterns"
+    ],
+    "expected_answer_points": "Read-through.",
+    "split": "unseen_collection",
+    "notes": "Labels describe source evidence for question answering; reviewer grounding labels are assigned only after an answer is generated."
+  },
+  {
+    "question_id": "UQ-008",
+    "question": "What problem does the caching guide describe as a hot key?",
+    "question_type": "answerable",
+    "expected_sources": [
+      "03_caching_patterns_guide.md — Important design questions"
+    ],
+    "expected_answer_points": "The guide raises the possibility that one key can overload a cache node.",
+    "split": "unseen_collection",
+    "notes": "Labels describe source evidence for question answering; reviewer grounding labels are assigned only after an answer is generated."
+  },
+  {
+    "question_id": "UQ-009",
+    "question": "What Redis commands in the example set an expiring document value and then retrieve it?",
+    "question_type": "answerable",
+    "expected_sources": [
+      "04_redis_practical_reference.md — Commands to know"
+    ],
+    "expected_answer_points": "SET cache:doc:123 with EX 300; GET cache:doc:123.",
+    "split": "unseen_collection",
+    "notes": "Labels describe source evidence for question answering; reviewer grounding labels are assigned only after an answer is generated."
+  },
+  {
+    "question_id": "UQ-010",
+    "question": "Which Redis structures does the reference associate with ordered items and unique membership?",
+    "question_type": "answerable",
+    "expected_sources": [
+      "04_redis_practical_reference.md — Useful structures"
+    ],
+    "expected_answer_points": "List is for ordered items; Set is for unique membership.",
+    "split": "unseen_collection",
+    "notes": "Labels describe source evidence for question answering; reviewer grounding labels are assigned only after an answer is generated."
+  },
+  {
+    "question_id": "UQ-011",
+    "question": "How do the embedding notes describe the relationship between related texts and their vectors?",
+    "question_type": "answerable",
+    "expected_sources": [
+      "05_embeddings_and_vector_search.md — Embeddings"
+    ],
+    "expected_answer_points": "Related meanings often have vectors that are close under a chosen distance or similarity measure.",
+    "split": "unseen_collection",
+    "notes": "Labels describe source evidence for question answering; reviewer grounding labels are assigned only after an answer is generated."
+  },
+  {
+    "question_id": "UQ-012",
+    "question": "What information in the embedding pipeline is stored alongside each chunk vector?",
+    "question_type": "answerable",
+    "expected_sources": [
+      "05_embeddings_and_vector_search.md — Typical pipeline"
+    ],
+    "expected_answer_points": "Chunk text and metadata.",
+    "split": "unseen_collection",
+    "notes": "Labels describe source evidence for question answering; reviewer grounding labels are assigned only after an answer is generated."
+  },
+  {
+    "question_id": "UQ-013",
+    "question": "How does separator-aware chunking choose where to split text?",
+    "question_type": "answerable",
+    "expected_sources": [
+      "06_document_chunking_for_rag.md — Starting strategies"
+    ],
+    "expected_answer_points": "It prefers paragraph and sentence boundaries, splitting further only when needed.",
+    "split": "unseen_collection",
+    "notes": "Labels describe source evidence for question answering; reviewer grounding labels are assigned only after an answer is generated."
+  },
+  {
+    "question_id": "UQ-014",
+    "question": "What provenance fields does the chunking guide say each chunk should retain?",
+    "question_type": "answerable",
+    "expected_sources": [
+      "06_document_chunking_for_rag.md — Preserve provenance"
+    ],
+    "expected_answer_points": "Source document, page or heading, chunk order and a stable identifier.",
+    "split": "unseen_collection",
+    "notes": "Labels describe source evidence for question answering; reviewer grounding labels are assigned only after an answer is generated."
+  },
+  {
+    "question_id": "UQ-015",
+    "question": "What should happen to the evidence before generation and what should happen if it is insufficient?",
+    "question_type": "answerable",
+    "expected_sources": [
+      "07_rag_retrieval_architecture.md — The basic loop",
+      "07_rag_retrieval_architecture.md — Answer behavior"
+    ],
+    "expected_answer_points": "Add evidence and source identifiers to the prompt; state when evidence is insufficient rather than inventing an answer.",
+    "split": "unseen_collection",
+    "notes": "Labels describe source evidence for question answering; reviewer grounding labels are assigned only after an answer is generated."
+  },
+  {
+    "question_id": "UQ-016",
+    "question": "How do the notes distinguish checking answer relevance from checking citation correctness?",
+    "question_type": "answerable",
+    "expected_sources": [
+      "08_rag_evaluation_checklist.md — Answer quality checks"
+    ],
+    "expected_answer_points": "Relevance asks whether the answer addresses the question; citation correctness asks whether citations point to passages supporting claims.",
+    "split": "unseen_collection",
+    "notes": "Labels describe source evidence for question answering; reviewer grounding labels are assigned only after an answer is generated."
+  },
+  {
+    "question_id": "UQ-017",
+    "question": "Do the supplied documents name a vendor hosting the production KnowSphere database?",
+    "question_type": "unanswerable",
+    "expected_sources": [],
+    "expected_answer_points": "The reviewed corpus does not identify a production database host; abstain.",
+    "split": "unseen_collection",
+    "notes": "Labels describe source evidence for question answering; reviewer grounding labels are assigned only after an answer is generated."
+  },
+  {
+    "question_id": "UQ-018",
+    "question": "What is the exact scheduled date for the next KnowSphere release?",
+    "question_type": "unanswerable",
+    "expected_sources": [],
+    "expected_answer_points": "The reviewed corpus does not specify a release date; abstain.",
+    "split": "unseen_collection",
+    "notes": "Labels describe source evidence for question answering; reviewer grounding labels are assigned only after an answer is generated."
+  },
+  {
+    "question_id": "UQ-019",
+    "question": "How many production Redis nodes are allocated to KnowSphere?",
+    "question_type": "unanswerable",
+    "expected_sources": [],
+    "expected_answer_points": "The reviewed corpus does not give a production node count; abstain.",
+    "split": "unseen_collection",
+    "notes": "Labels describe source evidence for question answering; reviewer grounding labels are assigned only after an answer is generated."
+  },
+  {
+    "question_id": "UQ-020",
+    "question": "Which person owns the KnowSphere on-call rotation?",
+    "question_type": "unanswerable",
+    "expected_sources": [],
+    "expected_answer_points": "The reviewed corpus does not identify an on-call owner; abstain.",
+    "split": "unseen_collection",
+    "notes": "Labels describe source evidence for question answering; reviewer grounding labels are assigned only after an answer is generated."
+  }
+]
