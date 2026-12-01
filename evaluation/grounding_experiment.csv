@@ -1,0 +1,5 @@
+question_id,run,manual_support,reviewer_verdict,agreement,notes
+AC-002,1,not applicable,NEEDS_REVIEW,not applicable,"Appropriately abstained: the retrieved example does not explicitly explain TTL. Reviewer received no cited passages."
+AC-001,1,yes,SUPPORTED,yes,"GiST and SP-GiST are identified in S1 without the earlier unsupported relationship."
+V2-010,1,yes,SUPPORTED,yes,"The INCR command appears in cited passage S2."
+V2-018,1,not applicable,NEEDS_REVIEW,not applicable,"Appropriately abstained on the cloud region. Reviewer received no cited passages."

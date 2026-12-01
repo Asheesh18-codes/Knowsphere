@@ -9,6 +9,7 @@ from app.ambiguity_service import classify_question
 from app.answer_service import generate_answer
 from app.embedding_service import load_embedding_model
 from app.search_service import load_embedded_chunks, search_chunks
+from app.grounding_service import review_grounding
 
 
 def main():
@@ -58,6 +59,17 @@ def main():
 
     print("Generating answer with Groq...\n")
     output = generate_answer(client, args.question, results)
+    print("Reviewing answer grounding...")
+    try:
+        grounding_status = review_grounding(
+            client,
+            output["answer"],
+            output["sources"],
+        )
+    except ValueError:
+        grounding_status = "REVIEW_FAILED"
+
+    print(f"Grounding status: {grounding_status}")
 
     print("ANSWER")
     print(output["answer"])

@@ -92,13 +92,16 @@ def generate_answer(client, question: str, results: list[dict]) -> dict:
                     "do not support. "
                     "Distinguish between metadata enabling access filtering and the "
                     "application actually enforcing permissions. "
-                    "If the passages do not contain enough information, say so."
+                    "If the passages do not contain enough information, say so. "
                     "If the question lacks information needed for a specific recommendation, "
                     "ask a concise clarifying question instead of assuming the user's situation. "
                     "You may provide brief conditional guidance supported by the passages, "
                     "but do not present an assumption as a fact. "
                     "If the question is clear and the passages contain enough evidence, "
                     "answer directly without asking unnecessary clarifying questions. "
+                    "Only state a detail if it is explicitly supported by a cited passage. "
+                    "If a passage shows a command but does not explain its purpose, "
+                    "do not infer the purpose. "
                 ),
             },
             {
