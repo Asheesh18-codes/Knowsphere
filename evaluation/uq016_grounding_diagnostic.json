@@ -1,0 +1,10 @@
+{
+  "case_id": "UQ-016",
+  "manual_label": "SUPPORTED",
+  "cited_labels": [
+    "S1",
+    "S2"
+  ],
+  "finish_reason": "stop",
+  "explanation": "**Factual Claims, Citations, and Support Assessment**\n\n| # | Claim | Associated Citation(s) | Does the citation(s) support the claim? |\n|---|-------|------------------------|----------------------------------------|\n| 1 | “The notes treat the two checks as separate criteria.” | None (no citation provided) | **Unclear / Unsupported** – Neither S1 nor S2 explicitly states that the notes treat the two checks as separate criteria. |\n| 2 | “Relevance is defined as whether the answer ‘addresses the question’.” | S1 | **Supported** – S1 lists “Relevance: Does the answer address the question?” which matches the claim. |\n| 3 | “Citation correctness is defined as whether the citations ‘point to the passages that support the claims’ and that citations are tied to the exact chunks used, separating retrieved facts from model‑generated interpretation.” | S1, S2 | **Supported** – S1 contains “Citation correctness: Do citations point to the passages that support the claims?” and S2 contains “Keep citations tied to the exact chunks used. Separate retrieved facts from model‑generated interpretation.” Both together support the claim. |\n\n**Conclusion:**  \nClaims 2 and 3 are supported by the cited passages. Claim 1 lacks a supporting citation and is therefore not substantiated.  \n**NEEDS_REVIEW**"
+}
