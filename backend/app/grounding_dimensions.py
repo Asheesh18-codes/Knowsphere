@@ -1,5 +1,8 @@
-from app.answer_service import ANSWER_MODEL
-
+from app.answer_service import (
+    ANSWER_MODEL,
+    extract_citation_labels,
+    normalize_citations,
+)
 
 def ask_for_verdict(client, instruction: str, answer: str, context: str) -> str:
     """Ask for one verdict and reject unexpected output."""
@@ -46,6 +49,12 @@ def review_dimensions(client, answer: str, sources: list[dict]) -> dict:
             "Assess abstentions separately."
         )
 
+    normalized_answer = normalize_citations(answer)
+
+    cited_labels = extract_citation_labels(normalized_answer)
+    available_labels = {source["label"] for source in sources}
+    unknown_labels = cited_labels - available_labels
+
     context = "\n\n".join(
         f"[{source['label']}]\n{source['text']}"
         for source in sources
@@ -72,16 +81,19 @@ def review_dimensions(client, answer: str, sources: list[dict]) -> dict:
     evidence = ask_for_verdict(
         client,
         evidence_instruction,
-        answer,
+        normalized_answer,
         context,
     )
 
-    citations = ask_for_verdict(
-        client,
-        citation_instruction,
-        answer,
-        context,
-    )
+    if unknown_labels:
+        citations = "NEEDS_REVIEW"
+    else:
+        citations = ask_for_verdict(
+            client,
+            citation_instruction,
+            normalized_answer,
+            context,
+        )
 
     return {
         "evidence_support": evidence,
