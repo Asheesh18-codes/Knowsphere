@@ -82,6 +82,11 @@ def get_document(filename: str):
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
     top_k: int = Field(default=5, ge=1, le=10)
+    document_filenames: list[str] | None = Field(
+        default=None,
+        min_length=1,
+        max_length=100,
+    )
 
     @field_validator("question")
     @classmethod
@@ -90,6 +95,34 @@ class AskRequest(BaseModel):
         if not value:
             raise ValueError("Question cannot be blank.")
         return value
+
+    @field_validator("document_filenames")
+    @classmethod
+    def validate_document_filenames(
+        cls,
+        filenames: list[str] | None,
+    ) -> list[str] | None:
+        if filenames is None:
+            return None
+
+        for filename in filenames:
+            if (
+                not filename
+                or not filename.strip()
+                or filename != filename.strip()
+                or "/" in filename
+                or "\\" in filename
+                or not filename.lower().endswith(".md")
+                or filename.lower() == "readme.md"
+            ):
+                raise ValueError(
+                    "Provide Markdown filenames without paths."
+                )
+
+        if len(filenames) != len(set(filenames)):
+            raise ValueError("Document filenames must be unique.")
+
+        return filenames
 
 @lru_cache(maxsize=1)
 def get_embedding_model():
@@ -117,7 +150,57 @@ def get_groq_client():
     return Groq()
 
 
-@app.post("/ask")
+def select_search_chunks(
+    chunks: list[dict],
+    document_filenames: list[str] | None,
+) -> list[dict]:
+    """Select indexed chunks for the requested documents."""
+    if document_filenames is None:
+        return chunks
+
+    available_documents = {
+        document["filename"]
+        for document in list_documents()
+    }
+
+    missing = sorted(set(document_filenames) - available_documents)
+
+    if missing:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "message": "Selected documents were not found.",
+                "filenames": missing,
+            },
+        )
+
+    selected = set(document_filenames)
+
+    filtered = [
+        chunk
+        for chunk in chunks
+        if chunk.get("filename") in selected
+    ]
+
+    indexed_documents = {
+        chunk["filename"]
+        for chunk in filtered
+    }
+
+    unindexed = sorted(selected - indexed_documents)
+
+    if unindexed:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": "Selected documents have no indexed chunks.",
+                "filenames": unindexed,
+            },
+        )
+
+    return filtered
+
+
 @app.post("/ask")
 def ask_question(
     request: AskRequest,
@@ -125,6 +208,10 @@ def ask_question(
     chunks=Depends(get_chunks),
     client=Depends(get_groq_client),
 ):
+    search_scope = select_search_chunks(
+        chunks,
+        request.document_filenames,
+    )
     try:
         classification = classify_question(client, request.question)
 
@@ -142,7 +229,7 @@ def ask_question(
         results = search_chunks(
             query=request.question,
             model=model,
-            chunks=chunks,
+            chunks=search_scope,
             top_k=request.top_k,
         )
 
