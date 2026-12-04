@@ -191,6 +191,7 @@ async function loadDocuments() {
           }
 
           await loadDocuments();
+          await loadIndexHealth();
           status.textContent =
             `Deleted ${result.filename}; removed ${result.chunks_removed} chunks.`;
           } catch (error) {
@@ -250,9 +251,99 @@ uploadForm.addEventListener("submit", async (event) => {
 
     uploadForm.reset();
     await loadDocuments();
+    await loadIndexHealth();
   } catch (error) {
     uploadStatus.textContent = `Upload failed: ${error.message}`;
   } finally {
     uploadButton.disabled = false;
   }
 });
+
+const indexHealthStatus = document.querySelector("#index-health-status");
+const indexHealthCounts = document.querySelector("#index-health-counts");
+const indexHealthIssues = document.querySelector("#index-health-issues");
+const refreshIndexHealthButton = document.querySelector(
+  "#refresh-index-health"
+);
+
+function addHealthIssueList(title, items) {
+  if (items.length === 0) {
+    return;
+  }
+
+  const heading = document.createElement("h3");
+  heading.textContent = title;
+
+  const list = document.createElement("ul");
+
+  for (const item of items) {
+    const entry = document.createElement("li");
+
+    if (typeof item === "object" && item !== null) {
+      entry.textContent = `Chunk ${item.position}: ${item.problem}`;
+    } else {
+      entry.textContent = item;
+    }
+
+    list.append(entry);
+  }
+
+  indexHealthIssues.append(heading, list);
+}
+
+async function loadIndexHealth() {
+  refreshIndexHealthButton.disabled = true;
+  indexHealthStatus.textContent = "Checking index health...";
+  indexHealthCounts.textContent = "";
+  indexHealthIssues.replaceChildren();
+
+  try {
+    const response = await fetch("/index/health", {
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      throw new Error(`Health check failed: ${response.status}`);
+    }
+
+    const report = await response.json();
+
+    indexHealthStatus.textContent = report.healthy
+      ? "Healthy: no checked issues found."
+      : "Issues found. Review the details below.";
+
+    indexHealthCounts.textContent =
+      `${report.document_count} documents; ` +
+      `${report.chunk_count} indexed chunks.`;
+
+    addHealthIssueList(
+      "Documents without indexed chunks",
+      report.documents_without_chunks
+    );
+
+    addHealthIssueList(
+      "Indexed filenames without a document",
+      report.missing_documents
+    );
+
+    addHealthIssueList(
+      "Duplicate chunk IDs",
+      report.duplicate_chunk_ids
+    );
+
+    addHealthIssueList(
+      "Invalid chunk metadata",
+      report.invalid_chunks
+    );
+  } catch (error) {
+    console.error(error);
+    indexHealthStatus.textContent =
+      "Could not check index health. Check the server and index, then retry.";
+  } finally {
+    refreshIndexHealthButton.disabled = false;
+  }
+}
+
+refreshIndexHealthButton.addEventListener("click", loadIndexHealth);
+
+loadIndexHealth();

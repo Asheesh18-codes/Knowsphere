@@ -7,16 +7,16 @@ from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException
 from groq import Groq, GroqError
 from pydantic import BaseModel, Field, field_validator
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi import File, UploadFile
+
 
 from app.answer_service import generate_answer
 from app.embedding_service import load_embedding_model
 from app.search_service import load_embedded_chunks, search_chunks
 from app.document_service import list_documents
-
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
-
-from fastapi import File, UploadFile
+from app.index_consistency import check_index_consistency
 from app.indexing_service import MAX_FILE_BYTES, index_markdown_upload
 from app.indexing_service import (
     MAX_FILE_BYTES,
@@ -40,6 +40,17 @@ def home():
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
+
+@app.get("/index/health")
+def get_index_health():
+    """Report document and index consistency without changing files."""
+    try:
+        return check_index_consistency()
+    except (OSError, ValueError) as error:
+        raise HTTPException(
+            status_code=503,
+            detail="The index health check could not read or validate the index.",
+        ) from error
 
 @app.get("/documents")
 def get_documents():

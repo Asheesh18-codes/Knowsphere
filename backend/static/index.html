@@ -14,6 +14,26 @@
       <p>Ask a question about your knowledge base.</p>
     </header>
     
+    <section aria-labelledby="index-health-heading">
+      <h2 id="index-health-heading">Index health</h2>
+
+      <p id="index-health-status" role="status" aria-live="polite">
+        Checking index health...
+      </p>
+
+      <p id="index-health-counts"></p>
+      <div id="index-health-issues"></div>
+
+      <button id="refresh-index-health" type="button">
+        Refresh status
+      </button>
+
+      <p>
+        This check compares document filenames and chunk IDs. It does not
+        verify answer quality or detect every possible index problem.
+      </p>
+    </section>
+    
     <section>
       <h2>Documents</h2>
       <p>Markdown files currently in the knowledge-base folder.</p>
