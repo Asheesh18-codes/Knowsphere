@@ -15,7 +15,7 @@ from fastapi import File, UploadFile
 from app.answer_service import generate_answer
 from app.embedding_service import load_embedding_model
 from app.search_service import load_embedded_chunks, search_chunks
-from app.document_service import list_documents
+from app.document_service import get_document_details, list_documents
 from app.index_consistency import check_index_consistency
 from app.indexing_service import MAX_FILE_BYTES, index_markdown_upload
 from app.indexing_service import (
@@ -56,6 +56,28 @@ def get_index_health():
 def get_documents():
     return {"documents": list_documents()}
 
+@app.get("/documents/{filename}")
+def get_document(filename: str):
+    try:
+        return get_document_details(filename)
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
+        ) from error
+
+    except FileNotFoundError as error:
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found.",
+        ) from error
+
+    except (OSError, UnicodeError, RuntimeError) as error:
+        raise HTTPException(
+            status_code=503,
+            detail="Document details could not be loaded.",
+        ) from error
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000)

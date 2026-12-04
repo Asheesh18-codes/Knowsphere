@@ -117,3 +117,28 @@ button:disabled {
   padding: 0.35rem 0.65rem;
   background: #a12622;
 }
+
+#document-preview {
+  margin: 1rem 0;
+  padding: 1rem;
+  background: #f6f8fc;
+  border: 1px solid #d9e0e8;
+  border-radius: 8px;
+}
+
+#preview-content {
+  max-height: 350px;
+  overflow: auto;
+  padding: 0.75rem;
+  background: white;
+  border: 1px solid #d9e0e8;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#documents-list li span:last-child {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}

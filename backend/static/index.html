@@ -39,6 +39,21 @@
       <p>Markdown files currently in the knowledge-base folder.</p>
       <p id="documents-status" role="status"></p>
       <ul id="documents-list"></ul>
+      <div id="document-preview" hidden>
+        <h3 id="preview-title"></h3>
+        <p id="preview-filename"></p>
+        <p id="preview-count"></p>
+
+        <h4>Indexed headings</h4>
+        <ul id="preview-headings"></ul>
+
+        <h4>Markdown preview</h4>
+        <pre id="preview-content"></pre>
+
+        <button id="close-preview" type="button">Close preview</button>
+      </div>
+
+      <p id="preview-status" role="status" aria-live="polite"></p>
       <form id="upload-form">
         <label for="document-file">Add a Markdown document</label>
         <input

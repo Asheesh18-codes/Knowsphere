@@ -189,7 +189,11 @@ async function loadDocuments() {
           if (!response.ok) {
             throw new Error(result.detail || "Deletion failed.");
           }
-
+          
+          if (selectedPreviewFilename === document.filename) {
+            closeDocumentPreview();
+          }
+          
           await loadDocuments();
           await loadIndexHealth();
           status.textContent =
@@ -200,7 +204,19 @@ async function loadDocuments() {
           }
         });
 
-        item.append(filename, button);
+        const viewButton = window.document.createElement("button");
+        viewButton.type = "button";
+        viewButton.textContent = "View";
+        viewButton.setAttribute("aria-label", `View ${document.filename}`);
+
+        viewButton.addEventListener("click", () => {
+          showDocumentPreview(document.filename);
+        });
+
+        const actions = window.document.createElement("span");
+        actions.append(viewButton, button);
+
+        item.append(filename, actions);
         list.append(item);
       }
 
@@ -347,3 +363,82 @@ async function loadIndexHealth() {
 refreshIndexHealthButton.addEventListener("click", loadIndexHealth);
 
 loadIndexHealth();
+
+const preview = document.querySelector("#document-preview");
+const previewTitle = document.querySelector("#preview-title");
+const previewFilename = document.querySelector("#preview-filename");
+const previewCount = document.querySelector("#preview-count");
+const previewHeadings = document.querySelector("#preview-headings");
+const previewContent = document.querySelector("#preview-content");
+const previewStatus = document.querySelector("#preview-status");
+const closePreviewButton = document.querySelector("#close-preview");
+
+let previewRequestNumber = 0;
+let selectedPreviewFilename = null;
+
+async function showDocumentPreview(filename) {
+  const requestNumber = ++previewRequestNumber;
+
+  selectedPreviewFilename = filename;
+  preview.hidden = true;
+  previewStatus.textContent = `Loading ${filename}...`;
+
+  try {
+    const response = await fetch(
+      `/documents/${encodeURIComponent(filename)}`,
+      { cache: "no-store" }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Request failed: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    // Ignore an older request if the user selected another document.
+    if (requestNumber !== previewRequestNumber) {
+      return;
+    }
+
+    previewTitle.textContent = data.title;
+    previewFilename.textContent = data.filename;
+    previewCount.textContent = `${data.chunk_count} indexed chunks`;
+    previewContent.textContent = data.content;
+
+    previewHeadings.replaceChildren();
+
+    if (data.indexed_headings.length === 0) {
+      const item = document.createElement("li");
+      item.textContent = "No indexed headings found.";
+      previewHeadings.append(item);
+    } else {
+      for (const heading of data.indexed_headings) {
+        const item = document.createElement("li");
+        item.textContent = heading || "(Untitled section)";
+        previewHeadings.append(item);
+      }
+    }
+
+    preview.hidden = false;
+    previewStatus.textContent = "";
+  } catch (error) {
+    if (requestNumber !== previewRequestNumber) {
+      return;
+    }
+
+    console.error(error);
+    selectedPreviewFilename = null;
+    previewStatus.textContent =
+      "Could not load this document. It may have been removed, or the index may be unavailable.";
+  }
+}
+
+function closeDocumentPreview() {
+  // Invalidate any request that is still loading.
+  previewRequestNumber += 1;
+  selectedPreviewFilename = null;
+  preview.hidden = true;
+  previewStatus.textContent = "";
+}
+
+closePreviewButton.addEventListener("click", closeDocumentPreview);
