@@ -142,3 +142,21 @@ button:disabled {
   gap: 0.5rem;
   flex-wrap: wrap;
 }
+
+#ask-form fieldset {
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  border: 1px solid #d9e0e8;
+  border-radius: 6px;
+}
+
+#ask-form fieldset label {
+  font-weight: normal;
+}
+
+.scope-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}

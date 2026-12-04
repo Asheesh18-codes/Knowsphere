@@ -70,6 +70,26 @@
     </section>
 
     <form id="ask-form">
+      <fieldset>
+        <legend>Search in</legend>
+
+        <label>
+          <input type="radio" name="search-scope" value="all" checked>
+          All documents
+        </label>
+
+        <label>
+          <input type="radio" name="search-scope" value="selected">
+          Selected documents
+        </label>
+
+        <div id="scope-documents" hidden>
+          <p id="scope-status" role="status" aria-live="polite">
+            Loading documents...
+          </p>
+          <div id="scope-document-list"></div>
+        </div>
+      </fieldset>
       <label for="question">Your question</label>
       <textarea
         id="question"

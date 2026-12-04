@@ -10,6 +10,77 @@ const warningElement = document.querySelector("#citation-warning");
 const sourcesSection = document.querySelector("#sources-section");
 const sourcesElement = document.querySelector("#sources");
 
+const scopeDocuments = document.querySelector("#scope-documents");
+const scopeStatus = document.querySelector("#scope-status");
+const scopeDocumentList = document.querySelector("#scope-document-list");
+
+const selectedDocuments = new Set();
+let availableDocumentNames = null;
+
+function updateScopeVisibility() {
+  const mode = document.querySelector(
+    'input[name="search-scope"]:checked'
+  ).value;
+
+  scopeDocuments.hidden = mode !== "selected";
+}
+
+document.querySelectorAll('input[name="search-scope"]').forEach((radio) => {
+  radio.addEventListener("change", updateScopeVisibility);
+});
+
+function renderScopeDocuments(documents) {
+  availableDocumentNames = new Set(
+    documents.map((document) => document.filename)
+  );
+
+  scopeDocumentList.replaceChildren();
+
+  // Keep missing selections visible so the scope never changes silently.
+  const names = new Set([
+    ...availableDocumentNames,
+    ...selectedDocuments,
+  ]);
+
+  if (names.size === 0) {
+    scopeStatus.textContent = "No documents are available.";
+    return;
+  }
+
+  scopeStatus.textContent =
+    "Choose one or more documents. Missing documents must be unchecked.";
+
+  for (const name of [...names].sort()) {
+    const label = document.createElement("label");
+    label.className = "scope-option";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.value = name;
+    checkbox.checked = selectedDocuments.has(name);
+
+    checkbox.addEventListener("change", () => {
+      if (checkbox.checked) {
+        selectedDocuments.add(name);
+      } else {
+        selectedDocuments.delete(name);
+
+        // Remove a missing document from the displayed list once unchecked.
+        if (!availableDocumentNames.has(name)) {
+          label.remove();
+        }
+      }
+    });
+
+    const text = document.createElement("span");
+    text.textContent = availableDocumentNames.has(name)
+      ? name
+      : `${name} (no longer available)`;
+
+    label.append(checkbox, text);
+    scopeDocumentList.append(label);
+  }
+}
 
 function renderAnswerWithCitations(answer, sources) {
   answerElement.replaceChildren();
@@ -67,6 +138,41 @@ form.addEventListener("submit", async (event) => {
     status.textContent = "Please enter a question.";
     return;
   }
+  const mode = document.querySelector(
+    'input[name="search-scope"]:checked'
+  ).value;
+
+  const requestBody = {
+    question,
+    top_k: 5,
+  };
+
+  if (mode === "selected") {
+    if (availableDocumentNames === null) {
+      status.textContent =
+        "The document list is unavailable. Refresh and try again.";
+      return;
+    }
+
+    const filenames = [...selectedDocuments];
+
+    if (filenames.length === 0) {
+      status.textContent = "Choose at least one document.";
+      return;
+    }
+
+    const missing = filenames.filter(
+      (name) => !availableDocumentNames.has(name)
+    );
+
+    if (missing.length > 0) {
+      status.textContent =
+        `Uncheck unavailable documents: ${missing.join(", ")}`;
+      return;
+    }
+
+    requestBody.document_filenames = filenames;
+  }
 
   submitButton.disabled = true;
   status.textContent = "Searching documents and generating an answer...";
@@ -83,13 +189,21 @@ form.addEventListener("submit", async (event) => {
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        question,
-        top_k: 5,
-      }),
+      body: JSON.stringify(requestBody),
     });
 
     if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const detail = errorData.detail;
+
+      if (detail && typeof detail === "object" && detail.message) {
+        const filenames = Array.isArray(detail.filenames)
+          ? ` ${detail.filenames.join(", ")}`
+          : "";
+
+        throw new Error(detail.message + filenames);
+      }
+
       throw new Error(`Request failed with status ${response.status}.`);
     }
 
@@ -126,8 +240,7 @@ form.addEventListener("submit", async (event) => {
     status.textContent = "Answer ready.";
   } catch (error) {
     console.error(error);
-    status.textContent =
-      "Could not generate an answer. Check that the backend is running and try again.";
+    status.textContent = `Could not generate an answer: ${error.message}`;
   } finally {
     submitButton.disabled = false;
   }
@@ -148,6 +261,7 @@ async function loadDocuments() {
     }
 
     const data = await response.json();
+    renderScopeDocuments(data.documents);
 
     if (data.documents.length === 0) {
       status.textContent = "No Markdown documents found.";
@@ -222,6 +336,9 @@ async function loadDocuments() {
 
     status.textContent = `${data.documents.length} documents found.`;
   } catch (error) {
+    availableDocumentNames = null;
+    scopeStatus.textContent =
+      "Could not load documents. Refresh the page and try again.";
     console.error(error);
     status.textContent = "Could not load the document list.";
   }
