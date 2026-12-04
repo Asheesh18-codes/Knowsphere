@@ -1,4 +1,4 @@
-question_id,question_type,behavior,first_relevant_rank,required_sections_found,required_sections_expected,answer_quality,citation_support,notes
+question_id,behavior,first_relevant_rank,required_sections_found,required_sections_expected,answer_quality,citation_support,notes
 V2-021,clarifies,,,,partial,not applicable,"The question is answerable from the labelled example, but the endpoint asked for context and returned no sources."
 V2-022,direct_answer,2,1,1,good,partial,"S2 supports write overhead and index size; several additional explanations attributed to S1 go beyond its brief list, including describing p95 as worst-case."
 V2-023,direct_answer,3,1,1,good,yes,"Lists all five expected metrics and cites S3; two Source sections ranked above it."
