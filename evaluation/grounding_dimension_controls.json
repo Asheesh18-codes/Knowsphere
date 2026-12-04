@@ -1,0 +1,58 @@
+[
+  {
+    "case_id": "DC-001",
+    "description": "Supported claim with a correct citation",
+    "answer": "B-tree is the default choice. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "B-tree: Default choice; equality and range comparisons."
+      }
+    ],
+    "expected_evidence": "SUPPORTED",
+    "expected_citations": "SUPPORTED"
+  },
+  {
+    "case_id": "DC-002",
+    "description": "Two claims supported by a grouped citation",
+    "answer": "Keyword search helps find exact terms, while vector search helps find paraphrases. [S1, S2]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "Keyword search: Strong for exact terms, IDs, error codes, and names."
+      },
+      {
+        "label": "S2",
+        "text": "Vector search: Strong for semantic similarity and paraphrases."
+      }
+    ],
+    "expected_evidence": "SUPPORTED",
+    "expected_citations": "SUPPORTED"
+  },
+  {
+    "case_id": "DC-003",
+    "description": "Unsupported claim with an existing citation label",
+    "answer": "The guide requires every cache entry to expire after 60 seconds. [S1]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "TTL: How long may an entry remain before expiring?"
+      }
+    ],
+    "expected_evidence": "NEEDS_REVIEW",
+    "expected_citations": "NEEDS_REVIEW"
+  },
+  {
+    "case_id": "DC-004",
+    "description": "Supported fact with an unknown citation label",
+    "answer": "B-tree is the default choice. [S9]",
+    "sources": [
+      {
+        "label": "S1",
+        "text": "B-tree: Default choice; equality and range comparisons."
+      }
+    ],
+    "expected_evidence": "SUPPORTED",
+    "expected_citations": "NEEDS_REVIEW"
+  }
+]
