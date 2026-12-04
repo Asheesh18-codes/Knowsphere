@@ -40,8 +40,43 @@ def test_ignores_fenced_code_contents():
     assert find_uncited_units(answer) == []
 
 
-def test_warns_on_non_factual_transition_too():
-    # This documents a known limitation of the formatting heuristic.
+def test_ignores_reviewed_transition_before_list():
     answer = "Here's the distinction:\n\n- A claim. [S1]"
 
-    assert find_uncited_units(answer) == ["Here's the distinction:"]
+    assert find_uncited_units(answer) == []
+
+
+def test_still_warns_on_factual_colon_introduction():
+    answer = (
+        "Cosine similarity and Euclidean distance are two different ways "
+        "to compare vectors:\n\n- A claim. [S1]"
+    )
+
+    assert find_uncited_units(answer) == [
+        "Cosine similarity and Euclidean distance are two different ways "
+        "to compare vectors:"
+    ]
+
+
+def test_uncited_introductory_factual_sentence_still_warned():
+    answer = (
+        "The checklist treats relevance and citation correctness as separate checks."
+        "\n\n- Relevance addresses the question. [S1]"
+    )
+    assert len(find_uncited_units(answer)) == 1
+
+
+def test_transition_pattern_without_following_list_is_not_suppressed():
+    assert find_uncited_units("Here's the distinction:") == ["Here's the distinction:"]
+
+
+def test_reviewed_transitions_do_not_hide_uncited_list_items():
+    intros = [
+        "After a document is split into chunks, the pipeline should:",
+        "The metadata that should be stored alongside each embedding includes:",
+        "When comparing query benchmarks, check the following:",
+    ]
+    for intro in intros:
+        assert find_uncited_units(intro + "\n\n- Uncited item.") == [
+            "- Uncited item."
+        ]
