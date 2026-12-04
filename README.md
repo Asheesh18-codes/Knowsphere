@@ -3,6 +3,15 @@
 KnowSphere is a local document knowledge base that retrieves relevant
 passages from Markdown files and answers questions with source citations.
 
+## Project status
+
+KnowSphere is a local, single-user prototype. The main application supports
+Markdown upload, semantic retrieval, question answering with source passages,
+and document deletion.
+
+Hybrid search, reranking, grounding review, and citation-placement checks
+are experiments; they are not part of the default `/ask` answer flow.
+
 ## Current features
 
 - Upload and index Markdown documents.
@@ -11,30 +20,32 @@ passages from Markdown files and answers questions with source citations.
 - Request clarification for questions classified as ambiguous.
 - Inspect retrieved source passages and follow citation links.
 
-The current application is intended for local, single-user use.
+## Architecture
 
-## How it works
+```text
+Markdown document -> section splitting -> local embeddings -> local JSON index
+                                                                  |
+Question -> ambiguity check -> semantic search <------------------+
+                                      |
+                                Groq answer
+                                      |
+                         Answer and retrieved sources
+```
 
-1. Markdown documents are split into sections.
-2. A local Sentence Transformers model creates embeddings for the sections.
-3. Semantic search retrieves passages relevant to a question.
-4. Groq generates an answer using the retrieved passages.
-5. The interface displays the answer and retrieved sources.
-
-The repository also contains experiments for hybrid search, reranking,
-grounding review, and citation-placement warnings. Those experiments
-are separate from the default `/ask` flow.
+Questions classified as ambiguous receive a request for clarification.
+The browser interface is served by the FastAPI backend.
 
 ## Requirements
 
 - Windows with PowerShell.
-- Python 3.10 or newer.
+- Python 3.13 was used during development; other versions have not been verified.
 - A Groq API key and an account with access to the configured model.
 - Internet access to install packages and download the embedding model
   on first use.
 
-Groq requests may use API quota or incur charges. Retrieved question and
-passage text is sent to Groq for answer generation.
+Groq requests may use API quota or incur charges. Questions are sent to Groq
+for ambiguity checking; questions and retrieved passages are sent for answer
+generation. The local embedding model processes document chunks and queries.
 
 ## Local setup
 
@@ -110,6 +121,11 @@ one level-two section (`## Section`).
 
 ## Evaluation
 
-See the `evaluation` folder for the project’s recorded retrieval,
-citation, and grounding experiments. Results are based on small datasets
-and should be interpreted with their documented limitations.
+See [the evaluation summary](evaluation/EVALUATION_SUMMARY.md) and the
+`evaluation` folder for recorded retrieval, citation, and grounding
+experiments. Results are based on small datasets and should be interpreted
+with their documented limitations.
+
+The document upload, search, deletion, and re-upload lifecycle passed a
+manual local check. It was not a concurrency or recovery test. The setup
+instructions have not yet been verified in a clean copy.

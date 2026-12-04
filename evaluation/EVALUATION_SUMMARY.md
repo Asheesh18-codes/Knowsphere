@@ -9,7 +9,7 @@ citations.
 ## Citation policy for introductory summaries
 
 - A factual introductory sentence must include an associated citation.
-- A non-factual transition, such as "The notes describe two checks:",
+- A non-factual transition, such as "Here is the distinction:",
   used only as an introduction, does not need a citation.
 - Each factual bullet or paragraph must have a citation supporting its claim.
 - A grouped citation is acceptable when the cited passages together support
@@ -20,7 +20,9 @@ citations.
 
 ## System evaluated
 
-- Corpus: eight Markdown documents about backend engineering and RAG.
+- Original baseline corpus: eight Markdown documents about backend engineering and RAG.
+  Some later runs also included a ninth fictional test document; the corpus
+  differed across experiments.
 - Retrieval: semantic search over document-section embeddings.
 - Embedding model: sentence-transformers/all-MiniLM-L6-v2.
 - Answer generation: Groq API.
@@ -75,12 +77,13 @@ ambiguous request.
 The system appropriately abstained on the unanswerable V2-018 question.
 V2-020 received conditional guidance, while V2-019 needs improvement.
 
-Some answers used citation labels in a bracket format that the current
-checker and clickable links did not recognize, even when the cited
-passages supported the claims.
+In earlier runs, some answers used citation formats the checker and links
+did not recognize, even when the cited passages supported the claims.
+Citation normalization was added later; this observation describes the
+earlier system, not a measurement of the updated version.
 
 This was a small, manually reviewed development set. Results depend on the
-current corpus and labels. The test split has not yet been evaluated.
+current corpus and labels. The integrated V2 test split was evaluated separately after the classifier was added. Three of the six answerable questions received unnecessary clarifications; the two unanswerable questions abstained and the two ambiguous questions received clarification.
 
 ## Revised ambiguity classifier
 
@@ -170,6 +173,51 @@ Three attempts encountered a Windows console encoding error and were
 rerun. Since the answer may have been generated before the printing
 error, those successful outputs may not represent the first generation.
 
+## Grounding and citation-placement experiments
+
+The grounding reviewer remains experimental and is not part of the default
+`/ask` flow. It checks model-generated verdicts against manually labelled
+answers; a valid citation label alone does not establish claim support.
+
+| Experiment | Recorded result | Scope |
+|---|---:|---|
+| Revised claim-to-citation reviewer | 13/17 agreements; 4 missed issues; 0 false alarms; 0 errors | Manually labelled generated-answer development set; one abstention excluded |
+| Introduction-rule reviewer | 14/17 agreements; 1 missed issue; 2 apparent false alarms; 0 errors | Same development set; stricter placement policy makes the two earlier supported labels policy-dependent |
+| Synthetic grounding check | 16/16 agreements | 16 short synthetic cases; two borderline cases and two abstentions excluded |
+| Natural generated-answer check | 11/14 agreements; 1 missed issue; 2 apparent false alarms | New answer wordings over familiar documents; two borderline cases and four abstentions excluded |
+
+The natural-answer disagreements included an unsupported explanation of a
+command option and a grouped-citation case. A later manual review considered
+UQ-008 borderline; the original 11/14 score remains unchanged. Excluding
+that case as a sensitivity check yields 11/13, not a replacement score.
+The examples are small, some labels are borderline, and prompts were tuned
+on development cases, so these outcomes are not estimates of general accuracy.
+
+The placement checker was manually audited on 21 answers: the initial audit
+recorded 21 correct warnings, four false transition warnings, and no manually
+identified missed placement issues under the chosen policy. A later narrow
+rule removed those four reviewed transition warnings on the same audit set
+while retaining the GG-015 and CI-002 warnings. The rule recognizes only
+specific patterns; it does not establish factuality or citation support and
+has not been independently evaluated.
+
+## Classifier and integrated-flow checks
+
+A 20-question classifier-only check recorded 15/15 expected CLEAR and 5/5
+expected AMBIGUOUS classifications, with no recorded errors. This small,
+constructed set measures classification, not end-to-end answer quality.
+
+In a separate V2 integrated test using an earlier classifier prompt, three
+of six answerable questions received unnecessary clarification; both
+unanswerable questions abstained and both ambiguous questions requested
+clarification. The classifier prompt was revised afterward, so those results
+should not be presented as a test of the revision.
+
+Data integrity note: The original `v2_test_results.csv` had an extra
+`question_type` header. It was removed and the recorded data rows were
+verified unchanged. The observations above reflect the first recorded
+responses and manually reviewed rows.
+
 ## Limitations
 
 - The dataset and document collection are small.
@@ -180,8 +228,15 @@ error, those successful outputs may not represent the first generation.
 - The local semantic search scans the saved vectors rather than using
   a database.
 - The application currently runs locally and is not multi-user.
+- Setup has not been verified in a clean copy, and dependencies are not locked.
 
-## Next step
+## Current status and next work
 
-Expose the existing retrieval and answer-generation flow through a
-FastAPI endpoint, then evaluate it with the same development questions.
+The `/ask` endpoint and browser interface are implemented. The document
+upload, search, deletion, and re-upload lifecycle passed a manual local
+check.
+
+The grounding reviewer and citation-placement checker remain experimental.
+Further work should test their behavior on broader, independently labelled
+answers and measure the trade-off between missed issues, false warnings,
+latency, and API usage.
