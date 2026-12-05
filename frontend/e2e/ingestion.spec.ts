@@ -1,9 +1,16 @@
 import { test, expect } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import { requireIsolatedBackend } from '../lib/browser-test-isolation';
 
-const filename = '98_browser_lifecycle.md';
-const file = { name: filename, mimeType: 'text/markdown', buffer: Buffer.from('# Browser lifecycle\n\n## Evidence\nThe unique browser test signal.\n') };
+test.beforeEach(async ({ request }) => { await requireIsolatedBackend(request); });
+
+function makeTestFile() {
+  const filename = `98_browser_lifecycle_${randomUUID().replaceAll('-', '')}.md`;
+  return { filename, file: { name: filename, mimeType: 'text/markdown', buffer: Buffer.from('# Browser lifecycle\n\n## Evidence\nThe unique browser test signal.\n') } };
+}
 
 test('upload, preview, cite, and delete a document', async ({ page }) => {
+  const { filename, file } = makeTestFile();
   const loaded = page.waitForResponse(response => response.url().endsWith('/api/documents'));
   await page.goto('/');
   await loaded;
@@ -11,15 +18,18 @@ test('upload, preview, cite, and delete a document', async ({ page }) => {
   await page.locator('input[type=file]').setInputFiles(file);
   await expect(page.getByText('Ready to upload.', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'Upload and index' }).click();
-  await expect(page.getByText(`${filename} is ready`, { exact: false })).toBeVisible();
+  await expect(page.getByText(`${filename} is ready`, { exact: false })).toBeVisible({ timeout: 30_000 });
   await page.getByRole('button', { name: new RegExp(`browser lifecycle.*${filename}`, 'i') }).click();
   await expect(page.getByRole('dialog')).toContainText('The unique browser test signal.');
   await page.getByRole('button', { name: 'Close preview' }).click();
   await page.getByRole('button', { name: 'Ask your knowledge' }).click();
+  await page.getByLabel('Search scope').selectOption('selected');
+  await page.getByLabel(filename.replace(/^\d+_/, '').replace(/\.md$/, '').replaceAll('_', ' ')).check();
   await page.getByLabel('Ask a question').fill('What is the browser test signal?');
   await page.getByRole('button', { name: 'Send question' }).click();
   await expect(page.getByRole('button', { name: 'S1', exact: true })).toBeVisible();
   await expect(page.getByText('The unique browser test signal.', { exact: false })).toBeVisible();
+  await expect(page.locator('.source-file')).toHaveText(filename);
   await page.getByRole('button', { name: /Documents/ }).click();
   page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: `Delete ${filename}` }).click();
@@ -28,6 +38,7 @@ test('upload, preview, cite, and delete a document', async ({ page }) => {
 });
 
 test('validates files before upload and handles an uncertain result', async ({ page }) => {
+  const { filename, file } = makeTestFile();
   const loaded = page.waitForResponse(response => response.url().endsWith('/api/documents'));
   await page.goto('/');
   await loaded;
@@ -44,6 +55,7 @@ test('validates files before upload and handles an uncertain result', async ({ p
 });
 
 test('reports an incomplete refresh and recovers when health returns', async ({ page }) => {
+  const { filename, file } = makeTestFile();
   await page.route('**/api/index/health', route => route.fulfill({ status: 503, body: '{}' }));
   const loaded = page.waitForResponse(response => response.url().endsWith('/api/documents'));
   await page.goto('/');

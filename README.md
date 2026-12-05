@@ -119,7 +119,10 @@ before attempting another upload.
 These tests require Google Chrome and the migrated local `knowsphere_test`
 database configured in `backend/.env` as `TEST_DATABASE_URL`. They create an
 isolated workspace inside a rolled-back transaction, use deterministic test
-embeddings and a mocked answer provider, and do not call Groq. Keep each of
+embeddings and a mocked answer provider, and do not call Groq. Before each
+test, the suite checks that the test frontend routes to the same isolated
+server and workspace it reached directly; each test uses a unique filename.
+Keep each of
 the first two terminals open while running the tests:
 
 ```powershell

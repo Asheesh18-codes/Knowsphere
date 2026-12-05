@@ -91,6 +91,15 @@ def test_invalid_upload_is_not_stored(client):
     assert connection.execute(select(Document.id).where(Document.workspace_id == workspace_id)).all() == []
 
 
+def test_utf8_bom_before_only_title_is_rejected(client):
+    api, connection, workspace_id = client
+    content = b'\xef\xbb\xbf# Title\n\n## Section\nText'
+    response = api.post('/documents/upload', files={'file': ('99_bom.md', content, 'text/markdown')})
+    assert response.status_code == 400
+    assert 'title' in response.json()['detail'].lower()
+    assert connection.execute(select(Document.id).where(Document.workspace_id == workspace_id)).all() == []
+
+
 def test_embedding_failure_does_not_write_document(client, monkeypatch):
     api, connection, workspace_id = client
     monkeypatch.setattr(documents, 'embed_texts', lambda model, texts: [[0.0] * 384 for _ in texts])

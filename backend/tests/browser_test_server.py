@@ -22,6 +22,7 @@ engine = create_engine(url)
 connection = engine.connect()
 transaction = connection.begin()
 user_id, workspace_id = uuid.uuid4(), uuid.uuid4()
+instance_id = uuid.uuid4()
 connection.execute(User.__table__.insert().values(id=user_id, email=f'{user_id}@example.test'))
 connection.execute(Workspace.__table__.insert().values(id=workspace_id, owner_id=user_id, name='browser test'))
 
@@ -50,6 +51,10 @@ search.embed_texts = lambda model, texts: [vector for _ in texts]
 main.app.dependency_overrides[main.get_embedding_model] = lambda: object()
 main.app.dependency_overrides[main.get_chunks] = lambda: []
 main.app.dependency_overrides[main.get_groq_client] = lambda: object()
+
+@main.app.get('/__browser_test_identity', include_in_schema=False)
+def browser_test_identity():
+    return {'kind': 'knowsphere-isolated-browser-test', 'instance_id': str(instance_id), 'workspace_id': str(workspace_id)}
 
 try:
     uvicorn.run(main.app, host='127.0.0.1', port=8001, log_level='warning')
