@@ -1,4 +1,5 @@
 """Deterministic metrics and labelled citation controls for quality evaluation."""
+import hashlib
 from types import SimpleNamespace
 
 from app.answer_service import extract_citation_labels, generate_answer, normalize_citations
@@ -47,6 +48,7 @@ def score_retrieval(case, results):
         'hit': bool(ranks) if case['answerable'] else None,
         'first_relevant_rank': min(ranks) if ranks else None,
         'all_expected_found': expected.issubset(found) if case['answerable'] else None,
+        'matched_sections': [{'filename': filename, 'heading': heading} for filename, heading in sorted(found)],
         'scope_violations': leaks,
         'results': [{'filename': r['filename'], 'heading': r['heading'], 'chunk_id': r['chunk_id'], 'score': round(float(r['score']), 6)} for r in results],
     }
@@ -137,7 +139,9 @@ def audit_reviewed_answers(cases):
         labels = extract_citation_labels(normalize_citations(answer))
         unknown = sorted(labels - set(source_labels))
         uncited = find_uncited_units(answer) if label != 'ABSTENTION' else []
-        outcomes.append({'id': identifier, 'historical_human_label': label, 'unknown_labels': unknown, 'uncited_units': len(uncited)})
+        # Fingerprints preserve per-unit identity without putting answer text in reports.
+        unit_fingerprints = sorted(hashlib.sha256(unit.encode('utf-8')).hexdigest() for unit in uncited)
+        outcomes.append({'id': identifier, 'historical_human_label': label, 'unknown_labels': unknown, 'uncited_units': len(uncited), 'uncited_unit_fingerprints': unit_fingerprints})
     return outcomes
 
 

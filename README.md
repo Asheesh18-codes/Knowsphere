@@ -204,7 +204,13 @@ Copy-Item ..\evaluation\quality_report.json ..\evaluation\quality_baseline.json
 
 Comparison requires identical dataset, control, historical-answer, corpus,
 embedding model, and top-k fingerprints. A changed corpus or evaluation set
-requires a new baseline. The comparison does not guarantee answer correctness.
+requires a new baseline. The comparison reports individual question rank and
+coverage changes, scope violations, and new historical citation warnings;
+an individual regression fails the gate even if aggregate scores improve.
+Baselines created before matched-section and uncited-unit fingerprints were
+added must be regenerated, because their case-level changes cannot be
+compared reliably.
+The comparison does not guarantee answer correctness.
 Results are based on small datasets and should be interpreted
 with their documented limitations.
 

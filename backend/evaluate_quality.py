@@ -1,5 +1,6 @@
 """Run read-only retrieval benchmarks and offline labelled citation controls."""
 import argparse
+from collections import Counter
 import contextlib
 import hashlib
 import io
@@ -44,11 +45,92 @@ def corpus_snapshot(connection, workspace_id):
 
 def compare_baseline(current, baseline):
     fields = ('dataset_sha256', 'controls_sha256', 'reviewed_answers_sha256', 'corpus_sha256', 'embedding_model', 'top_k')
-    mismatch = [field for field in fields if current['metadata'].get(field) != baseline.get('metadata', {}).get(field)]
+    mismatch = [field for field in fields if not current.get('metadata', {}).get(field) or not baseline.get('metadata', {}).get(field) or current['metadata'][field] != baseline['metadata'][field]]
     if mismatch:
         return {'comparable': False, 'reason': 'Metadata differs: ' + ', '.join(mismatch)}
+    def index_rows(report, key):
+        rows = report.get(key)
+        if not isinstance(rows, list) or not rows:
+            raise ValueError(f'{key} must be a non-empty list')
+        indexed = {}
+        for row in rows:
+            if not isinstance(row, dict) or not isinstance(row.get('id'), str) or not row['id'] or row['id'] in indexed:
+                raise ValueError(f'{key} has missing or duplicate case IDs')
+            indexed[row['id']] = row
+        return indexed
+
+    try:
+        new_retrieval, old_retrieval = index_rows(current, 'retrieval'), index_rows(baseline, 'retrieval')
+        new_audit, old_audit = index_rows(current, 'historical_answer_audit'), index_rows(baseline, 'historical_answer_audit')
+        if new_retrieval.keys() != old_retrieval.keys() or new_audit.keys() != old_audit.keys():
+            raise ValueError('Case IDs differ between reports')
+        regressions, improvements = [], []
+        for case_id in sorted(new_retrieval):
+            now, before = new_retrieval[case_id], old_retrieval[case_id]
+            if not isinstance(now.get('answerable'), bool) or now.get('answerable') != before.get('answerable'):
+                raise ValueError(f'{case_id}: invalid or changed answerability')
+            for entry in (now, before):
+                if not isinstance(entry.get('scope_violations'), list) or any(not isinstance(x, str) for x in entry['scope_violations']):
+                    raise ValueError(f'{case_id}: invalid scope violations')
+                matched = entry.get('matched_sections')
+                if not isinstance(matched, list) or any(not isinstance(x, dict) or not isinstance(x.get('filename'), str) or not x['filename'] or not isinstance(x.get('heading'), str) or not x['heading'] for x in matched):
+                    raise ValueError(f'{case_id}: invalid matched sections; older baselines must be regenerated')
+                if len({(x['filename'], x['heading']) for x in matched}) != len(matched) or (not entry['answerable'] and matched):
+                    raise ValueError(f'{case_id}: duplicate or unexpected matched sections')
+                rank = entry.get('first_relevant_rank')
+                if rank is not None and (type(rank) is not int or not 1 <= rank <= current['metadata']['top_k']):
+                    raise ValueError(f'{case_id}: invalid relevant rank')
+                if entry['answerable'] and (type(entry.get('all_expected_found')) is not bool or type(entry.get('hit')) is not bool or entry['hit'] != (rank is not None) or entry['hit'] != bool(matched)):
+                    raise ValueError(f'{case_id}: invalid retrieval result')
+                if not entry['answerable'] and (rank is not None or entry.get('hit') is not None or entry.get('all_expected_found') is not None):
+                    raise ValueError(f'{case_id}: negative cases must not have graded retrieval results')
+            if now['answerable']:
+                old_rank, new_rank = before['first_relevant_rank'], now['first_relevant_rank']
+                old_value = old_rank if old_rank is not None else current['metadata']['top_k'] + 1
+                new_value = new_rank if new_rank is not None else current['metadata']['top_k'] + 1
+                if old_value != new_value:
+                    (regressions if new_value > old_value else improvements).append({'type': 'retrieval_rank', 'id': case_id, 'before': old_rank, 'after': new_rank})
+                if before['all_expected_found'] != now['all_expected_found']:
+                    (improvements if now['all_expected_found'] else regressions).append({'type': 'all_expected_found', 'id': case_id, 'before': before['all_expected_found'], 'after': now['all_expected_found']})
+                old_sections = {(x['filename'], x['heading']) for x in before['matched_sections']}
+                new_sections = {(x['filename'], x['heading']) for x in now['matched_sections']}
+                for difference, target in ((old_sections - new_sections, regressions), (new_sections - old_sections, improvements)):
+                    if difference:
+                        target.append({'type': 'matched_section', 'id': case_id, 'sections': [{'filename': name, 'heading': heading} for name, heading in sorted(difference)]})
+            for key, target in (('new', regressions), ('resolved', improvements)):
+                labels = sorted(set(now['scope_violations']) - set(before['scope_violations'])) if key == 'new' else sorted(set(before['scope_violations']) - set(now['scope_violations']))
+                if labels:
+                    target.append({'type': 'scope_violation', 'id': case_id, 'filenames': labels})
+        for case_id in sorted(new_audit):
+            now, before = new_audit[case_id], old_audit[case_id]
+            for entry in (now, before):
+                unknown, fingerprints = entry.get('unknown_labels'), entry.get('uncited_unit_fingerprints')
+                if not isinstance(unknown, list) or any(not isinstance(x, str) or not x for x in unknown) or not isinstance(fingerprints, list) or any(not isinstance(x, str) or len(x) != 64 or any(c not in '0123456789abcdef' for c in x) for x in fingerprints) or type(entry.get('uncited_units')) is not int or entry['uncited_units'] != len(fingerprints):
+                    raise ValueError(f'{case_id}: invalid citation audit; older baselines without unit fingerprints must be regenerated')
+            added = sorted(set(now['unknown_labels']) - set(before['unknown_labels']))
+            removed = sorted(set(before['unknown_labels']) - set(now['unknown_labels']))
+            new_units = sorted((Counter(now['uncited_unit_fingerprints']) - Counter(before['uncited_unit_fingerprints'])).elements())
+            resolved_units = sorted((Counter(before['uncited_unit_fingerprints']) - Counter(now['uncited_unit_fingerprints'])).elements())
+            if added: regressions.append({'type': 'unknown_citation', 'id': case_id, 'labels': added})
+            if removed: improvements.append({'type': 'unknown_citation', 'id': case_id, 'labels': removed})
+            if new_units: regressions.append({'type': 'uncited_unit', 'id': case_id, 'fingerprints': new_units})
+            if resolved_units: improvements.append({'type': 'uncited_unit', 'id': case_id, 'fingerprints': resolved_units})
+    except (KeyError, TypeError, ValueError) as error:
+        return {'comparable': False, 'reason': str(error)}
     metrics = ('hit_at_k', 'rank1', 'mrr_at_k', 'all_expected_at_k', 'scope_violations', 'citation_controls_passed')
-    return {'comparable': True, 'deltas': {name: round(current['summary'][name] - baseline['summary'][name], 6) for name in metrics}}
+    try:
+        deltas = {name: round(current['summary'][name] - baseline['summary'][name], 6) for name in metrics}
+    except (KeyError, TypeError, ValueError) as error:
+        return {'comparable': False, 'reason': f'Invalid summary: {error}'}
+    return {'comparable': True, 'deltas': deltas, 'regressions': regressions, 'improvements': improvements}
+
+
+def has_regression(report):
+    comparison = report['baseline_comparison']
+    if not comparison['comparable']:
+        return True
+    summary, deltas = report['summary'], comparison['deltas']
+    return bool(comparison['regressions'] or summary['scope_violations'] or summary['citation_controls_passed'] != summary['citation_controls_total'] or any(deltas[k] < 0 for k in ('hit_at_k', 'rank1', 'mrr_at_k', 'all_expected_at_k', 'citation_controls_passed')) or deltas['scope_violations'] > 0)
 
 
 def markdown(report):
@@ -163,8 +245,7 @@ def main():
         comparison = report['baseline_comparison']
         if not comparison['comparable']:
             raise SystemExit('Baseline is not comparable; see report.')
-        deltas = comparison['deltas']
-        if report['summary']['scope_violations'] or report['summary']['citation_controls_passed'] != report['summary']['citation_controls_total'] or any(deltas[k] < 0 for k in ('hit_at_k', 'rank1', 'mrr_at_k', 'all_expected_at_k', 'citation_controls_passed')) or deltas['scope_violations'] > 0:
+        if has_regression(report):
             raise SystemExit('Quality regression or failed control detected; see report.')
 
 

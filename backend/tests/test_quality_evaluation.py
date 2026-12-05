@@ -1,10 +1,11 @@
 import json
+from copy import deepcopy
 from pathlib import Path
 
 import pytest
 
 from app.quality_evaluation import audit_reviewed_answers, evaluate_citation_control, score_retrieval, summarize, validate_cases, validate_controls
-from evaluate_quality import compare_baseline
+from evaluate_quality import compare_baseline, has_regression
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -28,6 +29,7 @@ def test_ranks_all_labels_scope_and_negative_cases():
     scored = score_retrieval(case, results)
     assert scored['first_relevant_rank'] == 2
     assert scored['hit'] and not scored['all_expected_found']
+    assert scored['matched_sections'] == [{'filename': 'a.md', 'heading': 'two'}]
     assert scored['scope_violations'] == ['other.md']
     negative = score_retrieval({'id': 'n', 'answerable': False, 'scope': None, 'expected_sections': []}, results)
     assert negative['hit'] is None and negative['all_expected_found'] is None
@@ -45,13 +47,80 @@ def test_rejects_malformed_and_out_of_scope_labels():
         validate_cases([{**base, 'scope': None, 'expected_sections': []}])
 
 
-def test_baseline_comparison_requires_identical_context():
+def sample_report():
     metadata = dict(dataset_sha256='dataset', controls_sha256='controls', reviewed_answers_sha256='answers', corpus_sha256='corpus', embedding_model='model', top_k=5)
-    summary = dict(hit_at_k=1, rank1=.5, mrr_at_k=.75, all_expected_at_k=.5, scope_violations=0, citation_controls_passed=6)
-    current = {'metadata': metadata, 'summary': summary}
+    summary = dict(hit_at_k=1, rank1=.5, mrr_at_k=.75, all_expected_at_k=1, scope_violations=0, citation_controls_passed=7, citation_controls_total=7)
+    retrieval = [dict(id='q1', answerable=True, first_relevant_rank=1, hit=True, all_expected_found=True, matched_sections=[{'filename':'a.md', 'heading':'first'}], scope_violations=[]), dict(id='q2', answerable=True, first_relevant_rank=2, hit=True, all_expected_found=True, matched_sections=[{'filename':'b.md', 'heading':'second'}], scope_violations=[]), dict(id='negative', answerable=False, first_relevant_rank=None, hit=None, all_expected_found=None, matched_sections=[], scope_violations=[])]
+    audit = [dict(id='a1', unknown_labels=[], uncited_units=1, uncited_unit_fingerprints=['a'*64])]
+    return {'metadata': metadata, 'summary': summary, 'retrieval': retrieval, 'historical_answer_audit': audit}
+
+
+def test_baseline_comparison_requires_identical_context():
+    current = sample_report()
     assert compare_baseline(current, current)['deltas']['hit_at_k'] == 0
-    changed = {'metadata': {**metadata, 'corpus_sha256': 'different'}, 'summary': summary}
+    changed = deepcopy(current)
+    changed['metadata']['corpus_sha256'] = 'different'
     assert not compare_baseline(current, changed)['comparable']
+
+
+def test_per_question_regression_is_not_masked_by_equal_aggregates():
+    baseline = sample_report()
+    current = deepcopy(baseline)
+    current['retrieval'][0]['first_relevant_rank'] = 2
+    current['retrieval'][1]['first_relevant_rank'] = 1
+    comparison = compare_baseline(current, baseline)
+    assert comparison['deltas']['mrr_at_k'] == 0
+    assert any(x['id'] == 'q1' and x['type'] == 'retrieval_rank' for x in comparison['regressions'])
+    assert any(x['id'] == 'q2' and x['type'] == 'retrieval_rank' for x in comparison['improvements'])
+    assert has_regression({**current, 'baseline_comparison': comparison})
+
+
+def test_citation_regression_cannot_hide_behind_equal_counts():
+    baseline = sample_report()
+    current = deepcopy(baseline)
+    current['historical_answer_audit'][0]['uncited_unit_fingerprints'] = ['b'*64]
+    current['historical_answer_audit'][0]['unknown_labels'] = ['S9']
+    comparison = compare_baseline(current, baseline)
+    assert {x['type'] for x in comparison['regressions']} == {'uncited_unit', 'unknown_citation'}
+    assert any(x['type'] == 'uncited_unit' for x in comparison['improvements'])
+    assert has_regression({**current, 'baseline_comparison': comparison})
+
+
+def test_comparison_detects_missing_sections_scope_leaks_and_improvements():
+    baseline = sample_report()
+    current = deepcopy(baseline)
+    current['retrieval'][0].update(first_relevant_rank=None, hit=False, all_expected_found=False, matched_sections=[])
+    current['retrieval'][2]['scope_violations'] = ['outside.md']
+    result = compare_baseline(current, baseline)
+    assert {x['type'] for x in result['regressions']} == {'retrieval_rank', 'all_expected_found', 'matched_section', 'scope_violation'}
+    improvement = compare_baseline(baseline, current)
+    assert not improvement['regressions'] and len(improvement['improvements']) == 4
+    assert not has_regression({**baseline, 'baseline_comparison': improvement})
+
+
+def test_partial_coverage_change_is_not_hidden_by_equal_counts():
+    baseline = sample_report()
+    baseline['retrieval'][0]['all_expected_found'] = False
+    current = deepcopy(baseline)
+    current['retrieval'][0]['matched_sections'] = [{'filename':'a.md', 'heading':'other'}]
+    result = compare_baseline(current, baseline)
+    assert result['regressions'][0]['type'] == 'matched_section'
+    assert result['improvements'][0]['type'] == 'matched_section'
+    assert has_regression({**current, 'baseline_comparison': result})
+
+
+def test_incomplete_old_baselines_and_missing_cases_fail_closed():
+    current = sample_report()
+    old = deepcopy(current)
+    del old['historical_answer_audit'][0]['uncited_unit_fingerprints']
+    assert not compare_baseline(current, old)['comparable']
+    old = deepcopy(current)
+    old['retrieval'].pop()
+    assert not compare_baseline(current, old)['comparable']
+    old = deepcopy(current)
+    old['retrieval'].append(deepcopy(old['retrieval'][0]))
+    assert not compare_baseline(current, old)['comparable']
+    assert has_regression({**current, 'baseline_comparison': {'comparable': False}})
 
 
 def test_historical_human_labels_are_separate_from_structural_checks():
