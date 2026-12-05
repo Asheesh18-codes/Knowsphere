@@ -157,6 +157,20 @@ did not improve coverage or rank-1 placement over semantic search. It
 also added processing time. Semantic search therefore remains the default
 retrieval method pending a larger, independent evaluation.
 
+## PostgreSQL and JSON vector search comparison
+
+Five development questions were run against the same imported corpus using
+the same query embedding and top five results. Exact PostgreSQL cosine
+search and the existing JSON semantic search returned the same five chunk
+IDs in the same order for all five questions. Displayed similarity scores
+matched to six decimal places.
+
+The questions covered PostgreSQL indexes, cache stampedes, Redis ranking,
+keyword and vector retrieval, and embedding metadata. This small comparison
+checks retrieval equivalence for these cases; it does not establish answer
+quality, measure latency, or prove equivalent rankings for all queries.
+The default `/ask` flow still uses the JSON index.
+
 ## Holdout check
 
 The holdout set contained five questions: four answerable and one
