@@ -6,3 +6,7 @@ groq
 python-dotenv
 pydantic
 python-multipart
+sqlalchemy
+alembic
+psycopg[binary]
+pgvector
