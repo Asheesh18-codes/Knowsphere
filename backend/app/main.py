@@ -17,7 +17,7 @@ from fastapi import File, UploadFile
 
 
 from app.embedding_service import EMBEDDING_MODEL
-from app.models import Document, DocumentChunk
+from app.models import Document, DocumentChunk, Workspace
 from app.postgres_search_service import search_postgres_chunks
 from app.answer_service import generate_answer
 from app.embedding_service import load_embedding_model
@@ -263,6 +263,15 @@ def select_postgres_document_ids(
     document_filenames: list[str] | None,
 ) -> list[uuid.UUID] | None:
     """Resolve selected filenames inside the development workspace."""
+    workspace_exists = connection.execute(
+        select(Workspace.id).where(Workspace.id == workspace_id)
+    ).scalar_one_or_none()
+    if workspace_exists is None:
+        raise HTTPException(
+            status_code=503,
+            detail="The configured development workspace was not found.",
+        )
+
     if document_filenames is None:
         return None
 

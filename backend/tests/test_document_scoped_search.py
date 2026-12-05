@@ -3,6 +3,9 @@ from fastapi.testclient import TestClient
 
 import app.main as main
 
+@pytest.fixture(autouse=True)
+def use_json_search(monkeypatch):
+    monkeypatch.setattr(main, "get_search_mode", lambda: "json")
 
 @pytest.fixture
 def scoped_client(monkeypatch):

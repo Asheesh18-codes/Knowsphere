@@ -1,3 +1,5 @@
+import pytest
+import app.main as main
 from fastapi.testclient import TestClient
 
 from app.main import (
@@ -7,7 +9,11 @@ from app.main import (
     get_groq_client,
 )
 
+@pytest.fixture(autouse=True)
+def use_json_search(monkeypatch):
+    monkeypatch.setattr(main, "get_search_mode", lambda: "json")
 
+    
 def test_ask_returns_answer_and_sources(monkeypatch):
     app.dependency_overrides[get_embedding_model] = lambda: object()
     app.dependency_overrides[get_chunks] = lambda: [{"chunk_id": "chunk-1"}]
