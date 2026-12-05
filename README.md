@@ -94,6 +94,21 @@ Press Ctrl+C in the server window to stop the application.
 
 ## Run tests
 
+### Dedicated frontend
+
+The Next.js workspace uses the local FastAPI server at `127.0.0.1:8000`.
+Start the backend as described above, then in a second terminal run:
+
+    cd frontend
+    npm install
+    npm run dev
+
+Open http://localhost:3000. This remains a local, single-user application;
+document selection is a search filter and does not provide access control.
+
+To check the frontend, run `npm run typecheck` and `npm run build` from
+the `frontend` folder.
+
 From the `backend` folder:
 
     .\.venv\Scripts\python.exe -m pytest -q
