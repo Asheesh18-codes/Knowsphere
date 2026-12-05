@@ -109,6 +109,11 @@ one level-two section (`## Section`).
 ## Current limitations
 
 - Local, single-user prototype; no authentication or shared workspaces.
+- PostgreSQL mode uses a configured development workspace. Its documents are
+  separate from the JSON index. New Markdown uploads are stored in PostgreSQL;
+  imported legacy documents still preview their original local files. Deleting
+  an imported document from PostgreSQL leaves that local file and JSON index
+  unchanged. Neither mode is an access-control boundary.
 - Markdown ingestion only.
 - Document files and the generated JSON index are separate filesystem
   resources; an unexpected interruption can leave them out of sync.

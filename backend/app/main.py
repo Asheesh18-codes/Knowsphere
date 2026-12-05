@@ -19,6 +19,7 @@ from fastapi import File, UploadFile
 from app.embedding_service import EMBEDDING_MODEL
 from app.models import Document, DocumentChunk, Workspace
 from app.postgres_search_service import search_postgres_chunks
+from app.postgres_document_service import (list_postgres_documents, get_postgres_document, upload_postgres_document, delete_postgres_document, postgres_index_health)
 from app.answer_service import generate_answer
 from app.embedding_service import load_embedding_model
 from app.search_service import load_embedded_chunks, search_chunks
@@ -100,8 +101,10 @@ def health_check():
 def get_index_health():
     """Report document and index consistency without changing files."""
     try:
+        if get_search_mode() == "postgres":
+            return postgres_index_health(get_database_engine(), get_dev_workspace_id())
         return check_index_consistency()
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, SQLAlchemyError) as error:
         raise HTTPException(
             status_code=503,
             detail="The index health check could not read or validate the index.",
@@ -109,11 +112,18 @@ def get_index_health():
 
 @app.get("/documents")
 def get_documents():
-    return {"documents": list_documents()}
+    try:
+        if get_search_mode() == "postgres":
+            return {"documents": list_postgres_documents(get_database_engine(), get_dev_workspace_id())}
+        return {"documents": list_documents()}
+    except (SQLAlchemyError, ValueError) as error:
+        raise HTTPException(status_code=503, detail="Document list is unavailable.") from error
 
 @app.get("/documents/{filename}")
 def get_document(filename: str):
     try:
+        if get_search_mode() == "postgres":
+            return get_postgres_document(get_database_engine(), get_dev_workspace_id(), filename)
         return get_document_details(filename)
 
     except ValueError as error:
@@ -128,7 +138,7 @@ def get_document(filename: str):
             detail="Document not found.",
         ) from error
 
-    except (OSError, UnicodeError, RuntimeError) as error:
+    except (OSError, UnicodeError, RuntimeError, SQLAlchemyError) as error:
         raise HTTPException(
             status_code=503,
             detail="Document details could not be loaded.",
@@ -424,24 +434,14 @@ async def upload_document(
     file: UploadFile = File(...),
     model=Depends(get_embedding_model),
 ):
-    if get_search_mode() == "postgres":
-        await file.close()
-        raise HTTPException(
-            status_code=503,
-            detail=(
-                "Document uploads are unavailable in PostgreSQL "
-                "search mode until database indexing is implemented."
-            ),
-        )
     try:
         # Read one byte beyond the limit to detect oversized uploads.
         content = await file.read(MAX_FILE_BYTES + 1)
 
-        result = index_markdown_upload(
-            filename=file.filename or "",
-            content=content,
-            model=model,
-        )
+        if get_search_mode() == "postgres":
+            result = upload_postgres_document(get_database_engine(), get_dev_workspace_id(), file.filename or "", content, model)
+        else:
+            result = index_markdown_upload(filename=file.filename or "", content=content, model=model)
 
         # Reload the searchable chunks on the next /ask request.
         get_chunks.cache_clear()
@@ -451,7 +451,7 @@ async def upload_document(
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
 
-    except (OSError, KeyError):
+    except (OSError, KeyError, SQLAlchemyError):
         raise HTTPException(
             status_code=500,
             detail="The document could not be indexed.",
@@ -463,16 +463,11 @@ async def upload_document(
 
 @app.delete("/documents/{filename}")
 def delete_document(filename: str):
-    if get_search_mode() == "postgres":
-        raise HTTPException(
-            status_code=503,
-            detail=(
-                "Document deletion is unavailable in PostgreSQL "
-                "search mode until database deletion is implemented."
-            ),
-        )
     try:
-        result = delete_indexed_document(filename)
+        if get_search_mode() == "postgres":
+            result = delete_postgres_document(get_database_engine(), get_dev_workspace_id(), filename)
+        else:
+            result = delete_indexed_document(filename)
         get_chunks.cache_clear()
         return result
 
@@ -482,7 +477,7 @@ def delete_document(filename: str):
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
 
-    except OSError as error:
+    except (OSError, SQLAlchemyError) as error:
         raise HTTPException(
             status_code=500,
             detail="The document could not be deleted.",

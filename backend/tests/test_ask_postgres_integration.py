@@ -56,6 +56,3 @@ def test_real_postgres_search_and_workspace_filter(client):
 def test_rejects_invalid_scope(client,names,status):
     assert client.post('/ask',json={'question':'What is the evidence?','document_filenames':names}).status_code == status
 
-def test_writes_disabled(client):
-    assert client.post('/documents/upload',files={'file':('99_test.md',b'# X','text/markdown')}).status_code == 503
-    assert client.delete('/documents/ready.md').status_code == 503

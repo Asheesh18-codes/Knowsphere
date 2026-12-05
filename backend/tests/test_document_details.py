@@ -6,7 +6,10 @@ from fastapi.testclient import TestClient
 import app.main as main
 from app import document_service
 
-
+@pytest.fixture(autouse=True)
+def use_json_mode(monkeypatch):
+    monkeypatch.setattr(main, "get_search_mode", lambda: "json")
+    
 @pytest.fixture
 def document_files(tmp_path, monkeypatch):
     documents = tmp_path / "documents"

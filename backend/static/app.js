@@ -282,7 +282,7 @@ async function loadDocuments() {
 
       button.addEventListener("click", async () => {
         const confirmed = window.confirm(
-          `Delete ${document.filename} from the knowledge base and search index?`
+          `Delete ${document.filename} from the active knowledge base and search index?`
         );
 
         if (!confirmed) {

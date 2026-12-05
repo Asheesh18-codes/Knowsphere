@@ -6,6 +6,10 @@ import app.main as main
 
 client = TestClient(main.app)
 
+@pytest.fixture(autouse=True)
+def use_json_mode(monkeypatch):
+    monkeypatch.setattr(main, "get_search_mode", lambda: "json")
+    
 
 def make_report(healthy=True):
     return {

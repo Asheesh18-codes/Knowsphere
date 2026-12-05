@@ -133,9 +133,10 @@ def test_database_failure_returns_503(client_setup, monkeypatch):
     assert response.json()["detail"] == "The search database is unavailable."
 
 
-def test_delete_is_disabled_in_postgres_mode(client_setup, monkeypatch):
+def test_delete_uses_postgres_mode(client_setup, monkeypatch):
     monkeypatch.setattr(main, "get_search_mode", lambda: "postgres")
-
+    monkeypatch.setattr(main, "get_dev_workspace_id", lambda: WORKSPACE_ID)
+    monkeypatch.setattr(main, "get_database_engine", lambda: FakeEngine())
+    monkeypatch.setattr(main, "delete_postgres_document", lambda engine, workspace, filename: {"filename": filename, "chunks_removed": 1, "status": "deleted"})
     response = client_setup.delete("/documents/01_notes.md")
-
-    assert response.status_code == 503
+    assert response.status_code == 200

@@ -29,14 +29,15 @@
       </button>
 
       <p>
-        This check describes the local JSON index in both search modes. It compares document filenames and chunk IDs. It does not
-        verify answer quality or detect every possible index problem.
+        Index health describes the active search mode. It does not verify
+        answer quality or detect every possible index problem.
       </p>
     </section>
     
     <section>
       <h2>Documents</h2>
-      <p>Local Markdown files. In PostgreSQL search mode, this list and previews describe local files; uploads and deletion are unavailable.</p>
+      <p>Markdown documents in the active search mode.</p>
+      <p>In PostgreSQL mode, deleting an imported document leaves its original local file and JSON index unchanged.</p>
       <p id="documents-status" role="status"></p>
       <ul id="documents-list"></ul>
       <div id="document-preview" hidden>
