@@ -1,0 +1,87 @@
+{
+  "description": "Hand-labelled, single-claim synthetic controls. supported_labels are manually reviewed for the specific claim, not an automated entailment judgment.",
+  "cases": [
+    {
+      "id": "C-01",
+      "answer": "B-tree is the default index type. [S1]",
+      "passages": [
+        "B-tree: Default choice for equality and ranges."
+      ],
+      "supported_labels": [
+        "S1"
+      ],
+      "expected_issues": []
+    },
+    {
+      "id": "C-02",
+      "answer": "B-tree is the default index type.",
+      "passages": [
+        "B-tree: Default choice for equality and ranges."
+      ],
+      "supported_labels": [
+        "S1"
+      ],
+      "expected_issues": [
+        "missing_citation"
+      ]
+    },
+    {
+      "id": "C-03",
+      "answer": "B-tree is the default index type. [S9]",
+      "passages": [
+        "B-tree: Default choice for equality and ranges."
+      ],
+      "supported_labels": [
+        "S1"
+      ],
+      "expected_issues": [
+        "unknown_citation"
+      ]
+    },
+    {
+      "id": "C-04",
+      "answer": "B-tree is the default index type. [S1]",
+      "passages": [
+        "Indexes add overhead to writes.",
+        "B-tree is the default index type."
+      ],
+      "supported_labels": [
+        "S2"
+      ],
+      "expected_issues": [
+        "unsupported_citation"
+      ]
+    },
+    {
+      "id": "C-05",
+      "answer": "The cache can improve reads. \u3010S1, S2\u3011",
+      "passages": [
+        "Cache can improve reads.",
+        "Cache is an optimization."
+      ],
+      "supported_labels": [
+        "S1"
+      ],
+      "expected_issues": []
+    },
+    {
+      "id": "C-06",
+      "answer": "The reference requires a 60-second TTL. [S1]",
+      "passages": [
+        "TTL: How long may an entry remain before expiring?"
+      ],
+      "supported_labels": [],
+      "expected_issues": [
+        "unsupported_citation"
+      ]
+    },
+    {
+      "id": "C-07",
+      "answer": "ignored because no passages are returned",
+      "passages": [],
+      "supported_labels": [],
+      "expected_issues": [],
+      "expected_abstention": true
+    }
+  ]
+}

@@ -177,7 +177,35 @@ one level-two section (`## Section`).
 
 See [the evaluation summary](evaluation/EVALUATION_SUMMARY.md) and the
 `evaluation` folder for recorded retrieval, citation, and grounding
-experiments. Results are based on small datasets and should be interpreted
+experiments.
+
+To repeat the read-only PostgreSQL retrieval and offline citation evaluation,
+start the development database and run from `backend`:
+
+```powershell
+.\.venv\Scripts\python.exe evaluate_quality.py
+```
+
+The command requires the existing local `knowsphere_dev` workspace and cached
+embedding model. It writes `evaluation/quality_report.json` and
+`evaluation/quality_report.md`. The question set is adapted from existing
+development questions, not an independent holdout. Negative questions are
+not scored as correct abstentions: vector search can return nearest passages
+even when they do not answer a question. Citation-support checks use manually
+labelled synthetic controls; the historical answer audit uses previous human
+labels and does not evaluate a fresh model response. No Groq call is made.
+
+To retain a baseline and flag regressions on a later run:
+
+```powershell
+Copy-Item ..\evaluation\quality_report.json ..\evaluation\quality_baseline.json
+.\.venv\Scripts\python.exe evaluate_quality.py --baseline ..\evaluation\quality_baseline.json --fail-on-regression
+```
+
+Comparison requires identical dataset, control, historical-answer, corpus,
+embedding model, and top-k fingerprints. A changed corpus or evaluation set
+requires a new baseline. The comparison does not guarantee answer correctness.
+Results are based on small datasets and should be interpreted
 with their documented limitations.
 
 The document upload, search, deletion, and re-upload lifecycle passed a

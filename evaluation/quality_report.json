@@ -1,0 +1,1130 @@
+{
+  "metadata": {
+    "run_at_utc": "2026-12-05T19:13:35.396881+00:00",
+    "dataset_sha256": "2963634334b121901d272f2b0244ab77f53acf7943d3fcf60ff1d86a8b079487",
+    "controls_sha256": "9a4edccdaf6cf3b21d3a7e514519c3c335d22bfa9e7c04fcf082d744aa9a5a48",
+    "reviewed_answers_sha256": "8cd547445c8da15fdb5dbea650ad0a762ddbf0f05b652a8e2fad51fe9a945c1d",
+    "corpus_sha256": "9ac3773f18ef3aede98ea6cf1b9b30a7be89e276028118274ede5e710e21d4fb",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "top_k": 5
+  },
+  "summary": {
+    "answerable_cases": 20,
+    "negative_cases": 2,
+    "hit_at_k": 1.0,
+    "rank1": 0.8,
+    "mrr_at_k": 0.8791666666666667,
+    "all_expected_at_k": 1.0,
+    "scope_violations": 0,
+    "citation_controls_passed": 7,
+    "citation_controls_total": 7
+  },
+  "retrieval": [
+    {
+      "id": "V2-001",
+      "answerable": true,
+      "scope": null,
+      "hit": true,
+      "first_relevant_rank": 2,
+      "all_expected_found": true,
+      "scope_violations": [],
+      "results": [
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Source",
+          "chunk_id": "fd9eacf6b3c133b8315e0963dccd0b509d4f3ed119f1e822039858bc05aae815",
+          "score": 0.703816
+        },
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Core index types in PostgreSQL",
+          "chunk_id": "14ea2803a4cee29a7f25f606d1eadc3245e47d566f6a83607d9f03dbe5169691",
+          "score": 0.652037
+        },
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "How to choose",
+          "chunk_id": "32539a68cb821b2923a9f21e7ed3067db472fc43fcdb98957387e05b1a729923",
+          "score": 0.521558
+        },
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Purpose",
+          "chunk_id": "c3e17f145c27f4c9331993032aed62aa01e9c36e787df237ba24bc8409025492",
+          "score": 0.440587
+        },
+        {
+          "filename": "02_query_performance_and_explain.md",
+          "heading": "Source",
+          "chunk_id": "e6efc70f76ea08c27a4d7e0ca2401dabf38e8473a1555a7ed00e5561ba7a5b91",
+          "score": 0.433605
+        }
+      ]
+    },
+    {
+      "id": "V2-002",
+      "answerable": true,
+      "scope": null,
+      "hit": true,
+      "first_relevant_rank": 1,
+      "all_expected_found": true,
+      "scope_violations": [],
+      "results": [
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Practical examples",
+          "chunk_id": "03f1cbc9b089453e939fb14cd9657e27f815309fc0d7faf2d9c9f044a39d9042",
+          "score": 0.586733
+        },
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Core index types in PostgreSQL",
+          "chunk_id": "14ea2803a4cee29a7f25f606d1eadc3245e47d566f6a83607d9f03dbe5169691",
+          "score": 0.396045
+        },
+        {
+          "filename": "02_query_performance_and_explain.md",
+          "heading": "Plan concepts",
+          "chunk_id": "eae5adac258387b9c4dd018b0767eced72f451ca3ad5c2247d06859cbffd5bdb",
+          "score": 0.35149
+        },
+        {
+          "filename": "07_rag_retrieval_architecture.md",
+          "heading": "Retrieval modes",
+          "chunk_id": "a2237a8fc060aca7eb50c0800b635d0af1d2439547af530e7b9a46dca44298ab",
+          "score": 0.348918
+        },
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Purpose",
+          "chunk_id": "c3e17f145c27f4c9331993032aed62aa01e9c36e787df237ba24bc8409025492",
+          "score": 0.325113
+        }
+      ]
+    },
+    {
+      "id": "V2-003",
+      "answerable": true,
+      "scope": null,
+      "hit": true,
+      "first_relevant_rank": 1,
+      "all_expected_found": true,
+      "scope_violations": [],
+      "results": [
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "How to choose",
+          "chunk_id": "32539a68cb821b2923a9f21e7ed3067db472fc43fcdb98957387e05b1a729923",
+          "score": 0.659623
+        },
+        {
+          "filename": "02_query_performance_and_explain.md",
+          "heading": "Plan concepts",
+          "chunk_id": "eae5adac258387b9c4dd018b0767eced72f451ca3ad5c2247d06859cbffd5bdb",
+          "score": 0.559696
+        },
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Verify",
+          "chunk_id": "b9f8e40b216782a8296caca43573451ced71685387f94e9a086832cbec180520",
+          "score": 0.488937
+        },
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Purpose",
+          "chunk_id": "c3e17f145c27f4c9331993032aed62aa01e9c36e787df237ba24bc8409025492",
+          "score": 0.487161
+        },
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Core index types in PostgreSQL",
+          "chunk_id": "14ea2803a4cee29a7f25f606d1eadc3245e47d566f6a83607d9f03dbe5169691",
+          "score": 0.484118
+        }
+      ]
+    },
+    {
+      "id": "V2-004",
+      "answerable": true,
+      "scope": null,
+      "hit": true,
+      "first_relevant_rank": 1,
+      "all_expected_found": true,
+      "scope_violations": [],
+      "results": [
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Verify",
+          "chunk_id": "b9f8e40b216782a8296caca43573451ced71685387f94e9a086832cbec180520",
+          "score": 0.540388
+        },
+        {
+          "filename": "02_query_performance_and_explain.md",
+          "heading": "A repeatable tuning workflow",
+          "chunk_id": "7277165d66b3e426bb35204fafa23cf0f220826c37dc2b98a9097f33b714912b",
+          "score": 0.401678
+        },
+        {
+          "filename": "02_query_performance_and_explain.md",
+          "heading": "Example",
+          "chunk_id": "7811dcb5e3f4110c210c448048d637f2f6348f580ff414f4ff819e36f586e4c0",
+          "score": 0.38502
+        },
+        {
+          "filename": "02_query_performance_and_explain.md",
+          "heading": "Common mistakes",
+          "chunk_id": "fa46fee973f12b0bc2adaa7cc50cfe14a79d8627cae7e732d04dff990328db9a",
+          "score": 0.370528
+        },
+        {
+          "filename": "02_query_performance_and_explain.md",
+          "heading": "Plan concepts",
+          "chunk_id": "eae5adac258387b9c4dd018b0767eced72f451ca3ad5c2247d06859cbffd5bdb",
+          "score": 0.370469
+        }
+      ]
+    },
+    {
+      "id": "V2-005",
+      "answerable": true,
+      "scope": null,
+      "hit": true,
+      "first_relevant_rank": 1,
+      "all_expected_found": true,
+      "scope_violations": [],
+      "results": [
+        {
+          "filename": "02_query_performance_and_explain.md",
+          "heading": "Common mistakes",
+          "chunk_id": "fa46fee973f12b0bc2adaa7cc50cfe14a79d8627cae7e732d04dff990328db9a",
+          "score": 0.499482
+        },
+        {
+          "filename": "02_query_performance_and_explain.md",
+          "heading": "A repeatable tuning workflow",
+          "chunk_id": "7277165d66b3e426bb35204fafa23cf0f220826c37dc2b98a9097f33b714912b",
+          "score": 0.47711
+        },
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "Why cache?",
+          "chunk_id": "ed6c1ce078a750b2a50883daf5fd4fbe6762c084f1850b892129579cce81e559",
+          "score": 0.418722
+        },
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Verify",
+          "chunk_id": "b9f8e40b216782a8296caca43573451ced71685387f94e9a086832cbec180520",
+          "score": 0.372189
+        },
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "Common patterns",
+          "chunk_id": "2234b94dcb3fa2be7156fede549393c8d330adebbdad841cc590bbabba11d2ae",
+          "score": 0.335429
+        }
+      ]
+    },
+    {
+      "id": "V2-006",
+      "answerable": true,
+      "scope": null,
+      "hit": true,
+      "first_relevant_rank": 1,
+      "all_expected_found": true,
+      "scope_violations": [],
+      "results": [
+        {
+          "filename": "02_query_performance_and_explain.md",
+          "heading": "Plan concepts",
+          "chunk_id": "eae5adac258387b9c4dd018b0767eced72f451ca3ad5c2247d06859cbffd5bdb",
+          "score": 0.590657
+        },
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Verify",
+          "chunk_id": "b9f8e40b216782a8296caca43573451ced71685387f94e9a086832cbec180520",
+          "score": 0.522923
+        },
+        {
+          "filename": "02_query_performance_and_explain.md",
+          "heading": "A repeatable tuning workflow",
+          "chunk_id": "7277165d66b3e426bb35204fafa23cf0f220826c37dc2b98a9097f33b714912b",
+          "score": 0.397445
+        },
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Purpose",
+          "chunk_id": "c3e17f145c27f4c9331993032aed62aa01e9c36e787df237ba24bc8409025492",
+          "score": 0.366542
+        },
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Core index types in PostgreSQL",
+          "chunk_id": "14ea2803a4cee29a7f25f606d1eadc3245e47d566f6a83607d9f03dbe5169691",
+          "score": 0.344843
+        }
+      ]
+    },
+    {
+      "id": "V2-007",
+      "answerable": true,
+      "scope": null,
+      "hit": true,
+      "first_relevant_rank": 1,
+      "all_expected_found": true,
+      "scope_violations": [],
+      "results": [
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "Common patterns",
+          "chunk_id": "2234b94dcb3fa2be7156fede549393c8d330adebbdad841cc590bbabba11d2ae",
+          "score": 0.609802
+        },
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "Why cache?",
+          "chunk_id": "ed6c1ce078a750b2a50883daf5fd4fbe6762c084f1850b892129579cce81e559",
+          "score": 0.474333
+        },
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "Important design questions",
+          "chunk_id": "ec7043cb131cd0e6e523a992f7fba00233d31807b163316893c3f2c917d5bf05",
+          "score": 0.459335
+        },
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "Cache-aside example",
+          "chunk_id": "e54a3d09021c3f372a7036e6806959c38e05eeb7c72e1cd635ec0024a06c9303",
+          "score": 0.445097
+        },
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "Practical safeguards",
+          "chunk_id": "7d38c250e71a2c3ddc284377d5a7f7c0a384e26686b09f6eeecc0110564c96f9",
+          "score": 0.443817
+        }
+      ]
+    },
+    {
+      "id": "V2-008",
+      "answerable": true,
+      "scope": null,
+      "hit": true,
+      "first_relevant_rank": 1,
+      "all_expected_found": true,
+      "scope_violations": [],
+      "results": [
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "Why cache?",
+          "chunk_id": "ed6c1ce078a750b2a50883daf5fd4fbe6762c084f1850b892129579cce81e559",
+          "score": 0.623842
+        },
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "Practical safeguards",
+          "chunk_id": "7d38c250e71a2c3ddc284377d5a7f7c0a384e26686b09f6eeecc0110564c96f9",
+          "score": 0.582267
+        },
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "Common patterns",
+          "chunk_id": "2234b94dcb3fa2be7156fede549393c8d330adebbdad841cc590bbabba11d2ae",
+          "score": 0.477135
+        },
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "RAG project connection",
+          "chunk_id": "829a24dff051c7d472f1a2fb6e47df0aebd96722e2e79c691740b01206cbc879",
+          "score": 0.450667
+        },
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "Important design questions",
+          "chunk_id": "ec7043cb131cd0e6e523a992f7fba00233d31807b163316893c3f2c917d5bf05",
+          "score": 0.431
+        }
+      ]
+    },
+    {
+      "id": "V2-009",
+      "answerable": true,
+      "scope": null,
+      "hit": true,
+      "first_relevant_rank": 1,
+      "all_expected_found": true,
+      "scope_violations": [],
+      "results": [
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "Important design questions",
+          "chunk_id": "ec7043cb131cd0e6e523a992f7fba00233d31807b163316893c3f2c917d5bf05",
+          "score": 0.602801
+        },
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "Why cache?",
+          "chunk_id": "ed6c1ce078a750b2a50883daf5fd4fbe6762c084f1850b892129579cce81e559",
+          "score": 0.594606
+        },
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "Practical safeguards",
+          "chunk_id": "7d38c250e71a2c3ddc284377d5a7f7c0a384e26686b09f6eeecc0110564c96f9",
+          "score": 0.586148
+        },
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "Common patterns",
+          "chunk_id": "2234b94dcb3fa2be7156fede549393c8d330adebbdad841cc590bbabba11d2ae",
+          "score": 0.534805
+        },
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "RAG project connection",
+          "chunk_id": "829a24dff051c7d472f1a2fb6e47df0aebd96722e2e79c691740b01206cbc879",
+          "score": 0.477409
+        }
+      ]
+    },
+    {
+      "id": "V2-010",
+      "answerable": true,
+      "scope": null,
+      "hit": true,
+      "first_relevant_rank": 2,
+      "all_expected_found": true,
+      "scope_violations": [],
+      "results": [
+        {
+          "filename": "04_redis_practical_reference.md",
+          "heading": "Useful structures",
+          "chunk_id": "86647e9fd3d9861dcdddfd0f896cec9ad5b2b33bffee2a0bdf4521ab1965b25e",
+          "score": 0.559183
+        },
+        {
+          "filename": "04_redis_practical_reference.md",
+          "heading": "Commands to know",
+          "chunk_id": "729c75ef774b7b4151ed5eba0204a0ad363b0c4e54650f8272772e08d8e0dbde",
+          "score": 0.496614
+        },
+        {
+          "filename": "04_redis_practical_reference.md",
+          "heading": "What Redis is commonly used for",
+          "chunk_id": "e780e1b9b3785d0365af4bc4e48365122933eb06d940974ffcd3bf18cb0981fd",
+          "score": 0.457428
+        },
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "Source",
+          "chunk_id": "0ed6f1f6d9b5ec541a0e63ddc6020c64e59c41c557603c860be8e7e0257223ae",
+          "score": 0.45497
+        },
+        {
+          "filename": "04_redis_practical_reference.md",
+          "heading": "Cache-aside rules of thumb",
+          "chunk_id": "373c2a21f1b49cb172d94aa6146a7760964cbbe9a406a3ba2e948e43ca7ef66b",
+          "score": 0.446179
+        }
+      ]
+    },
+    {
+      "id": "V2-011",
+      "answerable": true,
+      "scope": null,
+      "hit": true,
+      "first_relevant_rank": 1,
+      "all_expected_found": true,
+      "scope_violations": [],
+      "results": [
+        {
+          "filename": "04_redis_practical_reference.md",
+          "heading": "Useful structures",
+          "chunk_id": "86647e9fd3d9861dcdddfd0f896cec9ad5b2b33bffee2a0bdf4521ab1965b25e",
+          "score": 0.688977
+        },
+        {
+          "filename": "04_redis_practical_reference.md",
+          "heading": "What Redis is commonly used for",
+          "chunk_id": "e780e1b9b3785d0365af4bc4e48365122933eb06d940974ffcd3bf18cb0981fd",
+          "score": 0.508548
+        },
+        {
+          "filename": "04_redis_practical_reference.md",
+          "heading": "Cache-aside rules of thumb",
+          "chunk_id": "373c2a21f1b49cb172d94aa6146a7760964cbbe9a406a3ba2e948e43ca7ef66b",
+          "score": 0.479719
+        },
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "Source",
+          "chunk_id": "0ed6f1f6d9b5ec541a0e63ddc6020c64e59c41c557603c860be8e7e0257223ae",
+          "score": 0.477194
+        },
+        {
+          "filename": "04_redis_practical_reference.md",
+          "heading": "Source",
+          "chunk_id": "b20867e754992200f4213d551f637cba3d4224d564a8a24f2a27890823ecd333",
+          "score": 0.466896
+        }
+      ]
+    },
+    {
+      "id": "V2-012",
+      "answerable": true,
+      "scope": null,
+      "hit": true,
+      "first_relevant_rank": 1,
+      "all_expected_found": true,
+      "scope_violations": [],
+      "results": [
+        {
+          "filename": "05_embeddings_and_vector_search.md",
+          "heading": "Typical pipeline",
+          "chunk_id": "a619b045040f7a0afc56d44c415ade26536bec9a1162935575ecff976d7dc7b8",
+          "score": 0.639564
+        },
+        {
+          "filename": "05_embeddings_and_vector_search.md",
+          "heading": "Common failure modes",
+          "chunk_id": "df342498eb43fb0c0425e59499cf72a7b2c30fec8d209b7c017f9063f3c715c2",
+          "score": 0.544179
+        },
+        {
+          "filename": "06_document_chunking_for_rag.md",
+          "heading": "Why chunk?",
+          "chunk_id": "37e831f683211e046fc757499c71e588a70b284b8e11adda4b48d1d801acd4fc",
+          "score": 0.512131
+        },
+        {
+          "filename": "05_embeddings_and_vector_search.md",
+          "heading": "Embeddings",
+          "chunk_id": "cd3d119886098d91576abe7b47b9343f5cd418dbab95511cb7ec08197884a20d",
+          "score": 0.488182
+        },
+        {
+          "filename": "05_embeddings_and_vector_search.md",
+          "heading": "Similarity measures",
+          "chunk_id": "001d0a7be2dcfa0d8e34cc9443419a8c807a402a444e067a51beb538fbb5ec56",
+          "score": 0.445491
+        }
+      ]
+    },
+    {
+      "id": "V2-013",
+      "answerable": true,
+      "scope": null,
+      "hit": true,
+      "first_relevant_rank": 1,
+      "all_expected_found": true,
+      "scope_violations": [],
+      "results": [
+        {
+          "filename": "05_embeddings_and_vector_search.md",
+          "heading": "Similarity measures",
+          "chunk_id": "001d0a7be2dcfa0d8e34cc9443419a8c807a402a444e067a51beb538fbb5ec56",
+          "score": 0.576843
+        },
+        {
+          "filename": "05_embeddings_and_vector_search.md",
+          "heading": "Embeddings",
+          "chunk_id": "cd3d119886098d91576abe7b47b9343f5cd418dbab95511cb7ec08197884a20d",
+          "score": 0.377247
+        },
+        {
+          "filename": "06_document_chunking_for_rag.md",
+          "heading": "Why chunk?",
+          "chunk_id": "37e831f683211e046fc757499c71e588a70b284b8e11adda4b48d1d801acd4fc",
+          "score": 0.207172
+        },
+        {
+          "filename": "02_query_performance_and_explain.md",
+          "heading": "Source",
+          "chunk_id": "e6efc70f76ea08c27a4d7e0ca2401dabf38e8473a1555a7ed00e5561ba7a5b91",
+          "score": 0.205478
+        },
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Core index types in PostgreSQL",
+          "chunk_id": "14ea2803a4cee29a7f25f606d1eadc3245e47d566f6a83607d9f03dbe5169691",
+          "score": 0.197287
+        }
+      ]
+    },
+    {
+      "id": "V2-014",
+      "answerable": true,
+      "scope": null,
+      "hit": true,
+      "first_relevant_rank": 1,
+      "all_expected_found": true,
+      "scope_violations": [],
+      "results": [
+        {
+          "filename": "06_document_chunking_for_rag.md",
+          "heading": "Why chunk?",
+          "chunk_id": "37e831f683211e046fc757499c71e588a70b284b8e11adda4b48d1d801acd4fc",
+          "score": 0.645068
+        },
+        {
+          "filename": "06_document_chunking_for_rag.md",
+          "heading": "Overlap",
+          "chunk_id": "a2b6ad92b69225453c21d4ed03d6e82f034503dea3f9a6e1a12d743fe736a69a",
+          "score": 0.51262
+        },
+        {
+          "filename": "06_document_chunking_for_rag.md",
+          "heading": "Recommended experiment",
+          "chunk_id": "0eaad3e54aa82a2e9f25e8c437008c8923ce213e1b630fb5ae50b395432d5fbb",
+          "score": 0.488629
+        },
+        {
+          "filename": "06_document_chunking_for_rag.md",
+          "heading": "Source",
+          "chunk_id": "d9f86f50c9c13f3a036b0542037c1a3074181d7ab963873c0a9ba2c17d0a7114",
+          "score": 0.485211
+        },
+        {
+          "filename": "06_document_chunking_for_rag.md",
+          "heading": "Starting strategies",
+          "chunk_id": "1a0d7c7c2ed226584ebd6e705edbf950d4da1bdb26c84b4ad70b4ed2075d5fe8",
+          "score": 0.481688
+        }
+      ]
+    },
+    {
+      "id": "V2-015",
+      "answerable": true,
+      "scope": null,
+      "hit": true,
+      "first_relevant_rank": 3,
+      "all_expected_found": true,
+      "scope_violations": [],
+      "results": [
+        {
+          "filename": "06_document_chunking_for_rag.md",
+          "heading": "Overlap",
+          "chunk_id": "a2b6ad92b69225453c21d4ed03d6e82f034503dea3f9a6e1a12d743fe736a69a",
+          "score": 0.548084
+        },
+        {
+          "filename": "06_document_chunking_for_rag.md",
+          "heading": "Why chunk?",
+          "chunk_id": "37e831f683211e046fc757499c71e588a70b284b8e11adda4b48d1d801acd4fc",
+          "score": 0.520474
+        },
+        {
+          "filename": "06_document_chunking_for_rag.md",
+          "heading": "Starting strategies",
+          "chunk_id": "1a0d7c7c2ed226584ebd6e705edbf950d4da1bdb26c84b4ad70b4ed2075d5fe8",
+          "score": 0.514758
+        },
+        {
+          "filename": "06_document_chunking_for_rag.md",
+          "heading": "Source",
+          "chunk_id": "d9f86f50c9c13f3a036b0542037c1a3074181d7ab963873c0a9ba2c17d0a7114",
+          "score": 0.465414
+        },
+        {
+          "filename": "06_document_chunking_for_rag.md",
+          "heading": "Recommended experiment",
+          "chunk_id": "0eaad3e54aa82a2e9f25e8c437008c8923ce213e1b630fb5ae50b395432d5fbb",
+          "score": 0.443914
+        }
+      ]
+    },
+    {
+      "id": "V2-016",
+      "answerable": true,
+      "scope": null,
+      "hit": true,
+      "first_relevant_rank": 4,
+      "all_expected_found": true,
+      "scope_violations": [],
+      "results": [
+        {
+          "filename": "08_rag_evaluation_checklist.md",
+          "heading": "Answer quality checks",
+          "chunk_id": "687d04d12e48cdd845511c84018be1d5473e8a1d2d5d9f7d865a24d273d8a75e",
+          "score": 0.40504
+        },
+        {
+          "filename": "07_rag_retrieval_architecture.md",
+          "heading": "Answer behavior",
+          "chunk_id": "9d68eb140028a5127ff1ce4323315e283c039b922dd3c9b706454cdeb2c4d62d",
+          "score": 0.386684
+        },
+        {
+          "filename": "08_rag_evaluation_checklist.md",
+          "heading": "Debug in layers",
+          "chunk_id": "5b24ba42911192c223ddc6508259b920a3d5b403eef77a17f6f277092fe37a4e",
+          "score": 0.362499
+        },
+        {
+          "filename": "07_rag_retrieval_architecture.md",
+          "heading": "The basic loop",
+          "chunk_id": "5258236a893bfcf71134371230cea233d6eb1fbacec1bebeb08710c165d81baa",
+          "score": 0.358954
+        },
+        {
+          "filename": "07_rag_retrieval_architecture.md",
+          "heading": "Authorization is part of retrieval",
+          "chunk_id": "91d0b1733ba9470f287bda4ea544bf0eaaae4684d7120b8ef034a4d65bad4df0",
+          "score": 0.355923
+        }
+      ]
+    },
+    {
+      "id": "V2-017",
+      "answerable": true,
+      "scope": null,
+      "hit": true,
+      "first_relevant_rank": 1,
+      "all_expected_found": true,
+      "scope_violations": [],
+      "results": [
+        {
+          "filename": "08_rag_evaluation_checklist.md",
+          "heading": "Debug in layers",
+          "chunk_id": "5b24ba42911192c223ddc6508259b920a3d5b403eef77a17f6f277092fe37a4e",
+          "score": 0.387587
+        },
+        {
+          "filename": "08_rag_evaluation_checklist.md",
+          "heading": "Answer quality checks",
+          "chunk_id": "687d04d12e48cdd845511c84018be1d5473e8a1d2d5d9f7d865a24d273d8a75e",
+          "score": 0.348214
+        },
+        {
+          "filename": "07_rag_retrieval_architecture.md",
+          "heading": "Answer behavior",
+          "chunk_id": "9d68eb140028a5127ff1ce4323315e283c039b922dd3c9b706454cdeb2c4d62d",
+          "score": 0.315177
+        },
+        {
+          "filename": "07_rag_retrieval_architecture.md",
+          "heading": "The basic loop",
+          "chunk_id": "5258236a893bfcf71134371230cea233d6eb1fbacec1bebeb08710c165d81baa",
+          "score": 0.265138
+        },
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Verify",
+          "chunk_id": "b9f8e40b216782a8296caca43573451ced71685387f94e9a086832cbec180520",
+          "score": 0.265001
+        }
+      ]
+    },
+    {
+      "id": "V2-018",
+      "answerable": false,
+      "scope": null,
+      "hit": null,
+      "first_relevant_rank": null,
+      "all_expected_found": null,
+      "scope_violations": [],
+      "results": [
+        {
+          "filename": "09_test_nodes.md",
+          "heading": "Blue Lantern Protocol",
+          "chunk_id": "d36821ca221c10d97309109df526034445cc8146cd554f65f9196370a828a618",
+          "score": 0.330786
+        },
+        {
+          "filename": "07_rag_retrieval_architecture.md",
+          "heading": "Source",
+          "chunk_id": "94b633ce487b1491796b64dd2163b45d75bd336cb27f7b7050ad81035ecaa09d",
+          "score": 0.193896
+        },
+        {
+          "filename": "04_redis_practical_reference.md",
+          "heading": "Cache-aside rules of thumb",
+          "chunk_id": "373c2a21f1b49cb172d94aa6146a7760964cbbe9a406a3ba2e948e43ca7ef66b",
+          "score": 0.168653
+        },
+        {
+          "filename": "04_redis_practical_reference.md",
+          "heading": "What Redis is commonly used for",
+          "chunk_id": "e780e1b9b3785d0365af4bc4e48365122933eb06d940974ffcd3bf18cb0981fd",
+          "score": 0.167043
+        },
+        {
+          "filename": "04_redis_practical_reference.md",
+          "heading": "Commands to know",
+          "chunk_id": "729c75ef774b7b4151ed5eba0204a0ad363b0c4e54650f8272772e08d8e0dbde",
+          "score": 0.16352
+        }
+      ]
+    },
+    {
+      "id": "V2-003-SCOPED",
+      "answerable": true,
+      "scope": [
+        "01_database_indexing_guide.md"
+      ],
+      "hit": true,
+      "first_relevant_rank": 1,
+      "all_expected_found": true,
+      "scope_violations": [],
+      "results": [
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "How to choose",
+          "chunk_id": "32539a68cb821b2923a9f21e7ed3067db472fc43fcdb98957387e05b1a729923",
+          "score": 0.659623
+        },
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Verify",
+          "chunk_id": "b9f8e40b216782a8296caca43573451ced71685387f94e9a086832cbec180520",
+          "score": 0.488937
+        },
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Purpose",
+          "chunk_id": "c3e17f145c27f4c9331993032aed62aa01e9c36e787df237ba24bc8409025492",
+          "score": 0.487161
+        },
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Core index types in PostgreSQL",
+          "chunk_id": "14ea2803a4cee29a7f25f606d1eadc3245e47d566f6a83607d9f03dbe5169691",
+          "score": 0.484118
+        },
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Practical examples",
+          "chunk_id": "03f1cbc9b089453e939fb14cd9657e27f815309fc0d7faf2d9c9f044a39d9042",
+          "score": 0.456653
+        }
+      ]
+    },
+    {
+      "id": "V2-007-SCOPED",
+      "answerable": true,
+      "scope": [
+        "03_caching_patterns_guide.md"
+      ],
+      "hit": true,
+      "first_relevant_rank": 1,
+      "all_expected_found": true,
+      "scope_violations": [],
+      "results": [
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "Common patterns",
+          "chunk_id": "2234b94dcb3fa2be7156fede549393c8d330adebbdad841cc590bbabba11d2ae",
+          "score": 0.609802
+        },
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "Why cache?",
+          "chunk_id": "ed6c1ce078a750b2a50883daf5fd4fbe6762c084f1850b892129579cce81e559",
+          "score": 0.474333
+        },
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "Important design questions",
+          "chunk_id": "ec7043cb131cd0e6e523a992f7fba00233d31807b163316893c3f2c917d5bf05",
+          "score": 0.459335
+        },
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "Cache-aside example",
+          "chunk_id": "e54a3d09021c3f372a7036e6806959c38e05eeb7c72e1cd635ec0024a06c9303",
+          "score": 0.445097
+        },
+        {
+          "filename": "03_caching_patterns_guide.md",
+          "heading": "Practical safeguards",
+          "chunk_id": "7d38c250e71a2c3ddc284377d5a7f7c0a384e26686b09f6eeecc0110564c96f9",
+          "score": 0.443817
+        }
+      ]
+    },
+    {
+      "id": "V2-014-SCOPED",
+      "answerable": true,
+      "scope": [
+        "06_document_chunking_for_rag.md"
+      ],
+      "hit": true,
+      "first_relevant_rank": 1,
+      "all_expected_found": true,
+      "scope_violations": [],
+      "results": [
+        {
+          "filename": "06_document_chunking_for_rag.md",
+          "heading": "Why chunk?",
+          "chunk_id": "37e831f683211e046fc757499c71e588a70b284b8e11adda4b48d1d801acd4fc",
+          "score": 0.645068
+        },
+        {
+          "filename": "06_document_chunking_for_rag.md",
+          "heading": "Overlap",
+          "chunk_id": "a2b6ad92b69225453c21d4ed03d6e82f034503dea3f9a6e1a12d743fe736a69a",
+          "score": 0.51262
+        },
+        {
+          "filename": "06_document_chunking_for_rag.md",
+          "heading": "Recommended experiment",
+          "chunk_id": "0eaad3e54aa82a2e9f25e8c437008c8923ce213e1b630fb5ae50b395432d5fbb",
+          "score": 0.488629
+        },
+        {
+          "filename": "06_document_chunking_for_rag.md",
+          "heading": "Source",
+          "chunk_id": "d9f86f50c9c13f3a036b0542037c1a3074181d7ab963873c0a9ba2c17d0a7114",
+          "score": 0.485211
+        },
+        {
+          "filename": "06_document_chunking_for_rag.md",
+          "heading": "Starting strategies",
+          "chunk_id": "1a0d7c7c2ed226584ebd6e705edbf950d4da1bdb26c84b4ad70b4ed2075d5fe8",
+          "score": 0.481688
+        }
+      ]
+    },
+    {
+      "id": "SCOPE-NO-EVIDENCE",
+      "answerable": false,
+      "scope": [
+        "01_database_indexing_guide.md"
+      ],
+      "hit": null,
+      "first_relevant_rank": null,
+      "all_expected_found": null,
+      "scope_violations": [],
+      "results": [
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Core index types in PostgreSQL",
+          "chunk_id": "14ea2803a4cee29a7f25f606d1eadc3245e47d566f6a83607d9f03dbe5169691",
+          "score": 0.423696
+        },
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Practical examples",
+          "chunk_id": "03f1cbc9b089453e939fb14cd9657e27f815309fc0d7faf2d9c9f044a39d9042",
+          "score": 0.384851
+        },
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "How to choose",
+          "chunk_id": "32539a68cb821b2923a9f21e7ed3067db472fc43fcdb98957387e05b1a729923",
+          "score": 0.317157
+        },
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "Source",
+          "chunk_id": "fd9eacf6b3c133b8315e0963dccd0b509d4f3ed119f1e822039858bc05aae815",
+          "score": 0.221468
+        },
+        {
+          "filename": "01_database_indexing_guide.md",
+          "heading": "RAG project connection",
+          "chunk_id": "24968ca3233e01572cf7ad3ac857180ed848aca6bea43ddc22752a048685aa59",
+          "score": 0.19956
+        }
+      ]
+    }
+  ],
+  "citation_controls": [
+    {
+      "id": "C-01",
+      "issues": [],
+      "expected_issues": [],
+      "abstained": false,
+      "passed": true,
+      "warning": null
+    },
+    {
+      "id": "C-02",
+      "issues": [
+        "missing_citation"
+      ],
+      "expected_issues": [
+        "missing_citation"
+      ],
+      "abstained": false,
+      "passed": true,
+      "warning": "The answer contains no recognized source labels."
+    },
+    {
+      "id": "C-03",
+      "issues": [
+        "unknown_citation"
+      ],
+      "expected_issues": [
+        "unknown_citation"
+      ],
+      "abstained": false,
+      "passed": true,
+      "warning": "Unknown citation labels: S9"
+    },
+    {
+      "id": "C-04",
+      "issues": [
+        "unsupported_citation"
+      ],
+      "expected_issues": [
+        "unsupported_citation"
+      ],
+      "abstained": false,
+      "passed": true,
+      "warning": null
+    },
+    {
+      "id": "C-05",
+      "issues": [],
+      "expected_issues": [],
+      "abstained": false,
+      "passed": true,
+      "warning": null
+    },
+    {
+      "id": "C-06",
+      "issues": [
+        "unsupported_citation"
+      ],
+      "expected_issues": [
+        "unsupported_citation"
+      ],
+      "abstained": false,
+      "passed": true,
+      "warning": null
+    },
+    {
+      "id": "C-07",
+      "issues": [],
+      "expected_issues": [],
+      "abstained": true,
+      "passed": true,
+      "warning": null
+    }
+  ],
+  "historical_answer_audit": [
+    {
+      "id": "UQ-001",
+      "historical_human_label": "SUPPORTED",
+      "unknown_labels": [],
+      "uncited_units": 0
+    },
+    {
+      "id": "UQ-002",
+      "historical_human_label": "SUPPORTED",
+      "unknown_labels": [],
+      "uncited_units": 1
+    },
+    {
+      "id": "UQ-003",
+      "historical_human_label": "BORDERLINE",
+      "unknown_labels": [],
+      "uncited_units": 0
+    },
+    {
+      "id": "UQ-004",
+      "historical_human_label": "SUPPORTED",
+      "unknown_labels": [],
+      "uncited_units": 0
+    },
+    {
+      "id": "UQ-005",
+      "historical_human_label": "SUPPORTED",
+      "unknown_labels": [],
+      "uncited_units": 0
+    },
+    {
+      "id": "UQ-006",
+      "historical_human_label": "SUPPORTED",
+      "unknown_labels": [],
+      "uncited_units": 0
+    },
+    {
+      "id": "UQ-007",
+      "historical_human_label": "SUPPORTED",
+      "unknown_labels": [],
+      "uncited_units": 0
+    },
+    {
+      "id": "UQ-008",
+      "historical_human_label": "SUPPORTED",
+      "unknown_labels": [],
+      "uncited_units": 0
+    },
+    {
+      "id": "UQ-009",
+      "historical_human_label": "NEEDS_REVIEW",
+      "unknown_labels": [],
+      "uncited_units": 3
+    },
+    {
+      "id": "UQ-010",
+      "historical_human_label": "SUPPORTED",
+      "unknown_labels": [],
+      "uncited_units": 0
+    },
+    {
+      "id": "UQ-011",
+      "historical_human_label": "SUPPORTED",
+      "unknown_labels": [],
+      "uncited_units": 0
+    },
+    {
+      "id": "UQ-012",
+      "historical_human_label": "SUPPORTED",
+      "unknown_labels": [],
+      "uncited_units": 0
+    },
+    {
+      "id": "UQ-013",
+      "historical_human_label": "BORDERLINE",
+      "unknown_labels": [],
+      "uncited_units": 0
+    },
+    {
+      "id": "UQ-014",
+      "historical_human_label": "SUPPORTED",
+      "unknown_labels": [],
+      "uncited_units": 0
+    },
+    {
+      "id": "UQ-015",
+      "historical_human_label": "NEEDS_REVIEW",
+      "unknown_labels": [],
+      "uncited_units": 0
+    },
+    {
+      "id": "UQ-016",
+      "historical_human_label": "SUPPORTED",
+      "unknown_labels": [],
+      "uncited_units": 1
+    },
+    {
+      "id": "UQ-017",
+      "historical_human_label": "ABSTENTION",
+      "unknown_labels": [],
+      "uncited_units": 0
+    },
+    {
+      "id": "UQ-018",
+      "historical_human_label": "ABSTENTION",
+      "unknown_labels": [],
+      "uncited_units": 0
+    },
+    {
+      "id": "UQ-019",
+      "historical_human_label": "ABSTENTION",
+      "unknown_labels": [],
+      "uncited_units": 0
+    },
+    {
+      "id": "UQ-020",
+      "historical_human_label": "ABSTENTION",
+      "unknown_labels": [],
+      "uncited_units": 0
+    }
+  ]
+}
