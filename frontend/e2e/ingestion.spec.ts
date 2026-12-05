@@ -1,0 +1,63 @@
+import { test, expect } from '@playwright/test';
+
+const filename = '98_browser_lifecycle.md';
+const file = { name: filename, mimeType: 'text/markdown', buffer: Buffer.from('# Browser lifecycle\n\n## Evidence\nThe unique browser test signal.\n') };
+
+test('upload, preview, cite, and delete a document', async ({ page }) => {
+  const loaded = page.waitForResponse(response => response.url().endsWith('/api/documents'));
+  await page.goto('/');
+  await loaded;
+  await page.getByRole('button', { name: /Documents/ }).click();
+  await page.locator('input[type=file]').setInputFiles(file);
+  await expect(page.getByText('Ready to upload.', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Upload and index' }).click();
+  await expect(page.getByText(`${filename} is ready`, { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: new RegExp(`browser lifecycle.*${filename}`, 'i') }).click();
+  await expect(page.getByRole('dialog')).toContainText('The unique browser test signal.');
+  await page.getByRole('button', { name: 'Close preview' }).click();
+  await page.getByRole('button', { name: 'Ask your knowledge' }).click();
+  await page.getByLabel('Ask a question').fill('What is the browser test signal?');
+  await page.getByRole('button', { name: 'Send question' }).click();
+  await expect(page.getByRole('button', { name: 'S1', exact: true })).toBeVisible();
+  await expect(page.getByText('The unique browser test signal.', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: /Documents/ }).click();
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: `Delete ${filename}` }).click();
+  await expect(page.getByText(`${filename} deleted.`)).toBeVisible();
+  await expect(page.getByRole('button', { name: `Delete ${filename}` })).toHaveCount(0);
+});
+
+test('validates files before upload and handles an uncertain result', async ({ page }) => {
+  const loaded = page.waitForResponse(response => response.url().endsWith('/api/documents'));
+  await page.goto('/');
+  await loaded;
+  await page.getByRole('button', { name: /Documents/ }).click();
+  await page.locator('input[type=file]').setInputFiles({ ...file, name: 'invalid.md' });
+  await expect(page.locator('.upload-panel')).toContainText('Use a filename like 09_my_notes.md');
+  await expect(page.getByRole('button', { name: 'Upload and index' })).toHaveCount(0);
+  await page.locator('input[type=file]').setInputFiles(file);
+  await page.route('**/api/documents/upload', route => route.abort());
+  await page.getByRole('button', { name: 'Upload and index' }).click();
+  await expect(page.getByText('The upload result is unknown.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Refresh library' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Upload and index' })).toHaveCount(0);
+});
+
+test('reports an incomplete refresh and recovers when health returns', async ({ page }) => {
+  await page.route('**/api/index/health', route => route.fulfill({ status: 503, body: '{}' }));
+  const loaded = page.waitForResponse(response => response.url().endsWith('/api/documents'));
+  await page.goto('/');
+  await loaded;
+  await page.getByRole('button', { name: /Documents/ }).click();
+  await expect(page.locator('.notice.error')).toContainText('Index health could not be refreshed');
+  await page.locator('input[type=file]').setInputFiles(file);
+  await page.getByRole('button', { name: 'Upload and index' }).click();
+  await expect(page.locator('.upload-panel')).toContainText('workspace refresh was incomplete');
+  await expect(page.getByRole('button', { name: `Delete ${filename}` })).toBeVisible();
+  await page.unroute('**/api/index/health');
+  await page.getByRole('button', { name: 'Refresh workspace' }).click();
+  await expect(page.getByRole('heading', { name: 'Your index is healthy' })).toBeVisible();
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: `Delete ${filename}` }).click();
+  await expect(page.getByText(`${filename} deleted.`)).toBeVisible();
+});

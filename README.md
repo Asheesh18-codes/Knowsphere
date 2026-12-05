@@ -109,6 +109,37 @@ document selection is a search filter and does not provide access control.
 To check the frontend, run `npm run typecheck` and `npm run build` from
 the `frontend` folder.
 
+The document upload screen checks the filename, size, UTF-8 encoding, title,
+and section headings before upload. Indexing happens during the upload request;
+if the connection is interrupted, refresh the library and inspect the document
+before attempting another upload.
+
+### Browser lifecycle tests (local development)
+
+These tests require Google Chrome and the migrated local `knowsphere_test`
+database configured in `backend/.env` as `TEST_DATABASE_URL`. They create an
+isolated workspace inside a rolled-back transaction, use deterministic test
+embeddings and a mocked answer provider, and do not call Groq. Keep each of
+the first two terminals open while running the tests:
+
+```powershell
+# Terminal 1, from backend
+.\.venv\Scripts\python.exe -m tests.browser_test_server
+
+# Terminal 2, from frontend
+$env:KNOWSPHERE_BACKEND_URL = 'http://127.0.0.1:8001'
+$env:KNOWSPHERE_NEXT_DIST_DIR = '.next-e2e'
+npm run dev -- --port 3101
+
+# Terminal 3, from frontend
+npm test
+npm run test:e2e
+```
+
+Stop the two test servers with Ctrl+C after the run. The browser test server
+only accepts a local database named `knowsphere_test` and rolls back its test
+workspace on shutdown.
+
 From the `backend` folder:
 
     .\.venv\Scripts\python.exe -m pytest -q
