@@ -1,5 +1,9 @@
 import fastapi
 import os
+import uuid
+
+from sqlalchemy import create_engine, select
+from sqlalchemy.exc import SQLAlchemyError
 from functools import lru_cache
 from pathlib import Path
 
@@ -12,6 +16,9 @@ from fastapi.staticfiles import StaticFiles
 from fastapi import File, UploadFile
 
 
+from app.embedding_service import EMBEDDING_MODEL
+from app.models import Document, DocumentChunk
+from app.postgres_search_service import search_postgres_chunks
 from app.answer_service import generate_answer
 from app.embedding_service import load_embedding_model
 from app.search_service import load_embedded_chunks, search_chunks
@@ -29,6 +36,54 @@ from app.ambiguity_service import classify_question
 app = fastapi.FastAPI(title="KnowSphere API")
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+
+
+def get_search_mode() -> str:
+    load_dotenv(BACKEND_DIR / ".env")
+
+    mode = os.environ.get("KNOWSPHERE_SEARCH_MODE", "json").lower()
+
+    if mode not in {"json", "postgres"}:
+        raise HTTPException(
+            status_code=503,
+            detail="Search mode is not configured correctly.",
+        )
+
+    return mode
+
+
+def get_dev_workspace_id() -> uuid.UUID:
+    value = os.environ.get("KNOWSPHERE_DEV_WORKSPACE_ID")
+
+    try:
+        return uuid.UUID(value or "")
+    except ValueError as error:
+        raise HTTPException(
+            status_code=503,
+            detail="Development workspace is not configured correctly.",
+        ) from error
+
+
+@lru_cache(maxsize=1)
+def get_database_engine():
+    load_dotenv(BACKEND_DIR / ".env")
+
+    url = os.environ.get("DATABASE_URL")
+
+    if not url:
+        raise HTTPException(
+            status_code=503,
+            detail="Database connection is not configured.",
+        )
+
+    try:
+        return create_engine(url)
+    except (ValueError, SQLAlchemyError) as error:
+        raise HTTPException(
+            status_code=503,
+            detail="Database connection is not configured correctly.",
+        ) from error
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
@@ -132,9 +187,11 @@ def get_embedding_model():
 
 @lru_cache(maxsize=1)
 def get_chunks():
-    """Load the prepared chunks once per server process."""
-    return load_embedded_chunks()
+    """Load JSON chunks only when JSON search is selected."""
+    if get_search_mode() == "postgres":
+        return []
 
+    return load_embedded_chunks()
 
 def get_groq_client():
     """Load the local API key and create a Groq client."""
@@ -200,6 +257,73 @@ def select_search_chunks(
 
     return filtered
 
+def select_postgres_document_ids(
+    connection,
+    workspace_id: uuid.UUID,
+    document_filenames: list[str] | None,
+) -> list[uuid.UUID] | None:
+    """Resolve selected filenames inside the development workspace."""
+    if document_filenames is None:
+        return None
+
+    selected = set(document_filenames)
+
+    rows = connection.execute(
+        select(Document.id, Document.filename, Document.status)
+        .where(
+            Document.workspace_id == workspace_id,
+            Document.filename.in_(selected),
+        )
+    ).all()
+
+    documents_by_name = {
+        row.filename: row
+        for row in rows
+    }
+
+    missing = sorted(selected - set(documents_by_name))
+
+    if missing:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "message": "Selected documents were not found.",
+                "filenames": missing,
+            },
+        )
+
+    document_ids = [row.id for row in rows]
+
+    indexed_ids = set(
+        connection.execute(
+            select(DocumentChunk.document_id)
+            .where(
+                DocumentChunk.document_id.in_(document_ids),
+                DocumentChunk.embedding_model == EMBEDDING_MODEL,
+            )
+            .distinct()
+        ).scalars()
+    )
+
+    unavailable = sorted(
+        row.filename
+        for row in rows
+        if row.status != "ready" or row.id not in indexed_ids
+    )
+
+    if unavailable:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": (
+                    "Selected documents are not ready "
+                    "or have no compatible indexed chunks."
+                ),
+                "filenames": unavailable,
+            },
+        )
+
+    return document_ids
 
 @app.post("/ask")
 def ask_question(
@@ -208,11 +332,29 @@ def ask_question(
     chunks=Depends(get_chunks),
     client=Depends(get_groq_client),
 ):
-    search_scope = select_search_chunks(
-        chunks,
-        request.document_filenames,
-    )
+    mode = get_search_mode()
+
     try:
+        if mode == "json":
+            search_scope = select_search_chunks(
+                chunks,
+                request.document_filenames,
+            )
+            postgres_document_ids = None
+            workspace_id = None
+        else:
+            workspace_id = get_dev_workspace_id()
+            engine = get_database_engine()
+
+            with engine.connect() as connection:
+                postgres_document_ids = select_postgres_document_ids(
+                    connection,
+                    workspace_id,
+                    request.document_filenames,
+                )
+
+            search_scope = None
+
         classification = classify_question(client, request.question)
 
         if classification == "AMBIGUOUS":
@@ -226,18 +368,35 @@ def ask_question(
                 "citation_warning": None,
             }
 
-        results = search_chunks(
-            query=request.question,
-            model=model,
-            chunks=search_scope,
-            top_k=request.top_k,
-        )
+        if mode == "json":
+            results = search_chunks(
+                query=request.question,
+                model=model,
+                chunks=search_scope,
+                top_k=request.top_k,
+            )
+        else:
+            with engine.connect() as connection:
+                results = search_postgres_chunks(
+                    connection=connection,
+                    workspace_id=workspace_id,
+                    query=request.question,
+                    model=model,
+                    top_k=request.top_k,
+                    document_ids=postgres_document_ids,
+                )
 
         return generate_answer(
             client=client,
             question=request.question,
             results=results,
         )
+
+    except SQLAlchemyError as error:
+        raise HTTPException(
+            status_code=503,
+            detail="The search database is unavailable.",
+        ) from error
 
     except GroqError as error:
         raise HTTPException(
@@ -256,6 +415,15 @@ async def upload_document(
     file: UploadFile = File(...),
     model=Depends(get_embedding_model),
 ):
+    if get_search_mode() == "postgres":
+        await file.close()
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "Document uploads are unavailable in PostgreSQL "
+                "search mode until database indexing is implemented."
+            ),
+        )
     try:
         # Read one byte beyond the limit to detect oversized uploads.
         content = await file.read(MAX_FILE_BYTES + 1)
@@ -286,6 +454,14 @@ async def upload_document(
 
 @app.delete("/documents/{filename}")
 def delete_document(filename: str):
+    if get_search_mode() == "postgres":
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "Document deletion is unavailable in PostgreSQL "
+                "search mode until database deletion is implemented."
+            ),
+        )
     try:
         result = delete_indexed_document(filename)
         get_chunks.cache_clear()
