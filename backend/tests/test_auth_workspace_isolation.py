@@ -1,0 +1,129 @@
+import os
+import uuid
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+from dotenv import load_dotenv
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, select, update
+from sqlalchemy.engine import make_url
+
+import app.auth as auth
+import app.main as main
+import app.postgres_document_service as documents
+import app.postgres_search_service as search
+from app.models import AuthSession
+
+ORIGIN = 'http://localhost:3000'
+PASSWORD = 'a long test password!'
+
+
+@pytest.fixture
+def environment(monkeypatch):
+    load_dotenv(Path(__file__).resolve().parent.parent / '.env')
+    url = make_url(os.environ['TEST_DATABASE_URL'])
+    assert url.database == 'knowsphere_test' and url.host in ('localhost', '127.0.0.1')
+    engine = create_engine(url)
+    with engine.connect() as con:
+        transaction = con.begin()
+        class TestEngine:
+            @contextmanager
+            def connect(self):
+                yield con
+            @contextmanager
+            def begin(self):
+                with con.begin_nested():
+                    yield con
+        test_engine = TestEngine()
+        monkeypatch.setattr(main, 'get_database_engine', lambda: test_engine)
+        monkeypatch.setattr(main, 'get_search_mode', lambda: 'postgres')
+        vector = [1.0] + [0.0] * 383
+        monkeypatch.setattr(documents, 'embed_texts', lambda model, texts: [vector for _ in texts])
+        monkeypatch.setattr(search, 'embed_texts', lambda model, texts: [vector])
+        monkeypatch.setattr(main, 'classify_question', lambda *args: 'CLEAR')
+        monkeypatch.setattr(main, 'generate_answer', lambda client, question, results: {'answer':'Evidence [S1]', 'sources':results, 'citation_warning':None})
+        main.app.dependency_overrides[main.get_embedding_model] = lambda: object()
+        main.app.dependency_overrides[main.get_chunks] = lambda: []
+        main.app.dependency_overrides[main.get_groq_client] = lambda: object()
+        auth._attempts.clear()
+        try:
+            with TestClient(main.app, headers={'Origin': ORIGIN}) as a, TestClient(main.app, headers={'Origin': ORIGIN}) as b:
+                yield a, b, con, monkeypatch
+        finally:
+            main.app.dependency_overrides.clear()
+            auth._attempts.clear()
+            transaction.rollback()
+    engine.dispose()
+
+
+def register(client):
+    email = f'{uuid.uuid4().hex}@example.com'
+    response = client.post('/auth/register', json={'email':email, 'password':PASSWORD})
+    assert response.status_code == 201, response.text
+    body = response.json()
+    assert 'httponly' in response.headers['set-cookie'].lower()
+    assert 'samesite=strict' in response.headers['set-cookie'].lower()
+    return email, body['csrf_token']
+
+
+def workspace(client, csrf, name):
+    response = client.post('/workspaces', headers={'X-CSRF-Token':csrf}, json={'name':name})
+    assert response.status_code == 201, response.text
+    return response.json()['id']
+
+
+def test_authentication_and_session_revocation(environment):
+    a, _, con, _ = environment
+    assert a.get('/auth/me').status_code == 401
+    for method, path, kwargs in [('get','/documents',{}), ('get','/documents/01_test.md',{}), ('get','/index/health',{}), ('post','/ask',{'json':{'question':'What is this?'}}), ('post','/documents/upload',{'files':{'file':('01_test.md',b'# Test\n\n## Section\nText','text/markdown')}}), ('delete','/documents/01_test.md',{})]:
+        assert getattr(a, method)(path, **kwargs).status_code == 401
+    def model_must_not_load():
+        raise AssertionError('Unauthenticated requests must not load the model')
+    main.app.dependency_overrides[main.get_embedding_model] = model_must_not_load
+    assert a.post('/ask', json={'question':'What is this?'}).status_code == 401
+    main.app.dependency_overrides[main.get_embedding_model] = lambda: object()
+    email, csrf = register(a)
+    assert a.get('/auth/me').json()['email'] == email
+    assert a.post('/workspaces', json={'name':'No token'}).status_code == 403
+    assert a.post('/workspaces', headers={'X-CSRF-Token':csrf, 'Origin':'http://evil.example'}, json={'name':'Bad origin'}).status_code == 403
+    assert a.post('/auth/logout', headers={'X-CSRF-Token':csrf}).status_code == 200
+    assert a.get('/auth/me').status_code == 401
+    assert a.post('/auth/login', json={'email':email,'password':'incorrect password'}).status_code == 401
+    login = a.post('/auth/login', json={'email':email,'password':PASSWORD})
+    assert login.status_code == 200
+    token = a.cookies.get(auth.COOKIE)
+    import hashlib
+    con.execute(update(AuthSession).where(AuthSession.token_hash == hashlib.sha256(token.encode()).hexdigest()).values(expires_at=datetime(2000, 1, 1, tzinfo=timezone.utc)))
+    assert a.get('/auth/me').status_code == 401
+
+
+def test_workspace_ownership_guards_all_document_paths(environment):
+    a, b, _, monkeypatch = environment
+    _, csrf_a = register(a)
+    _, csrf_b = register(b)
+    workspace_a, workspace_b = workspace(a, csrf_a, 'A'), workspace(b, csrf_b, 'B')
+    assert [x['id'] for x in a.get('/workspaces').json()['workspaces']] == [workspace_a]
+    assert [x['id'] for x in b.get('/workspaces').json()['workspaces']] == [workspace_b]
+    headers_b = {'X-Workspace-ID':workspace_b, 'X-CSRF-Token':csrf_b}
+    uploaded = b.post('/documents/upload', headers=headers_b, files={'file':('01_secret.md',b'# Private\n\n## Evidence\nPrivate evidence.','text/markdown')})
+    assert uploaded.status_code == 201, uploaded.text
+    headers_a = {'X-Workspace-ID':workspace_a, 'X-CSRF-Token':csrf_a}
+    assert a.get('/documents', headers=headers_a).json()['documents'] == []
+    assert a.get('/documents/01_secret.md', headers=headers_a).status_code == 404
+    assert a.post('/ask', headers=headers_a, json={'question':'Private evidence?', 'document_filenames':['01_secret.md']}).status_code == 404
+    assert a.delete('/documents/01_secret.md', headers=headers_a).status_code == 404
+    uploaded_a = a.post('/documents/upload', headers=headers_a, files={'file':('01_alpha.md',b'# Own\n\n## Evidence\nOwn evidence.','text/markdown')})
+    assert uploaded_a.status_code == 201, uploaded_a.text
+    own_answer = a.post('/ask', headers=headers_a, json={'question':'What evidence is present?'})
+    assert own_answer.status_code == 200
+    assert {source['filename'] for source in own_answer.json()['sources']} == {'01_alpha.md'}
+    forbidden = {'X-Workspace-ID':workspace_b, 'X-CSRF-Token':csrf_a}
+    for method, path, kwargs in [('get','/documents',{}), ('get','/documents/01_secret.md',{}), ('get','/index/health',{}), ('post','/ask',{'json':{'question':'Private evidence?'}}), ('post','/documents/upload',{'files':{'file':('02_other.md',b'# A\n\n## X\nText','text/markdown')}}), ('delete','/documents/01_secret.md',{})]:
+        assert getattr(a, method)(path, headers=forbidden, **kwargs).status_code == 404
+    assert b.get('/documents/01_secret.md', headers=headers_b).status_code == 200
+    answer = b.post('/ask', headers=headers_b, json={'question':'Private evidence?'})
+    assert answer.status_code == 200 and answer.json()['sources'][0]['filename'] == '01_secret.md'
+    monkeypatch.setattr(main, 'get_search_mode', lambda: 'json')
+    assert b.get('/documents', headers=headers_b).status_code == 503

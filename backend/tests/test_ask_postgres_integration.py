@@ -36,6 +36,7 @@ def client(monkeypatch):
         monkeypatch.setattr(main,'generate_answer',lambda client,question,results: {'answer':'test','sources':results,'citation_warning':None})
         monkeypatch.setattr(search_service,'embed_texts',lambda model,texts:[v])
         main.app.dependency_overrides[main.get_embedding_model]=lambda:object()
+        main.app.dependency_overrides[main.get_owned_workspace]=lambda:ws
         main.app.dependency_overrides[main.get_chunks]=lambda:[]
         main.app.dependency_overrides[main.get_groq_client]=lambda:object()
         try:

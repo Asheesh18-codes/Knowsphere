@@ -32,9 +32,19 @@ from app.indexing_service import (
     index_markdown_upload,
 )
 from app.ambiguity_service import classify_question
+from app.auth import router as auth_router, get_owned_workspace
 
 
 app = fastapi.FastAPI(title="KnowSphere API")
+app.include_router(auth_router)
+
+
+@app.middleware('http')
+async def private_response_cache_control(request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith(('/auth/', '/workspaces', '/documents', '/index/', '/ask')):
+        response.headers['Cache-Control'] = 'no-store'
+    return response
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -98,11 +108,11 @@ def health_check():
     return {"status": "ok"}
 
 @app.get("/index/health")
-def get_index_health():
+def get_index_health(workspace_id=Depends(get_owned_workspace)):
     """Report document and index consistency without changing files."""
     try:
         if get_search_mode() == "postgres":
-            return postgres_index_health(get_database_engine(), get_dev_workspace_id())
+            return postgres_index_health(get_database_engine(), workspace_id)
         return check_index_consistency()
     except (OSError, ValueError, SQLAlchemyError) as error:
         raise HTTPException(
@@ -111,19 +121,19 @@ def get_index_health():
         ) from error
 
 @app.get("/documents")
-def get_documents():
+def get_documents(workspace_id=Depends(get_owned_workspace)):
     try:
         if get_search_mode() == "postgres":
-            return {"documents": list_postgres_documents(get_database_engine(), get_dev_workspace_id())}
+            return {"documents": list_postgres_documents(get_database_engine(), workspace_id)}
         return {"documents": list_documents()}
     except (SQLAlchemyError, ValueError) as error:
         raise HTTPException(status_code=503, detail="Document list is unavailable.") from error
 
 @app.get("/documents/{filename}")
-def get_document(filename: str):
+def get_document(filename: str, workspace_id=Depends(get_owned_workspace)):
     try:
         if get_search_mode() == "postgres":
-            return get_postgres_document(get_database_engine(), get_dev_workspace_id(), filename)
+            return get_postgres_document(get_database_engine(), workspace_id, filename)
         return get_document_details(filename)
 
     except ValueError as error:
@@ -347,6 +357,7 @@ def select_postgres_document_ids(
 @app.post("/ask")
 def ask_question(
     request: AskRequest,
+    workspace_id=Depends(get_owned_workspace),
     model=Depends(get_embedding_model),
     chunks=Depends(get_chunks),
     client=Depends(get_groq_client),
@@ -362,7 +373,6 @@ def ask_question(
             postgres_document_ids = None
             workspace_id = None
         else:
-            workspace_id = get_dev_workspace_id()
             engine = get_database_engine()
 
             with engine.connect() as connection:
@@ -432,6 +442,7 @@ def ask_question(
 @app.post("/documents/upload", status_code=201)
 async def upload_document(
     file: UploadFile = File(...),
+    workspace_id=Depends(get_owned_workspace),
     model=Depends(get_embedding_model),
 ):
     try:
@@ -439,7 +450,7 @@ async def upload_document(
         content = await file.read(MAX_FILE_BYTES + 1)
 
         if get_search_mode() == "postgres":
-            result = upload_postgres_document(get_database_engine(), get_dev_workspace_id(), file.filename or "", content, model)
+            result = upload_postgres_document(get_database_engine(), workspace_id, file.filename or "", content, model)
         else:
             result = index_markdown_upload(filename=file.filename or "", content=content, model=model)
 
@@ -462,10 +473,10 @@ async def upload_document(
 
 
 @app.delete("/documents/{filename}")
-def delete_document(filename: str):
+def delete_document(filename: str, workspace_id=Depends(get_owned_workspace)):
     try:
         if get_search_mode() == "postgres":
-            result = delete_postgres_document(get_database_engine(), get_dev_workspace_id(), filename)
+            result = delete_postgres_document(get_database_engine(), workspace_id, filename)
         else:
             result = delete_indexed_document(filename)
         get_chunks.cache_clear()

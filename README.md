@@ -5,16 +5,18 @@ passages from Markdown files and answers questions with source citations.
 
 ## Project status
 
-KnowSphere is a local, single-user prototype. The main application supports
-Markdown upload, semantic retrieval, question answering with source passages,
-and document deletion.
+KnowSphere is a local prototype with password-based accounts and private,
+owner-scoped PostgreSQL workspaces. The main application supports Markdown
+upload, semantic retrieval, question answering with source passages, and
+document deletion.
 
 Hybrid search, reranking, grounding review, and citation-placement checks
 are experiments; they are not part of the default `/ask` answer flow.
 
 ## Current features
 
-- Upload and index Markdown documents.
+- Register, sign in, sign out, and create private workspaces.
+- Upload and index Markdown documents within an owned workspace.
 - List and delete documents from the local knowledge base.
 - Ask questions using semantic search and a Groq language model.
 - Request clarification for questions classified as ambiguous.
@@ -23,9 +25,9 @@ are experiments; they are not part of the default `/ask` answer flow.
 ## Architecture
 
 ```text
-Markdown document -> section splitting -> local embeddings -> local JSON index
-                                                                  |
-Question -> ambiguity check -> semantic search <------------------+
+Markdown document -> section splitting -> local embeddings -> PostgreSQL/pgvector
+                                                                      |
+Question -> ambiguity check -> owner-scoped semantic search <----------+
                                       |
                                 Groq answer
                                       |
@@ -33,7 +35,7 @@ Question -> ambiguity check -> semantic search <------------------+
 ```
 
 Questions classified as ambiguous receive a request for clarification.
-The browser interface is served by the FastAPI backend.
+The Next.js frontend proxies API requests to the FastAPI backend.
 
 ## Requirements
 
@@ -48,6 +50,12 @@ for ambiguity checking; questions and retrieved passages are sent for answer
 generation. The local embedding model processes document chunks and queries.
 
 ## Local setup
+
+The authenticated workspace requires PostgreSQL with pgvector. The old JSON
+index remains available to development scripts and tests, but is not exposed
+through the authenticated document APIs because it has no ownership boundary.
+This local authentication setup is not ready for public deployment: it lacks
+email verification, password recovery, and a shared multi-process rate limiter.
 
 Open PowerShell in the project folder.
 
@@ -65,32 +73,54 @@ Open PowerShell in the project folder.
 Create a file named `backend\.env` containing:
 
     GROQ_API_KEY=your_key_here
+    DATABASE_URL=your_local_postgresql_connection_string
+    KNOWSPHERE_SEARCH_MODE=postgres
+    KNOWSPHERE_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+    KNOWSPHERE_COOKIE_SECURE=false
 
 Replace the example value with your actual key. Do not commit `.env`
 or share your key.
 
-### 4. Prepare the document index
+### 4. Apply database migrations
 
 From the `backend` folder:
 
-    .\.venv\Scripts\python.exe prepare_chunks.py
-    .\.venv\Scripts\python.exe generate_embeddings.py
+    .\.venv\Scripts\python.exe -m alembic upgrade head
 
-The first embedding run downloads the local model if it is not already
-available. Generated files are saved in `backend\data`, which is ignored
-by Git.
+The first upload or question downloads the local embedding model if it is not
+already available. Existing database documents and workspace ownership are not
+automatically changed by the migration.
 
 ### 5. Start the application
 
     .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 
-Open:
+Start the dedicated frontend in another terminal as described below, open
+http://localhost:3000, and create an account and a workspace. Authentication
+uses an HttpOnly session cookie and a per-session request token. For an HTTPS
+deployment, set `KNOWSPHERE_COOKIE_SECURE=true` and configure the exact allowed
+frontend origin. Keep local cookie settings and the development server private.
 
-- Interface: http://127.0.0.1:8000/
+The backend also exposes:
+
 - API documentation: http://127.0.0.1:8000/docs
 - Health check: http://127.0.0.1:8000/health
 
 Press Ctrl+C in the server window to stop the application.
+
+### Optional: connect the imported development workspace
+
+Existing imported documents remain in their original workspace and are not
+automatically assigned to a newly registered account. After registering, review
+the transfer with the workspace ID and the account email:
+
+```powershell
+.\.venv\Scripts\python.exe assign_dev_workspace.py --workspace-id 44444444-4444-4444-8444-444444444444 --email YOUR_REGISTERED_EMAIL
+```
+
+If the displayed workspace and new owner are correct, repeat the command with
+`--apply`. This changes that workspace's owner; it retains its documents. The
+command only accepts the local `knowsphere_dev` database.
 
 ## Run tests
 

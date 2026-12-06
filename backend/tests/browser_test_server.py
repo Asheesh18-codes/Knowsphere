@@ -10,6 +10,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.engine import make_url
 
 import app.main as main
+import app.auth as auth
 import app.postgres_document_service as documents
 import app.postgres_search_service as search
 from app.models import User, Workspace
@@ -23,8 +24,10 @@ connection = engine.connect()
 transaction = connection.begin()
 user_id, workspace_id = uuid.uuid4(), uuid.uuid4()
 instance_id = uuid.uuid4()
-connection.execute(User.__table__.insert().values(id=user_id, email=f'{user_id}@example.test'))
+test_email = f'browser-{user_id.hex}@example.com'
+connection.execute(User.__table__.insert().values(id=user_id, email=test_email, password_hash=auth.hasher.hash('Browser test password 123!')))
 connection.execute(Workspace.__table__.insert().values(id=workspace_id, owner_id=user_id, name='browser test'))
+os.environ['KNOWSPHERE_ALLOWED_ORIGINS'] = 'http://localhost:3101,http://127.0.0.1:3101'
 
 class TestEngine:
     @contextmanager
@@ -54,7 +57,7 @@ main.app.dependency_overrides[main.get_groq_client] = lambda: object()
 
 @main.app.get('/__browser_test_identity', include_in_schema=False)
 def browser_test_identity():
-    return {'kind': 'knowsphere-isolated-browser-test', 'instance_id': str(instance_id), 'workspace_id': str(workspace_id)}
+    return {'kind': 'knowsphere-isolated-browser-test', 'instance_id': str(instance_id), 'workspace_id': str(workspace_id), 'email': test_email}
 
 try:
     uvicorn.run(main.app, host='127.0.0.1', port=8001, log_level='warning')

@@ -2,7 +2,16 @@ import { test, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { requireIsolatedBackend } from '../lib/browser-test-isolation';
 
-test.beforeEach(async ({ request }) => { await requireIsolatedBackend(request); });
+test.beforeEach(async ({ request, page }) => {
+  const identity = await requireIsolatedBackend(request);
+  await page.goto('/');
+  await page.getByLabel('Email').fill(identity.email);
+  await page.getByLabel('Password').fill('Browser test password 123!');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  const loaded = page.waitForResponse(response => response.url().endsWith('/api/documents'));
+  await page.getByRole('button', { name: 'browser test' }).click();
+  await loaded;
+});
 
 function makeTestFile() {
   const filename = `98_browser_lifecycle_${randomUUID().replaceAll('-', '')}.md`;
@@ -11,9 +20,6 @@ function makeTestFile() {
 
 test('upload, preview, cite, and delete a document', async ({ page }) => {
   const { filename, file } = makeTestFile();
-  const loaded = page.waitForResponse(response => response.url().endsWith('/api/documents'));
-  await page.goto('/');
-  await loaded;
   await page.getByRole('button', { name: /Documents/ }).click();
   await page.locator('input[type=file]').setInputFiles(file);
   await expect(page.getByText('Ready to upload.', { exact: false })).toBeVisible();
@@ -39,9 +45,6 @@ test('upload, preview, cite, and delete a document', async ({ page }) => {
 
 test('validates files before upload and handles an uncertain result', async ({ page }) => {
   const { filename, file } = makeTestFile();
-  const loaded = page.waitForResponse(response => response.url().endsWith('/api/documents'));
-  await page.goto('/');
-  await loaded;
   await page.getByRole('button', { name: /Documents/ }).click();
   await page.locator('input[type=file]').setInputFiles({ ...file, name: 'invalid.md' });
   await expect(page.locator('.upload-panel')).toContainText('Use a filename like 09_my_notes.md');
@@ -57,10 +60,8 @@ test('validates files before upload and handles an uncertain result', async ({ p
 test('reports an incomplete refresh and recovers when health returns', async ({ page }) => {
   const { filename, file } = makeTestFile();
   await page.route('**/api/index/health', route => route.fulfill({ status: 503, body: '{}' }));
-  const loaded = page.waitForResponse(response => response.url().endsWith('/api/documents'));
-  await page.goto('/');
-  await loaded;
   await page.getByRole('button', { name: /Documents/ }).click();
+  await page.getByRole('button', { name: 'Refresh workspace' }).click();
   await expect(page.locator('.notice.error')).toContainText('Index health could not be refreshed');
   await page.locator('input[type=file]').setInputFiles(file);
   await page.getByRole('button', { name: 'Upload and index' }).click();
