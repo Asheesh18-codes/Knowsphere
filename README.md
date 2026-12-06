@@ -17,7 +17,9 @@ are experiments; they are not part of the default `/ask` answer flow.
 
 - Register, sign in, sign out, and create private workspaces.
 - Upload and index Markdown, TXT, and text-based PDF documents within an owned workspace.
-- List and delete documents from the local knowledge base.
+- List and delete documents from the local knowledge base. Deleting a document
+  also removes saved assistant answers that used it as a source; user questions
+  and unrelated answers remain.
 - Ask questions using semantic search and a Groq language model.
 - Start and revisit private workspace conversations; follow-up questions use recent dialogue for context.
 - Request clarification for questions classified as ambiguous.

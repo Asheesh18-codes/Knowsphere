@@ -4,13 +4,13 @@ import re
 import uuid
 from pathlib import Path
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 
 from app.chunk_builder import build_chunks
 from app.embedding_service import EMBEDDING_MODEL, embed_texts
 from app.indexing_service import DOCUMENTS_DIR, FILENAME_PATTERN, MAX_FILE_BYTES
-from app.models import Document, DocumentChunk, Workspace
+from app.models import Document, DocumentChunk, Workspace, Conversation, ConversationMessage
 from app.section_splitter import split_markdown_sections
 
 
@@ -184,6 +184,29 @@ def delete_postgres_document(engine, workspace_id, filename):
         if row is None:
             raise FileNotFoundError("Document not found.")
         count = con.execute(select(func.count()).select_from(DocumentChunk).where(DocumentChunk.document_id == row.id)).scalar_one()
+        # Keep answers, but remove the deleted passage and mark its citation.
+        messages = con.execute(
+            select(ConversationMessage.id, ConversationMessage.sources)
+            .join(Conversation, Conversation.id == ConversationMessage.conversation_id)
+            .where(Conversation.workspace_id == workspace_id,
+                   ConversationMessage.role == 'assistant',
+                   ConversationMessage.sources.is_not(None))
+            .with_for_update(of=ConversationMessage)
+        ).all()
+        for message in messages:
+            changed = False
+            retained = []
+            for source in message.sources or []:
+                if isinstance(source, dict) and (
+                    source.get('document_id') == str(row.id) or
+                    (not source.get('document_id') and source.get('filename') == filename)
+                ):
+                    retained.append({**source, 'text': '', 'deleted': True})
+                    changed = True
+                else:
+                    retained.append(source)
+            if changed:
+                con.execute(update(ConversationMessage).where(ConversationMessage.id == message.id).values(sources=retained))
         con.execute(Document.__table__.delete().where(Document.id == row.id))
     # Legacy imported files are intentionally not deleted: JSON mode uses them.
     return {"filename": filename, "chunks_removed": count, "status": "deleted"}

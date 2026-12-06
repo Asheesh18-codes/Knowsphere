@@ -61,6 +61,7 @@ def search_postgres_chunks(
     statement = (
         select(
             DocumentChunk.source_chunk_id,
+            Document.id.label("document_id"),
             Document.filename,
             Document.title,
             DocumentChunk.heading,
@@ -93,6 +94,7 @@ def search_postgres_chunks(
     return [
         {
             "chunk_id": row.source_chunk_id,
+            "document_id": str(row.document_id),
             "filename": row.filename,
             "document_title": row.title,
             "heading": row.heading,

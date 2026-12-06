@@ -228,3 +228,58 @@ def test_conversation_history_followup_and_workspace_isolation(environment):
     failed_detail = a.get('/conversations/'+cid,headers=ha).json()
     assert len(failed_detail['messages']) == 4
     assert failed_detail['draft_question'] == 'Try again'
+
+
+@pytest.mark.parametrize('dependency', ['model', 'client'])
+def test_draft_saved_before_service_initialization_failure(environment, dependency):
+    from fastapi import HTTPException
+    a, _, _, _ = environment
+    _, csrf = register(a)
+    ws = workspace(a, csrf, 'Drafts')
+    headers = {'X-Workspace-ID':ws, 'X-CSRF-Token':csrf}
+    cid = a.post('/conversations', headers=headers).json()['id']
+    target = main.get_embedding_model if dependency == 'model' else main.get_groq_client
+    def unavailable():
+        raise HTTPException(status_code=503, detail='Service unavailable')
+    main.app.dependency_overrides[target] = unavailable
+    response = a.post('/conversations/'+cid+'/ask', headers=headers, json={'question':'Please retain this question'})
+    assert response.status_code == 503
+    assert a.get('/conversations/'+cid, headers=headers).json()['draft_question'] == 'Please retain this question'
+
+
+def test_delete_redacts_answers_only_in_affected_workspace(environment):
+    a, b, con, _ = environment
+    _, ca = register(a); _, cb = register(b)
+    wa = workspace(a, ca, 'A'); wb = workspace(b, cb, 'B')
+    ha = {'X-Workspace-ID':wa, 'X-CSRF-Token':ca}; hb = {'X-Workspace-ID':wb, 'X-CSRF-Token':cb}
+    for client, headers in [(a,ha),(b,hb)]:
+        assert client.post('/documents/upload',headers=headers,files={'file':('01_private.md',b'# Secret\n\n## Data\nPrivate evidence.','text/markdown')}).status_code == 201
+    aid = a.post('/conversations',headers=ha).json()['id']
+    bid = b.post('/conversations',headers=hb).json()['id']
+    assert a.post('/conversations/'+aid+'/ask',headers=ha,json={'question':'What is private?'}).status_code == 200
+    assert b.post('/conversations/'+bid+'/ask',headers=hb,json={'question':'What is private?'}).status_code == 200
+    assert a.delete('/documents/01_private.md',headers=ha).status_code == 200
+    history_a = a.get('/conversations/'+aid,headers=ha).json()['messages']
+    history_b = b.get('/conversations/'+bid,headers=hb).json()['messages']
+    assert history_a[0]['content'] == 'What is private?'
+    assert history_a[1]['content'] == 'This answer was removed because a source document was deleted.'
+    assert history_a[1]['sources'] == []
+    assert 'Private evidence.' not in str(history_a)
+    assert history_b[1]['sources'][0]['text'].endswith('Private evidence.')
+
+
+def test_deleted_source_during_answer_is_not_persisted(environment, monkeypatch):
+    a, _, _, _ = environment
+    _, csrf = register(a); ws = workspace(a, csrf, 'A')
+    headers = {'X-Workspace-ID':ws, 'X-CSRF-Token':csrf}
+    assert a.post('/documents/upload',headers=headers,files={'file':('01_private.md',b'# Secret\n\n## Data\nPrivate evidence.','text/markdown')}).status_code == 201
+    cid = a.post('/conversations',headers=headers).json()['id']
+    def generate(client, question, results):
+        documents.delete_postgres_document(main.get_database_engine(), uuid.UUID(ws), '01_private.md')
+        return {'answer':'Private evidence.', 'sources':results, 'citation_warning':None}
+    monkeypatch.setattr(main, 'generate_answer', generate)
+    response = a.post('/conversations/'+cid+'/ask',headers=headers,json={'question':'What is private?'})
+    assert response.status_code == 409, response.text
+    detail = a.get('/conversations/'+cid,headers=headers).json()
+    assert detail['messages'] == []
+    assert detail['draft_question'] == 'What is private?'

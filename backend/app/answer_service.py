@@ -62,6 +62,7 @@ def generate_answer(client, question: str, results: list[dict]) -> dict:
                 "label": label,
                 "chunk_id": result["chunk_id"],
                 "filename": result["filename"],
+                "document_id": result.get("document_id"),
                 "heading": result["heading"],
                 "page_number": result.get("page_number"),
                 "text": result["text"],

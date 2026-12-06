@@ -8,7 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from groq import Groq, GroqError
 from pydantic import BaseModel, Field, field_validator
 from fastapi.responses import FileResponse
@@ -492,14 +492,14 @@ def get_conversation(conversation_id: uuid.UUID, workspace=Depends(get_owned_wor
     try:
         with OwnedWorkspaceEngine(get_database_engine(), workspace).connect() as connection:
             row = _conversation(connection, conversation_id, workspace.id)
-            messages = connection.execute(select(ConversationMessage.role, ConversationMessage.content, ConversationMessage.sources, ConversationMessage.citation_warning).where(ConversationMessage.conversation_id == conversation_id).order_by(ConversationMessage.sequence)).all()
-            return {'id':str(row.id), 'title':row.title, 'draft_question':row.draft_question, 'messages':[{'role':m.role, 'content':m.content, 'sources':m.sources, 'citation_warning':m.citation_warning} for m in messages]}
+            messages = connection.execute(select(ConversationMessage.id, ConversationMessage.role, ConversationMessage.content, ConversationMessage.sources, ConversationMessage.citation_warning).where(ConversationMessage.conversation_id == conversation_id).order_by(ConversationMessage.sequence)).all()
+            return {'id':str(row.id), 'title':row.title, 'draft_question':row.draft_question, 'messages':[{'id':str(m.id), 'role':m.role, 'content':m.content, 'sources':m.sources, 'citation_warning':m.citation_warning} for m in messages]}
     except SQLAlchemyError as error:
         raise HTTPException(status_code=503, detail='Conversation is unavailable.') from error
 
 
 @app.post('/conversations/{conversation_id}/ask')
-def ask_conversation(conversation_id: uuid.UUID, request: AskRequest, workspace=Depends(get_owned_workspace), model=Depends(get_embedding_model), chunks=Depends(get_chunks), client=Depends(get_groq_client)):
+def ask_conversation(conversation_id: uuid.UUID, request: AskRequest, http_request: Request, workspace=Depends(get_owned_workspace)):
     engine = OwnedWorkspaceEngine(get_database_engine(), workspace)
     try:
         with engine.begin() as connection:
@@ -508,27 +508,65 @@ def ask_conversation(conversation_id: uuid.UUID, request: AskRequest, workspace=
             rows = connection.execute(select(ConversationMessage.sequence, ConversationMessage.role, ConversationMessage.content).where(ConversationMessage.conversation_id == conversation_id).order_by(ConversationMessage.sequence.desc()).limit(6)).all()
             revision = rows[0].sequence if rows else 0
             history = [{'role':r.role, 'content':r.content} for r in reversed(rows)]
+        # Resolve expensive or external dependencies only after saving the draft.
+        # Honor FastAPI overrides used by isolated tests.
+        overrides = http_request.app.dependency_overrides
+        model = overrides.get(get_embedding_model, get_embedding_model)()
+        chunks = overrides.get(get_chunks, get_chunks)()
+        client = overrides.get(get_groq_client, get_groq_client)()
         standalone = rewrite_followup(client, request.question, history)
         answer = ask_question(AskRequest(question=standalone, top_k=request.top_k, document_filenames=request.document_filenames), workspace, model, chunks, client)
         with engine.begin() as connection:
+            # Lock the same document rows before the conversation row, matching
+            # deletion's lock order. This prevents saving deleted evidence.
+            source_ids = set()
+            for source in answer['sources']:
+                try:
+                    source_ids.add(uuid.UUID(str(source['document_id'])))
+                except (KeyError, TypeError, ValueError) as error:
+                    raise HTTPException(status_code=502, detail='Answer sources could not be verified.') from error
+            if source_ids:
+                found = set(connection.execute(select(Document.id).where(
+                    Document.workspace_id == workspace.id, Document.id.in_(source_ids)
+                ).order_by(Document.id).with_for_update(read=True)).scalars())
+                if found != source_ids:
+                    raise HTTPException(status_code=409, detail='A source document changed. Refresh and try again.')
             conversation = _conversation(connection, conversation_id, workspace.id, lock=True)
             latest = connection.execute(select(func.max(ConversationMessage.sequence)).where(ConversationMessage.conversation_id == conversation_id)).scalar_one() or 0
             if latest != revision or conversation.draft_question != request.question:
                 raise HTTPException(status_code=409, detail='Conversation changed. Refresh and try again.')
+            answer_id = uuid.uuid4()
             connection.execute(ConversationMessage.__table__.insert(), [
                 {'id':uuid.uuid4(), 'conversation_id':conversation_id, 'sequence':revision+1, 'role':'user', 'content':request.question, 'sources':None, 'citation_warning':None},
-                {'id':uuid.uuid4(), 'conversation_id':conversation_id, 'sequence':revision+2, 'role':'assistant', 'content':answer['answer'], 'sources':answer['sources'], 'citation_warning':answer['citation_warning']}])
+                {'id':answer_id, 'conversation_id':conversation_id, 'sequence':revision+2, 'role':'assistant', 'content':answer['answer'], 'sources':answer['sources'], 'citation_warning':answer['citation_warning']}])
             values = {'updated_at':func.now(), 'draft_question':None}
             if revision == 0:
                 values['title'] = request.question[:80]
             connection.execute(update(Conversation).where(Conversation.id == conversation.id).values(**values))
-        return answer
+        return {**answer, 'message_id': str(answer_id)}
     except SQLAlchemyError as error:
         raise HTTPException(status_code=503, detail='Conversation is unavailable.') from error
     except GroqError as error:
         raise HTTPException(status_code=502, detail='The answer service could not complete the request.') from error
     except ValueError as error:
         raise HTTPException(status_code=502, detail='The question could not be interpreted.') from error
+
+
+@app.delete('/conversations/{conversation_id}/answers/{message_id}')
+def remove_conversation_answer(conversation_id: uuid.UUID, message_id: uuid.UUID, workspace=Depends(get_owned_workspace)):
+    try:
+        with OwnedWorkspaceEngine(get_database_engine(), workspace).begin() as connection:
+            _conversation(connection, conversation_id, workspace.id, lock=True)
+            result = connection.execute(update(ConversationMessage).where(
+                ConversationMessage.id == message_id,
+                ConversationMessage.conversation_id == conversation_id,
+                ConversationMessage.role == 'assistant',
+            ).values(content='This answer was removed.', sources=[], citation_warning=None))
+            if result.rowcount == 0:
+                raise HTTPException(status_code=404, detail='Answer not found.')
+        return {'status':'removed'}
+    except SQLAlchemyError as error:
+        raise HTTPException(status_code=503, detail='Answer could not be removed.') from error
 
 
 @app.post("/documents/upload", status_code=201)

@@ -35,4 +35,12 @@ test('conversation history survives reload and supports follow-up citations', as
   await page.getByRole('button', {name:'browser test'}).click();
   await page.getByRole('button', {name:'Explain the evidence'}).click();
   await expect(page.getByLabel('Ask a question')).toHaveValue('Browser test forced failure');
+  await page.getByRole('button', {name:/Documents/}).click();
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', {name:`Delete ${filename}`}).click();
+  await expect(page.getByText(`${filename} deleted.`)).toBeVisible();
+  await page.getByRole('button', {name:'Ask your knowledge'}).click();
+  await expect(page.getByText('This answer was removed because a source document was deleted.')).toHaveCount(2);
+  await expect(page.getByText('The evidence is in the document', {exact:false})).toHaveCount(0);
+  await expect(page.getByLabel('Ask a question')).toHaveValue('Browser test forced failure');
 });
