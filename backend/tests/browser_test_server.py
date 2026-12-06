@@ -51,6 +51,11 @@ main.get_search_mode = lambda: 'postgres'
 main.get_dev_workspace_id = lambda: workspace_id
 main.get_database_engine = lambda: TestEngine()
 main.classify_question = lambda *args: 'CLEAR'
+def browser_rewrite(client, question, history):
+    if question == 'Browser test forced failure':
+        raise ValueError('Simulated rewrite failure')
+    return question
+main.rewrite_followup = browser_rewrite
 main.generate_answer = lambda client, question, results: {
     'answer': 'The evidence is in the document [S1].',
     'sources': [{**result, 'label': f'S{i}'} for i, result in enumerate(results, 1)],

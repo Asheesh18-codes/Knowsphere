@@ -185,3 +185,46 @@ def test_new_formats_remain_private(environment, filename, content):
     assert b.post('/ask', headers=other_headers, json={'question':'What is private?', 'document_filenames':[filename]}).status_code == 404
     assert b.delete('/documents/' + filename, headers=other_headers).status_code == 404
     assert b.get('/documents', headers=other_headers).json()['documents'] == []
+
+
+def test_conversation_history_followup_and_workspace_isolation(environment):
+    a, b, con, monkeypatch = environment
+    _, csrf_a = register(a)
+    _, csrf_b = register(b)
+    wa = workspace(a, csrf_a, 'A')
+    wb = workspace(b, csrf_b, 'B')
+    ha = {'X-Workspace-ID':wa, 'X-CSRF-Token':csrf_a}
+    hb = {'X-Workspace-ID':wb, 'X-CSRF-Token':csrf_b}
+    assert a.post('/documents/upload',headers=ha,files={'file':('01_redis.md',b'# Redis\n\n## Limits\nRedis uses memory.','text/markdown')}).status_code == 201
+    created = a.post('/conversations', headers=ha)
+    assert created.status_code == 201
+    cid = created.json()['id']
+    assert b.get('/conversations/'+cid,headers=hb).status_code == 404
+    assert b.post('/conversations/'+cid+'/ask',headers=hb,json={'question':'What is it?'}).status_code == 404
+    assert b.get('/conversations',headers=hb).json()['conversations'] == []
+    first = a.post('/conversations/'+cid+'/ask',headers=ha,json={'question':'Explain Redis'})
+    assert first.status_code == 200, first.text
+    captured = {}
+    def rewrite(client, question, history):
+        captured['history'] = history
+        return 'What are the limitations of Redis?'
+    monkeypatch.setattr(main, 'rewrite_followup', rewrite)
+    searches=[]
+    original=main.search_postgres_chunks
+    def search_spy(**kwargs):
+        searches.append(kwargs['query'])
+        return original(**kwargs)
+    monkeypatch.setattr(main, 'search_postgres_chunks', search_spy)
+    second = a.post('/conversations/'+cid+'/ask',headers=ha,json={'question':'What are its limitations?'})
+    assert second.status_code == 200, second.text
+    assert searches == ['What are the limitations of Redis?']
+    assert captured['history'][0]['content'] == 'Explain Redis'
+    detail=a.get('/conversations/'+cid,headers=ha).json()
+    assert [m['content'] for m in detail['messages'] if m['role']=='user'] == ['Explain Redis','What are its limitations?']
+    assert detail['messages'][1]['sources'][0]['filename'] == '01_redis.md'
+    assert a.get('/conversations',headers=ha).json()['conversations'][0]['title'] == 'Explain Redis'
+    monkeypatch.setattr(main, 'rewrite_followup', lambda *args: (_ for _ in ()).throw(ValueError('failed')))
+    assert a.post('/conversations/'+cid+'/ask',headers=ha,json={'question':'Try again'}).status_code == 502
+    failed_detail = a.get('/conversations/'+cid,headers=ha).json()
+    assert len(failed_detail['messages']) == 4
+    assert failed_detail['draft_question'] == 'Try again'

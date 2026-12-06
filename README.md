@@ -19,6 +19,7 @@ are experiments; they are not part of the default `/ask` answer flow.
 - Upload and index Markdown, TXT, and text-based PDF documents within an owned workspace.
 - List and delete documents from the local knowledge base.
 - Ask questions using semantic search and a Groq language model.
+- Start and revisit private workspace conversations; follow-up questions use recent dialogue for context.
 - Request clarification for questions classified as ambiguous.
 - Inspect retrieved source passages and follow citation links.
 
@@ -46,8 +47,10 @@ The Next.js frontend proxies API requests to the FastAPI backend.
   on first use.
 
 Groq requests may use API quota or incur charges. Questions are sent to Groq
-for ambiguity checking; questions and retrieved passages are sent for answer
-generation. The local embedding model processes document chunks and queries.
+for ambiguity checking; recent conversation messages are also sent when a
+follow-up is rewritten, and questions and retrieved passages are sent for answer
+generation. Conversation history helps interpret follow-ups but is not treated
+as source evidence. The local embedding model processes document chunks and queries.
 
 ## Local setup
 
