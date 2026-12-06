@@ -11,6 +11,8 @@ from sqlalchemy import create_engine, select, update
 from sqlalchemy.engine import make_url
 
 import app.auth as auth
+from tests.tokenizer_stub import TestEmbeddingModel
+
 import app.main as main
 import app.postgres_document_service as documents
 import app.postgres_search_service as search
@@ -44,7 +46,7 @@ def environment(monkeypatch):
         monkeypatch.setattr(search, 'embed_texts', lambda model, texts: [vector])
         monkeypatch.setattr(main, 'classify_question', lambda *args: 'CLEAR')
         monkeypatch.setattr(main, 'generate_answer', lambda client, question, results: {'answer':'Evidence [S1]', 'sources':results, 'citation_warning':None})
-        main.app.dependency_overrides[main.get_embedding_model] = lambda: object()
+        main.app.dependency_overrides[main.get_embedding_model] = lambda: TestEmbeddingModel()
         main.app.dependency_overrides[main.get_chunks] = lambda: []
         main.app.dependency_overrides[main.get_groq_client] = lambda: object()
         auth._attempts.clear()
@@ -83,7 +85,7 @@ def test_authentication_and_session_revocation(environment):
         raise AssertionError('Unauthenticated requests must not load the model')
     main.app.dependency_overrides[main.get_embedding_model] = model_must_not_load
     assert a.post('/ask', json={'question':'What is this?'}).status_code == 401
-    main.app.dependency_overrides[main.get_embedding_model] = lambda: object()
+    main.app.dependency_overrides[main.get_embedding_model] = lambda: TestEmbeddingModel()
     email, csrf = register(a)
     assert a.get('/auth/me').json()['email'] == email
     assert a.post('/workspaces', json={'name':'No token'}).status_code == 403

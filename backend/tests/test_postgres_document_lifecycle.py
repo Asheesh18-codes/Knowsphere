@@ -9,6 +9,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, select
 from sqlalchemy.engine import make_url
 
+from tests.tokenizer_stub import TestEmbeddingModel
+
 import app.main as main
 import app.postgres_document_service as documents
 import app.postgres_search_service as search
@@ -46,7 +48,7 @@ def client(monkeypatch):
         vector = [1.0] + [0.0] * 383
         monkeypatch.setattr(documents, 'embed_texts', lambda model, texts: [vector for _ in texts])
         monkeypatch.setattr(search, 'embed_texts', lambda model, texts: [vector])
-        main.app.dependency_overrides[main.get_embedding_model] = lambda: object()
+        main.app.dependency_overrides[main.get_embedding_model] = lambda: TestEmbeddingModel()
         main.app.dependency_overrides[main.get_owned_workspace] = lambda: main.WorkspaceAccess(workspace_id, user_id)
         main.app.dependency_overrides[main.get_chunks] = lambda: []
         main.app.dependency_overrides[main.get_groq_client] = lambda: object()
@@ -131,7 +133,9 @@ def test_new_document_types_lifecycle(client, filename, content, mime):
         return api.post('/documents/upload', files={'file': (filename, content, mime)})
     assert upload().status_code == 201
     assert upload().status_code == 400
-    assert filename in [doc['filename'] for doc in api.get('/documents').json()['documents']]
+    listed = api.get('/documents').json()['documents']
+    assert filename in [doc['filename'] for doc in listed]
+    assert next(doc for doc in listed if doc['filename'] == filename)['size_bytes'] == len(content)
     preview = api.get('/documents/' + filename)
     assert preview.status_code == 200
     assert ('First page evidence.' if filename.endswith('.pdf') else 'First TXT signal.') in preview.json()['content']
@@ -159,3 +163,22 @@ def test_invalid_new_types_do_not_write(client, filename, content):
     result = api.post('/documents/upload', files={'file': (filename, content, 'application/octet-stream')})
     assert result.status_code == 400, result.text
     assert connection.execute(select(Document.id).where(Document.workspace_id == workspace_id)).all() == []
+
+
+def test_pdf_missing_text_pages_are_reported_and_persist(client):
+    api, _, _ = client
+    content = _pdf_bytes(['Readable page one.', '', 'Readable page three.'])
+    result = api.post('/documents/upload', files={'file': ('mixed.pdf', content, 'application/pdf')})
+    assert result.status_code == 201
+    assert result.json()['unextractable_pages'] == [2]
+    preview = api.get('/documents/mixed.pdf').json()
+    assert preview['unextractable_pages'] == [2]
+    assert '--- Page 2 ---\n[No extractable text on this page]' in preview['content']
+    answer = api.post('/ask', json={'question': 'What is in the document?', 'document_filenames':['mixed.pdf']}).json()
+    assert {s['page_number'] for s in answer['sources']} == {1, 3}
+
+
+def test_existing_documents_have_unknown_file_size(client):
+    api, connection, workspace_id = client
+    connection.execute(Document.__table__.insert().values(id=uuid.uuid4(), workspace_id=workspace_id, filename='legacy.md', title='Legacy', file_type='markdown', storage_location='legacy', source_content='old text', status='ready'))
+    assert api.get('/documents').json()['documents'][0]['size_bytes'] is None

@@ -13,7 +13,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import UUID, ARRAY
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -106,6 +106,8 @@ class Document(Base):
     file_type: Mapped[str] = mapped_column(Text, nullable=False)
     storage_location: Mapped[str] = mapped_column(Text, nullable=False)
     source_content: Mapped[str | None] = mapped_column(Text, nullable=True)
+    size_bytes: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    unextractable_pages: Mapped[list[int] | None] = mapped_column(ARRAY(Integer), nullable=True)
     status: Mapped[str] = mapped_column(
         String(20),
         nullable=False,

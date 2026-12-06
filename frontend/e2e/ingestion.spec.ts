@@ -105,3 +105,20 @@ for (const type of ['txt', 'pdf'] as const) {
     await expect(page.getByText(`${filename} deleted.`)).toBeVisible();
   });
 }
+
+
+test('reports pages without extractable PDF text after upload and preview', async ({ page }) => {
+  const filename = `mixed_${randomUUID().replaceAll('-', '')}.pdf`;
+  const buffer = readFileSync(join(process.cwd(), 'e2e/fixtures/mixed-pages.pdf'));
+  await page.getByRole('button', {name:/Documents/}).click();
+  await page.locator('input[type=file]').setInputFiles({name:filename, mimeType:'application/pdf', buffer});
+  await page.getByRole('button', {name:'Upload and index'}).click();
+  await expect(page.locator('.upload-panel')).toContainText('No text could be extracted from page 2');
+  await page.getByRole('button', {name:new RegExp(filename, 'i')}).first().click();
+  await expect(page.getByRole('dialog')).toContainText('No text could be extracted from page 2');
+  await expect(page.getByRole('dialog')).toContainText('[No extractable text on this page]');
+  await page.getByRole('button', {name:'Close preview'}).click();
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', {name:`Delete ${filename}`}).click();
+  await expect(page.getByText(`${filename} deleted.`)).toBeVisible();
+});

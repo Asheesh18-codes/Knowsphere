@@ -10,6 +10,8 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.engine import make_url
 
+from tests.tokenizer_stub import TestEmbeddingModel
+
 import app.main as main
 import app.auth as auth
 import app.postgres_document_service as documents
@@ -56,7 +58,7 @@ main.generate_answer = lambda client, question, results: {
 }
 documents.embed_texts = lambda model, texts: [vector for _ in texts]
 search.embed_texts = lambda model, texts: [vector for _ in texts]
-main.app.dependency_overrides[main.get_embedding_model] = lambda: object()
+main.app.dependency_overrides[main.get_embedding_model] = lambda: TestEmbeddingModel()
 main.app.dependency_overrides[main.get_chunks] = lambda: []
 main.app.dependency_overrides[main.get_groq_client] = lambda: object()
 

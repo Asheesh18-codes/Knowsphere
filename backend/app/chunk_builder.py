@@ -5,7 +5,7 @@ import json
 CHUNKING_VERSION = "section-v1"
 
 
-def build_chunks(sections: list[dict]) -> list[dict]:
+def build_chunks(sections: list[dict], version: str = CHUNKING_VERSION) -> list[dict]:
     """Turn sections into chunks with deterministic identifiers."""
     chunks = []
 
@@ -20,7 +20,7 @@ def build_chunks(sections: list[dict]) -> list[dict]:
         # The same inputs produce the same ID. If the content or its
         # position changes, the ID changes.
         identity = {
-            "version": CHUNKING_VERSION,
+            "version": version,
             "filename": section["filename"],
             "section_order": section["section_order"],
             "heading": section["heading"],
@@ -40,7 +40,7 @@ def build_chunks(sections: list[dict]) -> list[dict]:
         chunks.append(
             {
                 "chunk_id": chunk_id,
-                "chunking_version": CHUNKING_VERSION,
+                "chunking_version": version,
                 "filename": section["filename"],
                 "document_title": section["document_title"],
                 "heading": section["heading"],

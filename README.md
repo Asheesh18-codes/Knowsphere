@@ -186,8 +186,13 @@ title (`# Title`) and at least one non-empty level-two section (`## Section`).
 TXT and PDF filenames can contain letters, numbers, spaces, periods, hyphens,
 and underscores. PDFs are limited to 200 pages; password-protected or scanned
 PDFs without extractable text are not supported. PDF preview shows extracted
-text, and retrieved passages include their original page number. The extracted
-text is stored in PostgreSQL; the original PDF binary is not retained.
+text, and retrieved passages include their original page number. Pages with no
+extractable text are listed in the upload result and preview; they may be blank
+or image-only. The extracted
+text is stored in PostgreSQL; the original PDF binary is not retained. New
+uploads record the original file size; older documents have an unknown size.
+New uploads use token-aware chunks. Documents indexed before this change must
+be re-uploaded to use the new chunks and recover available upload metadata.
 
 ## Current limitations
 
