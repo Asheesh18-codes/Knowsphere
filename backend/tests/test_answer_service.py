@@ -225,3 +225,9 @@ def test_normalized_known_label_has_no_citation_warning():
 
     assert output["answer"] == "A supported claim [S1]."
     assert output["citation_warning"] is None
+
+def test_citation_retains_pdf_page_number():
+    client = SimpleNamespace(chat=SimpleNamespace(completions=FakeCompletions()))
+    result = {'chunk_id':'p2','filename':'report.pdf','heading':'Page 2','page_number':2,'text':'Evidence.','score':0.9}
+    output = generate_answer(client, 'What is the evidence?', [result])
+    assert output['sources'][0]['page_number'] == 2

@@ -107,3 +107,55 @@ def test_embedding_failure_does_not_write_document(client, monkeypatch):
     response = api.post('/documents/upload', files={'file': ('99_bad.md', b'# Title\n\n## Section\nText', 'text/markdown')})
     assert response.status_code == 400
     assert connection.execute(select(Document.id).where(Document.workspace_id == workspace_id)).all() == []
+
+
+def _pdf_bytes(pages):
+    import pymupdf
+    doc = pymupdf.open()
+    for text in pages:
+        page = doc.new_page()
+        if text:
+            page.insert_text((72, 72), text)
+    data = doc.tobytes()
+    doc.close()
+    return data
+
+
+@pytest.mark.parametrize('filename,content,mime', [
+    ('notes.txt', b'First TXT signal.\nSecond TXT signal.', 'text/plain'),
+    ('report.pdf', _pdf_bytes(['First page evidence.', 'Second page evidence.']), 'application/pdf'),
+])
+def test_new_document_types_lifecycle(client, filename, content, mime):
+    api, connection, workspace_id = client
+    def upload():
+        return api.post('/documents/upload', files={'file': (filename, content, mime)})
+    assert upload().status_code == 201
+    assert upload().status_code == 400
+    assert filename in [doc['filename'] for doc in api.get('/documents').json()['documents']]
+    preview = api.get('/documents/' + filename)
+    assert preview.status_code == 200
+    assert ('First page evidence.' if filename.endswith('.pdf') else 'First TXT signal.') in preview.json()['content']
+    answer = api.post('/ask', json={'question': 'What evidence?', 'document_filenames': [filename]})
+    assert answer.status_code == 200, answer.text
+    sources = answer.json()['sources']
+    assert all(source['filename'] == filename for source in sources)
+    assert {source['page_number'] for source in sources} == ({1, 2} if filename.endswith('.pdf') else {None})
+    assert api.delete('/documents/' + filename).status_code == 200
+    assert api.get('/documents/' + filename).status_code == 404
+    assert api.post('/ask', json={'question': 'What evidence?', 'document_filenames': [filename]}).status_code == 404
+    assert connection.execute(select(DocumentChunk.id).join(Document).where(Document.workspace_id == workspace_id)).all() == []
+    assert upload().status_code == 201
+
+
+@pytest.mark.parametrize('filename,content', [
+    ('broken.pdf', b'not a pdf'),
+    ('scanned.pdf', _pdf_bytes(['', ''])),
+    ('empty.txt', b'  '),
+    ('invalid.txt', b'\xff'),
+    ('null.txt', b'text\x00more'),
+])
+def test_invalid_new_types_do_not_write(client, filename, content):
+    api, connection, workspace_id = client
+    result = api.post('/documents/upload', files={'file': (filename, content, 'application/octet-stream')})
+    assert result.status_code == 400, result.text
+    assert connection.execute(select(Document.id).where(Document.workspace_id == workspace_id)).all() == []

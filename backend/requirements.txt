@@ -11,3 +11,5 @@ alembic
 psycopg[binary]
 pgvector
 argon2-cffi>=23.1.0,<26
+
+pymupdf>=1.24,<2

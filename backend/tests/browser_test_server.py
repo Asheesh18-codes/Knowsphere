@@ -1,5 +1,6 @@
 """Temporary browser-test server. Uses only the local test database and rolls back."""
 import os
+import threading
 import uuid
 from contextlib import contextmanager
 from pathlib import Path
@@ -29,15 +30,19 @@ connection.execute(User.__table__.insert().values(id=user_id, email=test_email, 
 connection.execute(Workspace.__table__.insert().values(id=workspace_id, owner_id=user_id, name='browser test'))
 os.environ['KNOWSPHERE_ALLOWED_ORIGINS'] = 'http://localhost:3101,http://127.0.0.1:3101'
 
+connection_lock = threading.RLock()
+
 class TestEngine:
     @contextmanager
     def connect(self):
-        yield connection
+        with connection_lock:
+            yield connection
 
     @contextmanager
     def begin(self):
-        with connection.begin_nested():
-            yield connection
+        with connection_lock:
+            with connection.begin_nested():
+                yield connection
 
 vector = [1.0] + [0.0] * 383
 main.get_search_mode = lambda: 'postgres'

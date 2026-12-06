@@ -63,6 +63,7 @@ def generate_answer(client, question: str, results: list[dict]) -> dict:
                 "chunk_id": result["chunk_id"],
                 "filename": result["filename"],
                 "heading": result["heading"],
+                "page_number": result.get("page_number"),
                 "text": result["text"],
                 "score": result["score"],
             }
@@ -72,6 +73,7 @@ def generate_answer(client, question: str, results: list[dict]) -> dict:
             f"[{label}]\n"
             f"Document: {result['filename']}\n"
             f"Section: {result['heading']}\n"
+            f"Page: {result.get('page_number') or 'not available'}\n"
             f"Passage:\n{result['text']}"
         )
 

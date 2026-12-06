@@ -160,3 +160,26 @@ def test_transfer_during_upload_denies_write(environment):
     assert result.status_code == 404
     assert connection.execute(select(Workspace.id).where(Workspace.id == uuid.UUID(workspace_id))).scalar_one()
     assert b.get('/documents', headers={'X-Workspace-ID': workspace_id}).json()['documents'] == []
+
+
+@pytest.mark.parametrize('filename,content', [('private.txt', b'Private TXT evidence.'), ('private.pdf', None)])
+def test_new_formats_remain_private(environment, filename, content):
+    a, b, _, _ = environment
+    _, csrf_a = register(a)
+    _, csrf_b = register(b)
+    workspace_a = workspace(a, csrf_a, 'A')
+    workspace_b = workspace(b, csrf_b, 'B')
+    if content is None:
+        import pymupdf
+        doc = pymupdf.open()
+        page = doc.new_page()
+        page.insert_text((72, 72), 'Private PDF evidence.')
+        content = doc.tobytes()
+        doc.close()
+    owner_headers = {'X-Workspace-ID': workspace_a, 'X-CSRF-Token': csrf_a}
+    assert a.post('/documents/upload', headers=owner_headers, files={'file': (filename, content, 'application/octet-stream')}).status_code == 201
+    other_headers = {'X-Workspace-ID': workspace_b, 'X-CSRF-Token': csrf_b}
+    assert b.get('/documents/' + filename, headers=other_headers).status_code == 404
+    assert b.post('/ask', headers=other_headers, json={'question':'What is private?', 'document_filenames':[filename]}).status_code == 404
+    assert b.delete('/documents/' + filename, headers=other_headers).status_code == 404
+    assert b.get('/documents', headers=other_headers).json()['documents'] == []

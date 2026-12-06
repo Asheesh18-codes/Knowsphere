@@ -187,11 +187,11 @@ class AskRequest(BaseModel):
                 or filename != filename.strip()
                 or "/" in filename
                 or "\\" in filename
-                or not filename.lower().endswith(".md")
+                or not filename.lower().endswith((".md", ".txt", ".pdf"))
                 or filename.lower() == "readme.md"
             ):
                 raise ValueError(
-                    "Provide Markdown filenames without paths."
+                    "Provide document filenames without paths."
                 )
 
         if len(filenames) != len(set(filenames)):

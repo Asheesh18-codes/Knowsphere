@@ -1,12 +1,12 @@
 # KnowSphere
 
 KnowSphere is a local document knowledge base that retrieves relevant
-passages from Markdown files and answers questions with source citations.
+passages from Markdown, TXT, and text-based PDF files and answers questions with source citations.
 
 ## Project status
 
 KnowSphere is a local prototype with password-based accounts and private,
-owner-scoped PostgreSQL workspaces. The main application supports Markdown
+owner-scoped PostgreSQL workspaces. The main application supports Markdown, TXT, and text-based PDF
 upload, semantic retrieval, question answering with source passages, and
 document deletion.
 
@@ -16,7 +16,7 @@ are experiments; they are not part of the default `/ask` answer flow.
 ## Current features
 
 - Register, sign in, sign out, and create private workspaces.
-- Upload and index Markdown documents within an owned workspace.
+- Upload and index Markdown, TXT, and text-based PDF documents within an owned workspace.
 - List and delete documents from the local knowledge base.
 - Ask questions using semantic search and a Groq language model.
 - Request clarification for questions classified as ambiguous.
@@ -25,7 +25,7 @@ are experiments; they are not part of the default `/ask` answer flow.
 ## Architecture
 
 ```text
-Markdown document -> section splitting -> local embeddings -> PostgreSQL/pgvector
+Document -> text extraction and chunking -> local embeddings -> PostgreSQL/pgvector
                                                                       |
 Question -> ambiguity check -> owner-scoped semantic search <----------+
                                       |
@@ -133,14 +133,15 @@ Start the backend as described above, then in a second terminal run:
     npm install
     npm run dev
 
-Open http://localhost:3000. This remains a local, single-user application;
-document selection is a search filter and does not provide access control.
+Open http://localhost:3000. Each local account has private, owner-scoped
+workspaces; document selection further narrows the search within a workspace.
 
 To check the frontend, run `npm run typecheck` and `npm run build` from
 the `frontend` folder.
 
-The document upload screen checks the filename, size, UTF-8 encoding, title,
-and section headings before upload. Indexing happens during the upload request;
+The upload screen checks file names and size. TXT and Markdown must use UTF-8;
+Markdown also requires a title and section headings. PDF text extraction and
+validation run on the server. Indexing happens during the upload request;
 if the connection is interrupted, refresh the library and inspect the document
 before attempting another upload.
 
@@ -179,21 +180,26 @@ From the `backend` folder:
 
 ## Document format
 
-The current upload flow accepts Markdown files using names such as
-`09_my_notes.md`: two digits, an underscore, a name, and `.md`.
-
-Documents should contain a level-one title (`# Title`) and at least
-one level-two section (`## Section`).
+Uploads support Markdown, UTF-8 TXT, and text-based PDF files up to 1 MB.
+Markdown files use names such as `09_my_notes.md` and require a level-one
+title (`# Title`) and at least one non-empty level-two section (`## Section`).
+TXT and PDF filenames can contain letters, numbers, spaces, periods, hyphens,
+and underscores. PDFs are limited to 200 pages; password-protected or scanned
+PDFs without extractable text are not supported. PDF preview shows extracted
+text, and retrieved passages include their original page number. The extracted
+text is stored in PostgreSQL; the original PDF binary is not retained.
 
 ## Current limitations
 
-- Local, single-user prototype; no authentication or shared workspaces.
+- Local prototype with private owner-scoped workspaces; shared workspaces and
+  roles are not yet supported.
 - PostgreSQL mode uses a configured development workspace. Its documents are
   separate from the JSON index. New Markdown uploads are stored in PostgreSQL;
   imported legacy documents still preview their original local files. Deleting
   an imported document from PostgreSQL leaves that local file and JSON index
-  unchanged. Neither mode is an access-control boundary.
-- Markdown ingestion only.
+  unchanged. The authenticated PostgreSQL routes enforce workspace ownership;
+  the legacy JSON index does not provide an access-control boundary.
+- Image-only scanned PDF files require OCR, which is not supported.
 - Document files and the generated JSON index are separate filesystem
   resources; an unexpected interruption can leave them out of sync.
 - The ambiguity classifier and language model can make mistakes.

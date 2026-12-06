@@ -168,7 +168,7 @@ def test_unindexed_document_returns_409(scoped_client):
     [
         [],
         ["../secret.md"],
-        ["notes.txt"],
+        ["notes.docx"],
         ["01_alpha.md", "01_alpha.md"],
     ],
 )
