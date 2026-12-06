@@ -47,7 +47,7 @@ def client(monkeypatch):
         monkeypatch.setattr(documents, 'embed_texts', lambda model, texts: [vector for _ in texts])
         monkeypatch.setattr(search, 'embed_texts', lambda model, texts: [vector])
         main.app.dependency_overrides[main.get_embedding_model] = lambda: object()
-        main.app.dependency_overrides[main.get_owned_workspace] = lambda: workspace_id
+        main.app.dependency_overrides[main.get_owned_workspace] = lambda: main.WorkspaceAccess(workspace_id, user_id)
         main.app.dependency_overrides[main.get_chunks] = lambda: []
         main.app.dependency_overrides[main.get_groq_client] = lambda: object()
         try:

@@ -6,6 +6,8 @@ import secrets
 import threading
 import time
 import uuid
+from contextlib import contextmanager
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 from argon2 import PasswordHasher
@@ -104,6 +106,34 @@ def require_csrf(request: Request, identity=Depends(get_current_identity)):
     return identity
 
 
+@dataclass(frozen=True)
+class WorkspaceAccess:
+    id: uuid.UUID
+    owner_id: uuid.UUID
+
+
+class OwnedWorkspaceEngine:
+    """Hold a shared ownership lock for each protected database transaction."""
+    def __init__(self, engine, access):
+        self.engine = engine
+        self.access = access
+
+    @contextmanager
+    def begin(self):
+        with self.engine.begin() as connection:
+            owned = connection.execute(
+                select(Workspace.id).where(
+                    Workspace.id == self.access.id,
+                    Workspace.owner_id == self.access.owner_id,
+                ).with_for_update(read=True)
+            ).scalar_one_or_none()
+            if owned is None:
+                raise HTTPException(status_code=404, detail='Workspace not found.')
+            yield connection
+
+    connect = begin
+
+
 def get_owned_workspace(request: Request, workspace_header: str | None = Header(None, alias='X-Workspace-ID'), identity=Depends(get_current_identity), engine=Depends(auth_engine)):
     # JSON storage has no user/workspace boundary, so fail closed.
     from app.main import get_search_mode
@@ -122,7 +152,7 @@ def get_owned_workspace(request: Request, workspace_header: str | None = Header(
         raise HTTPException(status_code=503, detail='Workspace is unavailable.') from error
     if owned is None:
         raise HTTPException(status_code=404, detail='Workspace not found.')
-    return workspace_id
+    return WorkspaceAccess(workspace_id, identity['id'])
 
 
 @router.post('/auth/register', status_code=201)

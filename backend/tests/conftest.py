@@ -14,12 +14,15 @@ LEGACY_ENDPOINT_TESTS = {
 
 
 @pytest.fixture(autouse=True)
-def legacy_service_unit_test_workspace(request):
+def legacy_service_unit_test_workspace(request, monkeypatch):
     if request.node.path.name not in LEGACY_ENDPOINT_TESTS:
         yield
         return
     import app.main as main
-    main.app.dependency_overrides[main.get_owned_workspace] = lambda: uuid.UUID('44444444-4444-4444-8444-444444444444')
+    workspace_id = uuid.UUID('44444444-4444-4444-8444-444444444444')
+    main.app.dependency_overrides[main.get_owned_workspace] = lambda: main.WorkspaceAccess(workspace_id, workspace_id)
+    # These unit tests use mock services; real locking is covered by integration tests.
+    monkeypatch.setattr(main, 'OwnedWorkspaceEngine', lambda engine, access: engine)
     try:
         yield
     finally:

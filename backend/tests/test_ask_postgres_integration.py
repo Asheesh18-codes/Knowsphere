@@ -29,6 +29,9 @@ def client(monkeypatch):
         class Engine:
             @contextmanager
             def connect(self): yield con
+            @contextmanager
+            def begin(self):
+                with con.begin_nested(): yield con
         monkeypatch.setattr(main,'get_search_mode',lambda:'postgres')
         monkeypatch.setattr(main,'get_dev_workspace_id',lambda:ws)
         monkeypatch.setattr(main,'get_database_engine',lambda:Engine())
@@ -36,7 +39,7 @@ def client(monkeypatch):
         monkeypatch.setattr(main,'generate_answer',lambda client,question,results: {'answer':'test','sources':results,'citation_warning':None})
         monkeypatch.setattr(search_service,'embed_texts',lambda model,texts:[v])
         main.app.dependency_overrides[main.get_embedding_model]=lambda:object()
-        main.app.dependency_overrides[main.get_owned_workspace]=lambda:ws
+        main.app.dependency_overrides[main.get_owned_workspace]=lambda:main.WorkspaceAccess(ws, owner)
         main.app.dependency_overrides[main.get_chunks]=lambda:[]
         main.app.dependency_overrides[main.get_groq_client]=lambda:object()
         try:

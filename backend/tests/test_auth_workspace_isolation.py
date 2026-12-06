@@ -14,7 +14,7 @@ import app.auth as auth
 import app.main as main
 import app.postgres_document_service as documents
 import app.postgres_search_service as search
-from app.models import AuthSession
+from app.models import AuthSession, User, Workspace
 
 ORIGIN = 'http://localhost:3000'
 PASSWORD = 'a long test password!'
@@ -127,3 +127,36 @@ def test_workspace_ownership_guards_all_document_paths(environment):
     assert answer.status_code == 200 and answer.json()['sources'][0]['filename'] == '01_secret.md'
     monkeypatch.setattr(main, 'get_search_mode', lambda: 'json')
     assert b.get('/documents', headers=headers_b).status_code == 503
+
+
+def test_transfer_during_ask_denies_retrieval(environment):
+    a, b, connection, monkeypatch = environment
+    _, csrf_a = register(a)
+    email_b, _ = register(b)
+    workspace_id = workspace(a, csrf_a, 'Original owner')
+    headers = {'X-Workspace-ID': workspace_id, 'X-CSRF-Token': csrf_a}
+    assert a.post('/documents/upload', headers=headers, files={'file': ('01_private.md', b'# Private\n\n## Evidence\nPrivate evidence.', 'text/markdown')}).status_code == 201
+    new_owner = connection.execute(select(User.id).where(User.email == email_b)).scalar_one()
+    def transfer(*args):
+        connection.execute(update(Workspace).where(Workspace.id == uuid.UUID(workspace_id)).values(owner_id=new_owner))
+        return 'CLEAR'
+    monkeypatch.setattr(main, 'classify_question', transfer)
+    result = a.post('/ask', headers=headers, json={'question': 'What is the evidence?'})
+    assert result.status_code == 404
+    assert 'sources' not in result.json()
+
+
+def test_transfer_during_upload_denies_write(environment):
+    a, b, connection, monkeypatch = environment
+    _, csrf_a = register(a)
+    email_b, _ = register(b)
+    workspace_id = workspace(a, csrf_a, 'Original owner')
+    new_owner = connection.execute(select(User.id).where(User.email == email_b)).scalar_one()
+    def transfer(model, texts):
+        connection.execute(update(Workspace).where(Workspace.id == uuid.UUID(workspace_id)).values(owner_id=new_owner))
+        return [[1.0] + [0.0] * 383 for _ in texts]
+    monkeypatch.setattr(documents, 'embed_texts', transfer)
+    result = a.post('/documents/upload', headers={'X-Workspace-ID': workspace_id, 'X-CSRF-Token': csrf_a}, files={'file': ('01_private.md', b'# Private\n\n## Evidence\nPrivate evidence.', 'text/markdown')})
+    assert result.status_code == 404
+    assert connection.execute(select(Workspace.id).where(Workspace.id == uuid.UUID(workspace_id))).scalar_one()
+    assert b.get('/documents', headers={'X-Workspace-ID': workspace_id}).json()['documents'] == []
