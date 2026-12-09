@@ -1,5 +1,6 @@
 """Deterministic metrics and labelled citation controls for quality evaluation."""
 import hashlib
+import json
 from types import SimpleNamespace
 
 from app.answer_service import extract_citation_labels, generate_answer, normalize_citations
@@ -92,7 +93,7 @@ def evaluate_citation_control(case):
     calls = []
     def create(**_kwargs):
         calls.append(True)
-        return SimpleNamespace(choices=[SimpleNamespace(finish_reason='stop', message=SimpleNamespace(content=case['answer']))])
+        return SimpleNamespace(choices=[SimpleNamespace(finish_reason='stop', message=SimpleNamespace(content=json.dumps({'status':'answered','answer':case['answer']})))])
     client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
     output = generate_answer(client, 'Control question', results)
     answer = normalize_citations(output['answer'])

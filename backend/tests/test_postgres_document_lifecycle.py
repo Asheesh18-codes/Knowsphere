@@ -44,6 +44,7 @@ def client(monkeypatch):
         monkeypatch.setattr(main, 'get_dev_workspace_id', lambda: workspace_id)
         monkeypatch.setattr(main, 'get_database_engine', lambda: test_engine)
         monkeypatch.setattr(main, 'classify_question', lambda *args: 'CLEAR')
+        monkeypatch.setattr(main, 'assess_evidence', lambda client, question, results: 'SUFFICIENT' if results else 'INSUFFICIENT')
         monkeypatch.setattr(main, 'generate_answer', lambda client, question, results: {'answer': 'Answer [S1]', 'sources': results, 'citation_warning': None})
         vector = [1.0] + [0.0] * 383
         monkeypatch.setattr(documents, 'embed_texts', lambda model, texts: [vector for _ in texts])

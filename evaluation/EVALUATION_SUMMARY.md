@@ -254,3 +254,16 @@ The grounding reviewer and citation-placement checker remain experimental.
 Further work should test their behavior on broader, independently labelled
 answers and measure the trade-off between missed issues, false warnings,
 latency, and API usage.
+
+
+## Evidence sufficiency development controls
+
+The evidence assessment prompt was checked against 11 synthetic, labelled
+question/passage cases. The latest run is recorded in `evidence_report.json`
+with the model, UTC time, and dataset fingerprint. It matched 10 of 11 labels;
+case E10 was marked sufficient when the label expected insufficient. The
+passage says the requested value is not yet defined, so this disagreement
+may also reflect whether stating that status counts as an answer. It does not
+by itself demonstrate an unsupported final answer. The prompt and dataset
+were revised after inspecting an earlier run; these are development controls,
+not an independent test or a measure of end-to-end performance.

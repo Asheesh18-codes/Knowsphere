@@ -45,6 +45,7 @@ def environment(monkeypatch):
         monkeypatch.setattr(documents, 'embed_texts', lambda model, texts: [vector for _ in texts])
         monkeypatch.setattr(search, 'embed_texts', lambda model, texts: [vector])
         monkeypatch.setattr(main, 'classify_question', lambda *args: 'CLEAR')
+        monkeypatch.setattr(main, 'assess_evidence', lambda client, question, results: 'SUFFICIENT' if results else 'INSUFFICIENT')
         monkeypatch.setattr(main, 'generate_answer', lambda client, question, results: {'answer':'Evidence [S1]', 'sources':results, 'citation_warning':None})
         main.app.dependency_overrides[main.get_embedding_model] = lambda: TestEmbeddingModel()
         main.app.dependency_overrides[main.get_chunks] = lambda: []
@@ -238,6 +239,7 @@ def test_draft_saved_before_service_initialization_failure(environment, dependen
     ws = workspace(a, csrf, 'Drafts')
     headers = {'X-Workspace-ID':ws, 'X-CSRF-Token':csrf}
     cid = a.post('/conversations', headers=headers).json()['id']
+    assert a.post('/documents/upload',headers=headers,files={'file':('01_notes.md',b'# Notes\n\n## Topic\nAvailable evidence.','text/markdown')}).status_code == 201
     target = main.get_embedding_model if dependency == 'model' else main.get_groq_client
     def unavailable():
         raise HTTPException(status_code=503, detail='Service unavailable')
@@ -247,7 +249,7 @@ def test_draft_saved_before_service_initialization_failure(environment, dependen
     assert a.get('/conversations/'+cid, headers=headers).json()['draft_question'] == 'Please retain this question'
 
 
-def test_delete_redacts_answers_only_in_affected_workspace(environment):
+def test_delete_marks_answers_only_in_affected_workspace(environment):
     a, b, con, _ = environment
     _, ca = register(a); _, cb = register(b)
     wa = workspace(a, ca, 'A'); wb = workspace(b, cb, 'B')
@@ -262,10 +264,16 @@ def test_delete_redacts_answers_only_in_affected_workspace(environment):
     history_a = a.get('/conversations/'+aid,headers=ha).json()['messages']
     history_b = b.get('/conversations/'+bid,headers=hb).json()['messages']
     assert history_a[0]['content'] == 'What is private?'
-    assert history_a[1]['content'] == 'This answer was removed because a source document was deleted.'
-    assert history_a[1]['sources'] == []
-    assert 'Private evidence.' not in str(history_a)
+    assert history_a[1]['content'] == 'Evidence [S1]'
+    assert history_a[1]['sources'][0]['deleted'] is True
+    assert history_a[1]['sources'][0]['text'] == ''
     assert history_b[1]['sources'][0]['text'].endswith('Private evidence.')
+    message_id = history_a[1]['id']
+    assert b.delete(f'/conversations/{aid}/answers/{message_id}',headers=hb).status_code == 404
+    assert a.delete(f'/conversations/{aid}/answers/{message_id}',headers=ha).status_code == 200
+    removed = a.get('/conversations/'+aid,headers=ha).json()['messages'][1]
+    assert removed['content'] == 'This answer was removed.'
+    assert removed['sources'] == []
 
 
 def test_deleted_source_during_answer_is_not_persisted(environment, monkeypatch):
@@ -283,3 +291,45 @@ def test_deleted_source_during_answer_is_not_persisted(environment, monkeypatch)
     detail = a.get('/conversations/'+cid,headers=headers).json()
     assert detail['messages'] == []
     assert detail['draft_question'] == 'What is private?'
+
+
+def test_insufficient_evidence_status_is_persisted(environment, monkeypatch):
+    a, _, _, _ = environment
+    _, csrf = register(a); ws = workspace(a, csrf, 'Evidence')
+    headers = {'X-Workspace-ID':ws, 'X-CSRF-Token':csrf}
+    cid = a.post('/conversations',headers=headers).json()['id']
+    empty = a.post('/conversations/'+cid+'/ask',headers=headers,json={'question':'What is the budget?'})
+    assert empty.status_code == 200 and empty.json()['status'] == 'insufficient_evidence'
+    assert empty.json()['sources'] == []
+    assert a.post('/documents/upload',headers=headers,files={'file':('01_notes.md',b'# Notes\n\n## Subject\nThe server uses Redis.','text/markdown')}).status_code == 201
+    monkeypatch.setattr(main, 'rewrite_followup', lambda client, question, history: question)
+    monkeypatch.setattr(main, 'assess_evidence', lambda client, question, results:'INSUFFICIENT')
+    monkeypatch.setattr(main, 'generate_answer', lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError('Must not generate answer')))
+    absent = a.post('/conversations/'+cid+'/ask',headers=headers,json={'question':'What is the budget?'})
+    assert absent.status_code == 200 and absent.json()['status'] == 'insufficient_evidence'
+    assert absent.json()['sources'][0]['filename'] == '01_notes.md'
+    detail = a.get('/conversations/'+cid,headers=headers).json()
+    assert [m['status'] for m in detail['messages'] if m['role']=='assistant'] == ['insufficient_evidence', 'insufficient_evidence']
+
+
+def test_empty_scope_does_not_load_model_or_groq(environment):
+    from fastapi import HTTPException
+    a, b, _, _ = environment
+    _, csrf_a = register(a); _, csrf_b = register(b)
+    wa = workspace(a, csrf_a, 'Empty'); wb = workspace(b, csrf_b, 'Private')
+    ha = {'X-Workspace-ID':wa, 'X-CSRF-Token':csrf_a}; hb = {'X-Workspace-ID':wb, 'X-CSRF-Token':csrf_b}
+    assert b.post('/documents/upload',headers=hb,files={'file':('01_secret.md',b'# Secret\n\n## Data\nPrivate evidence.','text/markdown')}).status_code == 201
+    def unavailable():
+        raise HTTPException(status_code=503, detail='Must not initialize')
+    main.app.dependency_overrides[main.get_embedding_model] = unavailable
+    main.app.dependency_overrides[main.get_groq_client] = unavailable
+    direct = a.post('/ask',headers=ha,json={'question':'What is here?'})
+    assert direct.status_code == 200 and direct.json()['status'] == 'insufficient_evidence'
+    assert direct.json()['sources'] == []
+    assert a.post('/ask',headers=ha,json={'question':'What is here?','document_filenames':['01_secret.md']}).status_code == 404
+    cid = a.post('/conversations',headers=ha).json()['id']
+    result = a.post('/conversations/'+cid+'/ask',headers=ha,json={'question':'What is here?'})
+    assert result.status_code == 200 and result.json()['status'] == 'insufficient_evidence'
+    detail = a.get('/conversations/'+cid,headers=ha).json()
+    assert detail['messages'][-1]['status'] == 'insufficient_evidence'
+    assert detail['draft_question'] is None

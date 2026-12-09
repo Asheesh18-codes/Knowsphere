@@ -1,3 +1,4 @@
+import json
 from types import SimpleNamespace
 
 from app.answer_service import generate_answer,extract_citation_labels,normalize_citations
@@ -9,7 +10,7 @@ class FakeCompletions:
             choices=[
                 SimpleNamespace(
                     message=SimpleNamespace(
-                        content="Indexes can speed up reads. [S1]"
+                        content=json.dumps({"status":"answered", "answer":"Indexes can speed up reads. [S1]"})
                     )
                 )
             ]
@@ -50,7 +51,7 @@ class FakeCompletions:
             choices=[
                 SimpleNamespace(
                     message=SimpleNamespace(
-                        content="Indexes can speed up reads. [S1]"
+                        content=json.dumps({"status":"answered", "answer":"Indexes can speed up reads. [S1]"})
                     ),
                     finish_reason="stop",
                 )
@@ -77,7 +78,7 @@ def test_warns_when_group_contains_unknown_citation():
                 choices=[
                     SimpleNamespace(
                         message=SimpleNamespace(
-                            content="A supported claim. [S1, S9]"
+                            content=json.dumps({"status":"answered", "answer":"A supported claim. [S1, S9]"})
                         ),
                         finish_reason="stop",
                     )
@@ -110,7 +111,7 @@ def test_accepts_group_when_all_labels_exist():
                 choices=[
                     SimpleNamespace(
                         message=SimpleNamespace(
-                            content="A claim using two sources. [S1, S2]"
+                            content=json.dumps({"status":"answered", "answer":"A claim using two sources. [S1, S2]"})
                         ),
                         finish_reason="stop",
                     )
@@ -161,7 +162,7 @@ def test_normalizes_alternate_brackets_and_warns_for_unknown_label():
                 choices=[
                     SimpleNamespace(
                         message=SimpleNamespace(
-                            content="A claim with sources 【S1, S9】."
+                            content=json.dumps({"status":"answered", "answer":"A claim with sources 【S1, S9】."})
                         ),
                         finish_reason="stop",
                     )
@@ -198,7 +199,7 @@ def test_normalized_known_label_has_no_citation_warning():
                 choices=[
                     SimpleNamespace(
                         message=SimpleNamespace(
-                            content="A supported claim 【S1】."
+                            content=json.dumps({"status":"answered", "answer":"A supported claim 【S1】."})
                         ),
                         finish_reason="stop",
                     )

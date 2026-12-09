@@ -20,7 +20,7 @@ from app.embedding_service import EMBEDDING_MODEL
 from app.models import Document, DocumentChunk, Workspace, Conversation, ConversationMessage
 from app.postgres_search_service import search_postgres_chunks
 from app.postgres_document_service import (list_postgres_documents, get_postgres_document, upload_postgres_document, delete_postgres_document, postgres_index_health)
-from app.answer_service import generate_answer
+from app.answer_service import generate_answer, assess_evidence, source_records
 from app.embedding_service import load_embedding_model
 from app.search_service import load_embedded_chunks, search_chunks
 from app.document_service import get_document_details, list_documents
@@ -354,14 +354,7 @@ def select_postgres_document_ids(
 
     return document_ids
 
-@app.post("/ask")
-def ask_question(
-    request: AskRequest,
-    workspace_id=Depends(get_owned_workspace),
-    model=Depends(get_embedding_model),
-    chunks=Depends(get_chunks),
-    client=Depends(get_groq_client),
-):
+def ask_question(request: AskRequest, workspace_id, model, chunks, client):
     mode = get_search_mode()
 
     try:
@@ -395,6 +388,7 @@ def ask_question(
                 ),
                 "sources": [],
                 "citation_warning": None,
+                "status": "clarification_needed",
             }
 
         if mode == "json":
@@ -415,11 +409,20 @@ def ask_question(
                     document_ids=postgres_document_ids,
                 )
 
-        return generate_answer(
+        if assess_evidence(client, request.question, results) == 'INSUFFICIENT':
+            return {
+                'status': 'insufficient_evidence',
+                'answer': 'I could not find enough evidence in the selected documents to answer this question.',
+                'sources': source_records(results),
+                'citation_warning': None,
+            }
+        output = generate_answer(
             client=client,
             question=request.question,
             results=results,
         )
+        output.setdefault("status", "answered")
+        return output
 
     except SQLAlchemyError as error:
         raise HTTPException(
@@ -439,6 +442,36 @@ def ask_question(
             detail="The answer service returned an invalid response.",
         ) from error
 
+def scope_has_searchable_chunks(workspace, filenames):
+    """Check the authorized PostgreSQL scope without initializing ML services."""
+    with OwnedWorkspaceEngine(get_database_engine(), workspace).connect() as connection:
+        ids = select_postgres_document_ids(connection, workspace.id, filenames)
+        statement = select(DocumentChunk.id).join(Document, Document.id == DocumentChunk.document_id).where(
+            Document.workspace_id == workspace.id, Document.status == 'ready',
+            DocumentChunk.embedding_model == EMBEDDING_MODEL)
+        if ids is not None:
+            statement = statement.where(Document.id.in_(ids))
+        return connection.execute(statement.limit(1)).first() is not None
+
+
+def empty_evidence_response():
+    return {'status':'insufficient_evidence', 'answer':'I could not find any searchable passages in the selected documents.', 'sources':[], 'citation_warning':None}
+
+
+@app.post('/ask')
+def ask_endpoint(request: AskRequest, http_request: Request, workspace=Depends(get_owned_workspace)):
+    try:
+        if get_search_mode() == 'postgres' and not scope_has_searchable_chunks(workspace, request.document_filenames):
+            return empty_evidence_response()
+        overrides = http_request.app.dependency_overrides
+        model = overrides.get(get_embedding_model, get_embedding_model)()
+        chunks = overrides.get(get_chunks, get_chunks)()
+        client = overrides.get(get_groq_client, get_groq_client)()
+        return ask_question(request, workspace, model, chunks, client)
+    except SQLAlchemyError as error:
+        raise HTTPException(status_code=503, detail='The search database is unavailable.') from error
+
+
 def rewrite_followup(client, question, history):
     """Use dialogue to resolve references, never as factual evidence."""
     if not history:
@@ -457,7 +490,7 @@ def rewrite_followup(client, question, history):
 
 
 def _conversation(connection, conversation_id, workspace_id, lock=False):
-    query = select(Conversation.id, Conversation.title, Conversation.draft_question).where(Conversation.id == conversation_id, Conversation.workspace_id == workspace_id)
+    query = select(Conversation.id, Conversation.title, Conversation.draft_question, Conversation.updated_at).where(Conversation.id == conversation_id, Conversation.workspace_id == workspace_id)
     if lock:
         query = query.with_for_update()
     row = connection.execute(query).first()
@@ -492,8 +525,8 @@ def get_conversation(conversation_id: uuid.UUID, workspace=Depends(get_owned_wor
     try:
         with OwnedWorkspaceEngine(get_database_engine(), workspace).connect() as connection:
             row = _conversation(connection, conversation_id, workspace.id)
-            messages = connection.execute(select(ConversationMessage.id, ConversationMessage.role, ConversationMessage.content, ConversationMessage.sources, ConversationMessage.citation_warning).where(ConversationMessage.conversation_id == conversation_id).order_by(ConversationMessage.sequence)).all()
-            return {'id':str(row.id), 'title':row.title, 'draft_question':row.draft_question, 'messages':[{'id':str(m.id), 'role':m.role, 'content':m.content, 'sources':m.sources, 'citation_warning':m.citation_warning} for m in messages]}
+            messages = connection.execute(select(ConversationMessage.id, ConversationMessage.role, ConversationMessage.content, ConversationMessage.sources, ConversationMessage.citation_warning, ConversationMessage.answer_status).where(ConversationMessage.conversation_id == conversation_id).order_by(ConversationMessage.sequence)).all()
+            return {'id':str(row.id), 'title':row.title, 'draft_question':row.draft_question, 'messages':[{'id':str(m.id), 'role':m.role, 'content':m.content, 'sources':m.sources, 'citation_warning':m.citation_warning, 'status':m.answer_status} for m in messages]}
     except SQLAlchemyError as error:
         raise HTTPException(status_code=503, detail='Conversation is unavailable.') from error
 
@@ -503,19 +536,22 @@ def ask_conversation(conversation_id: uuid.UUID, request: AskRequest, http_reque
     engine = OwnedWorkspaceEngine(get_database_engine(), workspace)
     try:
         with engine.begin() as connection:
-            _conversation(connection, conversation_id, workspace.id, lock=True)
+            current = _conversation(connection, conversation_id, workspace.id, lock=True)
+            conversation_version = current.updated_at
             connection.execute(update(Conversation).where(Conversation.id == conversation_id).values(draft_question=request.question))
             rows = connection.execute(select(ConversationMessage.sequence, ConversationMessage.role, ConversationMessage.content).where(ConversationMessage.conversation_id == conversation_id).order_by(ConversationMessage.sequence.desc()).limit(6)).all()
             revision = rows[0].sequence if rows else 0
             history = [{'role':r.role, 'content':r.content} for r in reversed(rows)]
-        # Resolve expensive or external dependencies only after saving the draft.
-        # Honor FastAPI overrides used by isolated tests.
-        overrides = http_request.app.dependency_overrides
-        model = overrides.get(get_embedding_model, get_embedding_model)()
-        chunks = overrides.get(get_chunks, get_chunks)()
-        client = overrides.get(get_groq_client, get_groq_client)()
-        standalone = rewrite_followup(client, request.question, history)
-        answer = ask_question(AskRequest(question=standalone, top_k=request.top_k, document_filenames=request.document_filenames), workspace, model, chunks, client)
+        # Check for an empty authorized scope before loading ML services.
+        if not scope_has_searchable_chunks(workspace, request.document_filenames):
+            answer = empty_evidence_response()
+        else:
+            overrides = http_request.app.dependency_overrides
+            model = overrides.get(get_embedding_model, get_embedding_model)()
+            chunks = overrides.get(get_chunks, get_chunks)()
+            client = overrides.get(get_groq_client, get_groq_client)()
+            standalone = rewrite_followup(client, request.question, history)
+            answer = ask_question(AskRequest(question=standalone, top_k=request.top_k, document_filenames=request.document_filenames), workspace, model, chunks, client)
         with engine.begin() as connection:
             # Lock the same document rows before the conversation row, matching
             # deletion's lock order. This prevents saving deleted evidence.
@@ -533,13 +569,13 @@ def ask_conversation(conversation_id: uuid.UUID, request: AskRequest, http_reque
                     raise HTTPException(status_code=409, detail='A source document changed. Refresh and try again.')
             conversation = _conversation(connection, conversation_id, workspace.id, lock=True)
             latest = connection.execute(select(func.max(ConversationMessage.sequence)).where(ConversationMessage.conversation_id == conversation_id)).scalar_one() or 0
-            if latest != revision or conversation.draft_question != request.question:
+            if latest != revision or conversation.draft_question != request.question or conversation.updated_at != conversation_version:
                 raise HTTPException(status_code=409, detail='Conversation changed. Refresh and try again.')
             answer_id = uuid.uuid4()
             connection.execute(ConversationMessage.__table__.insert(), [
-                {'id':uuid.uuid4(), 'conversation_id':conversation_id, 'sequence':revision+1, 'role':'user', 'content':request.question, 'sources':None, 'citation_warning':None},
-                {'id':answer_id, 'conversation_id':conversation_id, 'sequence':revision+2, 'role':'assistant', 'content':answer['answer'], 'sources':answer['sources'], 'citation_warning':answer['citation_warning']}])
-            values = {'updated_at':func.now(), 'draft_question':None}
+                {'id':uuid.uuid4(), 'conversation_id':conversation_id, 'sequence':revision+1, 'role':'user', 'content':request.question, 'sources':None, 'citation_warning':None, 'answer_status':None},
+                {'id':answer_id, 'conversation_id':conversation_id, 'sequence':revision+2, 'role':'assistant', 'content':answer['answer'], 'sources':answer['sources'], 'citation_warning':answer['citation_warning'], 'answer_status':answer.get('status', 'answered')}])
+            values = {'updated_at':func.clock_timestamp(), 'draft_question':None}
             if revision == 0:
                 values['title'] = request.question[:80]
             connection.execute(update(Conversation).where(Conversation.id == conversation.id).values(**values))
@@ -561,9 +597,10 @@ def remove_conversation_answer(conversation_id: uuid.UUID, message_id: uuid.UUID
                 ConversationMessage.id == message_id,
                 ConversationMessage.conversation_id == conversation_id,
                 ConversationMessage.role == 'assistant',
-            ).values(content='This answer was removed.', sources=[], citation_warning=None))
+            ).values(content='This answer was removed.', sources=[], citation_warning=None, answer_status=None))
             if result.rowcount == 0:
                 raise HTTPException(status_code=404, detail='Answer not found.')
+            connection.execute(update(Conversation).where(Conversation.id == conversation_id).values(updated_at=func.clock_timestamp()))
         return {'status':'removed'}
     except SQLAlchemyError as error:
         raise HTTPException(status_code=503, detail='Answer could not be removed.') from error

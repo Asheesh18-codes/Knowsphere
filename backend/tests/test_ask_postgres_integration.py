@@ -36,6 +36,7 @@ def client(monkeypatch):
         monkeypatch.setattr(main,'get_dev_workspace_id',lambda:ws)
         monkeypatch.setattr(main,'get_database_engine',lambda:Engine())
         monkeypatch.setattr(main,'classify_question',lambda *args:'CLEAR')
+        monkeypatch.setattr(main, 'assess_evidence', lambda client, question, results: 'SUFFICIENT' if results else 'INSUFFICIENT')
         monkeypatch.setattr(main,'generate_answer',lambda client,question,results: {'answer':'test','sources':results,'citation_warning':None})
         monkeypatch.setattr(search_service,'embed_texts',lambda model,texts:[v])
         main.app.dependency_overrides[main.get_embedding_model]=lambda:object()

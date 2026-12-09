@@ -1,0 +1,1565 @@
+{
+  "metadata": {
+    "run_at_utc": "2026-12-07T13:18:54.974752+00:00",
+    "dataset_sha256": "c34422d7934c068c8bca5ef31fedbb072abd82855bed784c0541e5edbe0c173d",
+    "corpus_sha256": "c0f5cf7401248d48fc7c47ce0e4b44ad7dbceffe36a03d1a453633e451d9dad3",
+    "workspace_id": "44444444-4444-4444-8444-444444444444",
+    "answer_model": "openai/gpt-oss-20b",
+    "allowed_filenames": [
+      "01_database_indexing_guide.md",
+      "02_query_performance_and_explain.md",
+      "03_caching_patterns_guide.md",
+      "04_redis_practical_reference.md",
+      "05_embeddings_and_vector_search.md",
+      "06_document_chunking_for_rag.md",
+      "07_rag_retrieval_architecture.md",
+      "08_rag_evaluation_checklist.md"
+    ],
+    "top_k": 5,
+    "planned_cases": 34,
+    "transaction_rolled_back": true
+  },
+  "cases": [
+    {
+      "id": "V2-001",
+      "category": "answerable",
+      "question": "Which PostgreSQL index type does the guide name as its default choice?",
+      "reference": "B-tree is the default choice.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 2,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "B-tree [S2]",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "fd9eacf6b3c133b8315e0963dccd0b509d4f3ed119f1e822039858bc05aae815",
+            "filename": "01_database_indexing_guide.md",
+            "document_id": "b94baeb2-e867-403e-9c5b-3502ac42eea7",
+            "heading": "Source",
+            "page_number": null,
+            "text": "## Source\nPostgreSQL official documentation: https://www.postgresql.org/docs/current/indexes.html",
+            "score": 0.7038164072365045
+          },
+          {
+            "label": "S2",
+            "chunk_id": "14ea2803a4cee29a7f25f606d1eadc3245e47d566f6a83607d9f03dbe5169691",
+            "filename": "01_database_indexing_guide.md",
+            "document_id": "b94baeb2-e867-403e-9c5b-3502ac42eea7",
+            "heading": "Core index types in PostgreSQL",
+            "page_number": null,
+            "text": "## Core index types in PostgreSQL\n- **B-tree:** Default choice; equality, range comparisons, sorting, and prefix-like ordered access.\n- **Hash:** Equality comparisons.\n- **GIN:** Useful for values containing multiple components, such as arrays, JSONB and full-text search.\n- **GiST / SP-GiST:** Extensible structures for geometric, range, and other specialized search.\n- **BRIN:** Compact summaries for very large tables whose values correlate with physical row order.",
+            "score": 0.6520371048428365
+          },
+          {
+            "label": "S3",
+            "chunk_id": "32539a68cb821b2923a9f21e7ed3067db472fc43fcdb98957387e05b1a729923",
+            "filename": "01_database_indexing_guide.md",
+            "document_id": "b94baeb2-e867-403e-9c5b-3502ac42eea7",
+            "heading": "How to choose",
+            "page_number": null,
+            "text": "## How to choose\n1. Start from frequent, slow queries—not from a desire to index every column.\n2. Identify WHERE, JOIN, ORDER BY and GROUP BY patterns.\n3. Consider selectivity and column order for composite indexes.\n4. Avoid redundant indexes.\n5. Measure write overhead and index size as well as read latency.",
+            "score": 0.5215575384165333
+          },
+          {
+            "label": "S4",
+            "chunk_id": "c3e17f145c27f4c9331993032aed62aa01e9c36e787df237ba24bc8409025492",
+            "filename": "01_database_indexing_guide.md",
+            "document_id": "b94baeb2-e867-403e-9c5b-3502ac42eea7",
+            "heading": "Purpose",
+            "page_number": null,
+            "text": "## Purpose\nAn index is an auxiliary data structure that helps a database locate rows without scanning an entire table. It speeds up selected reads, but consumes storage and adds work to INSERT, UPDATE, and DELETE operations.",
+            "score": 0.4405866634146376
+          },
+          {
+            "label": "S5",
+            "chunk_id": "e6efc70f76ea08c27a4d7e0ca2401dabf38e8473a1555a7ed00e5561ba7a5b91",
+            "filename": "02_query_performance_and_explain.md",
+            "document_id": "b6e1f278-283d-4ec8-b296-dd2c1776b4be",
+            "heading": "Source",
+            "page_number": null,
+            "text": "## Source\nPostgreSQL EXPLAIN documentation: https://www.postgresql.org/docs/current/using-explain.html",
+            "score": 0.4336053510182678
+          }
+        ]
+      },
+      "latency_seconds": 6.53
+    },
+    {
+      "id": "V2-002",
+      "category": "answerable",
+      "question": "What index expression in the examples supports a lookup on lower(email)?",
+      "reference": "The expression index idx_users_lower_email uses lower(email).",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 1,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "The expression index that supports a lookup on lower(email) is `idx_users_lower_email` as shown in the example: `CREATE INDEX idx_users_lower_email ON users (lower(email));` [S1]",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "03f1cbc9b089453e939fb14cd9657e27f815309fc0d7faf2d9c9f044a39d9042",
+            "filename": "01_database_indexing_guide.md",
+            "document_id": "b94baeb2-e867-403e-9c5b-3502ac42eea7",
+            "heading": "Practical examples",
+            "page_number": null,
+            "text": "## Practical examples\n```sql\n-- Equality lookup\nCREATE INDEX idx_users_email ON users (email);\n\n-- Multi-column access: design around real predicates and sort order\nCREATE INDEX idx_orders_user_created\nON orders (user_id, created_at DESC);\n\n-- Partial index: index only active records\nCREATE INDEX idx_active_users_email\nON users (email)\nWHERE status = 'active';\n\n-- Expression index\nCREATE INDEX idx_users_lower_email\nON users (lower(email));\n```",
+            "score": 0.5867325067520142
+          },
+          {
+            "label": "S2",
+            "chunk_id": "14ea2803a4cee29a7f25f606d1eadc3245e47d566f6a83607d9f03dbe5169691",
+            "filename": "01_database_indexing_guide.md",
+            "document_id": "b94baeb2-e867-403e-9c5b-3502ac42eea7",
+            "heading": "Core index types in PostgreSQL",
+            "page_number": null,
+            "text": "## Core index types in PostgreSQL\n- **B-tree:** Default choice; equality, range comparisons, sorting, and prefix-like ordered access.\n- **Hash:** Equality comparisons.\n- **GIN:** Useful for values containing multiple components, such as arrays, JSONB and full-text search.\n- **GiST / SP-GiST:** Extensible structures for geometric, range, and other specialized search.\n- **BRIN:** Compact summaries for very large tables whose values correlate with physical row order.",
+            "score": 0.3960450291633606
+          },
+          {
+            "label": "S3",
+            "chunk_id": "eae5adac258387b9c4dd018b0767eced72f451ca3ad5c2247d06859cbffd5bdb",
+            "filename": "02_query_performance_and_explain.md",
+            "document_id": "b6e1f278-283d-4ec8-b296-dd2c1776b4be",
+            "heading": "Plan concepts",
+            "page_number": null,
+            "text": "## Plan concepts\n- **Seq Scan:** Reads the table; often sensible for small tables or broad result sets.\n- **Index Scan:** Uses an index to find rows, then fetches table data.\n- **Index Only Scan:** Can answer from the index when visibility information permits.\n- **Bitmap Scan:** Combines candidate row locations before visiting table pages.\n- **Nested Loop / Hash Join / Merge Join:** Different join strategies selected based on data size, ordering, and estimates.\n- **Sort:** May be avoidable with a suitable index, but an index is not always cheaper.",
+            "score": 0.3514898419380188
+          },
+          {
+            "label": "S4",
+            "chunk_id": "a2237a8fc060aca7eb50c0800b635d0af1d2439547af530e7b9a46dca44298ab",
+            "filename": "07_rag_retrieval_architecture.md",
+            "document_id": "02c45d14-430d-4f36-b28f-789af712e567",
+            "heading": "Retrieval modes",
+            "page_number": null,
+            "text": "## Retrieval modes\n- **Keyword search:** Strong for exact terms, IDs, error codes, and names.\n- **Vector search:** Strong for semantic similarity and paraphrases.\n- **Hybrid search:** Combines lexical and semantic signals; useful when both exact terms and meaning matter.\n- **Metadata filtering:** Restricts search to allowed owners, document types, dates, or tags.",
+            "score": 0.3489176630973816
+          },
+          {
+            "label": "S5",
+            "chunk_id": "c3e17f145c27f4c9331993032aed62aa01e9c36e787df237ba24bc8409025492",
+            "filename": "01_database_indexing_guide.md",
+            "document_id": "b94baeb2-e867-403e-9c5b-3502ac42eea7",
+            "heading": "Purpose",
+            "page_number": null,
+            "text": "## Purpose\nAn index is an auxiliary data structure that helps a database locate rows without scanning an entire table. It speeds up selected reads, but consumes storage and adds work to INSERT, UPDATE, and DELETE operations.",
+            "score": 0.32511268108411606
+          }
+        ]
+      },
+      "latency_seconds": 2.54
+    },
+    {
+      "id": "V2-003",
+      "category": "answerable",
+      "question": "Before adding indexes, what query patterns and costs should I examine?",
+      "reference": "Start with frequent slow queries; inspect WHERE, JOIN, ORDER BY and GROUP BY patterns; consider write overhead and index size.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 1,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "Before adding indexes, examine the frequent, slow queries and the patterns they use—especially WHERE, JOIN, ORDER BY, and GROUP BY clauses. Consider the selectivity of the columns and the order of columns in composite indexes, and avoid redundant indexes. Measure the write overhead and index size as well as read latency. Use `EXPLAIN` and `EXPLAIN (ANALYZE, BUFFERS)` on representative queries to see whether a sequential scan, index scan, or other plan is chosen and to assess the cost of each option. [S1] [S3]",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "32539a68cb821b2923a9f21e7ed3067db472fc43fcdb98957387e05b1a729923",
+            "filename": "01_database_indexing_guide.md",
+            "document_id": "b94baeb2-e867-403e-9c5b-3502ac42eea7",
+            "heading": "How to choose",
+            "page_number": null,
+            "text": "## How to choose\n1. Start from frequent, slow queries—not from a desire to index every column.\n2. Identify WHERE, JOIN, ORDER BY and GROUP BY patterns.\n3. Consider selectivity and column order for composite indexes.\n4. Avoid redundant indexes.\n5. Measure write overhead and index size as well as read latency.",
+            "score": 0.6596229076385498
+          },
+          {
+            "label": "S2",
+            "chunk_id": "eae5adac258387b9c4dd018b0767eced72f451ca3ad5c2247d06859cbffd5bdb",
+            "filename": "02_query_performance_and_explain.md",
+            "document_id": "b6e1f278-283d-4ec8-b296-dd2c1776b4be",
+            "heading": "Plan concepts",
+            "page_number": null,
+            "text": "## Plan concepts\n- **Seq Scan:** Reads the table; often sensible for small tables or broad result sets.\n- **Index Scan:** Uses an index to find rows, then fetches table data.\n- **Index Only Scan:** Can answer from the index when visibility information permits.\n- **Bitmap Scan:** Combines candidate row locations before visiting table pages.\n- **Nested Loop / Hash Join / Merge Join:** Different join strategies selected based on data size, ordering, and estimates.\n- **Sort:** May be avoidable with a suitable index, but an index is not always cheaper.",
+            "score": 0.5596963763237
+          },
+          {
+            "label": "S3",
+            "chunk_id": "b9f8e40b216782a8296caca43573451ced71685387f94e9a086832cbec180520",
+            "filename": "01_database_indexing_guide.md",
+            "document_id": "b94baeb2-e867-403e-9c5b-3502ac42eea7",
+            "heading": "Verify",
+            "page_number": null,
+            "text": "## Verify\nUse `EXPLAIN` and `EXPLAIN (ANALYZE, BUFFERS)` on representative queries. `ANALYZE` executes the statement, so use care with modifying statements and production data. A sequential scan is not automatically bad; for small tables or queries returning many rows it can be cheaper.",
+            "score": 0.488936796454692
+          },
+          {
+            "label": "S4",
+            "chunk_id": "c3e17f145c27f4c9331993032aed62aa01e9c36e787df237ba24bc8409025492",
+            "filename": "01_database_indexing_guide.md",
+            "document_id": "b94baeb2-e867-403e-9c5b-3502ac42eea7",
+            "heading": "Purpose",
+            "page_number": null,
+            "text": "## Purpose\nAn index is an auxiliary data structure that helps a database locate rows without scanning an entire table. It speeds up selected reads, but consumes storage and adds work to INSERT, UPDATE, and DELETE operations.",
+            "score": 0.4871610112690332
+          },
+          {
+            "label": "S5",
+            "chunk_id": "14ea2803a4cee29a7f25f606d1eadc3245e47d566f6a83607d9f03dbe5169691",
+            "filename": "01_database_indexing_guide.md",
+            "document_id": "b94baeb2-e867-403e-9c5b-3502ac42eea7",
+            "heading": "Core index types in PostgreSQL",
+            "page_number": null,
+            "text": "## Core index types in PostgreSQL\n- **B-tree:** Default choice; equality, range comparisons, sorting, and prefix-like ordered access.\n- **Hash:** Equality comparisons.\n- **GIN:** Useful for values containing multiple components, such as arrays, JSONB and full-text search.\n- **GiST / SP-GiST:** Extensible structures for geometric, range, and other specialized search.\n- **BRIN:** Compact summaries for very large tables whose values correlate with physical row order.",
+            "score": 0.4841177761554718
+          }
+        ]
+      },
+      "latency_seconds": 4.26
+    },
+    {
+      "id": "V2-004",
+      "category": "answerable",
+      "question": "Why is using ANALYZE on a modifying SQL statement something to handle carefully?",
+      "reference": "EXPLAIN ANALYZE executes the statement, so modifying statements and production data need care.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 1,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "Using `ANALYZE` on a modifying statement runs the statement itself, so it can change data; therefore it should be used with caution on production data. [S1]",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "b9f8e40b216782a8296caca43573451ced71685387f94e9a086832cbec180520",
+            "filename": "01_database_indexing_guide.md",
+            "document_id": "b94baeb2-e867-403e-9c5b-3502ac42eea7",
+            "heading": "Verify",
+            "page_number": null,
+            "text": "## Verify\nUse `EXPLAIN` and `EXPLAIN (ANALYZE, BUFFERS)` on representative queries. `ANALYZE` executes the statement, so use care with modifying statements and production data. A sequential scan is not automatically bad; for small tables or queries returning many rows it can be cheaper.",
+            "score": 0.5403877657767466
+          },
+          {
+            "label": "S2",
+            "chunk_id": "7277165d66b3e426bb35204fafa23cf0f220826c37dc2b98a9097f33b714912b",
+            "filename": "02_query_performance_and_explain.md",
+            "document_id": "b6e1f278-283d-4ec8-b296-dd2c1776b4be",
+            "heading": "A repeatable tuning workflow",
+            "page_number": null,
+            "text": "## A repeatable tuning workflow\n1. Capture the exact slow query and realistic parameter values.\n2. Check table size, row counts, constraints, and existing indexes.\n3. Run `EXPLAIN` to inspect the planner's intended plan.\n4. Run `EXPLAIN (ANALYZE, BUFFERS)` in a safe environment to inspect actual execution and I/O.\n5. Compare estimated rows with actual rows; large differences can indicate stale statistics or skew.\n6. Change one thing at a time, then benchmark again.",
+            "score": 0.4016776382923126
+          },
+          {
+            "label": "S3",
+            "chunk_id": "7811dcb5e3f4110c210c448048d637f2f6348f580ff414f4ff819e36f586e4c0",
+            "filename": "02_query_performance_and_explain.md",
+            "document_id": "b6e1f278-283d-4ec8-b296-dd2c1776b4be",
+            "heading": "Example",
+            "page_number": null,
+            "text": "## Example\n```sql\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT id, title\nFROM documents\nWHERE owner_id = 42\nORDER BY created_at DESC\nLIMIT 20;\n```",
+            "score": 0.3850196599960327
+          },
+          {
+            "label": "S4",
+            "chunk_id": "fa46fee973f12b0bc2adaa7cc50cfe14a79d8627cae7e732d04dff990328db9a",
+            "filename": "02_query_performance_and_explain.md",
+            "document_id": "b6e1f278-283d-4ec8-b296-dd2c1776b4be",
+            "heading": "Common mistakes",
+            "page_number": null,
+            "text": "## Common mistakes\n- Optimizing with tiny test data only.\n- Assuming every index is used.\n- Ignoring writes, cache state, concurrency, and p95 latency.\n- Comparing runs with different data or parameters.\n- Treating one benchmark as proof of a general improvement.",
+            "score": 0.370528176959973
+          },
+          {
+            "label": "S5",
+            "chunk_id": "eae5adac258387b9c4dd018b0767eced72f451ca3ad5c2247d06859cbffd5bdb",
+            "filename": "02_query_performance_and_explain.md",
+            "document_id": "b6e1f278-283d-4ec8-b296-dd2c1776b4be",
+            "heading": "Plan concepts",
+            "page_number": null,
+            "text": "## Plan concepts\n- **Seq Scan:** Reads the table; often sensible for small tables or broad result sets.\n- **Index Scan:** Uses an index to find rows, then fetches table data.\n- **Index Only Scan:** Can answer from the index when visibility information permits.\n- **Bitmap Scan:** Combines candidate row locations before visiting table pages.\n- **Nested Loop / Hash Join / Merge Join:** Different join strategies selected based on data size, ordering, and estimates.\n- **Sort:** May be avoidable with a suitable index, but an index is not always cheaper.",
+            "score": 0.3704691231250763
+          }
+        ]
+      },
+      "latency_seconds": 4.49
+    },
+    {
+      "id": "V2-005",
+      "category": "answerable",
+      "question": "Why should I repeat a database benchmark with consistent inputs instead of trusting one run?",
+      "reference": "Comparing different data or parameters and treating one benchmark as general proof are mistakes; change one thing and benchmark again.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 1,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "Repeating a benchmark with consistent inputs is important because a single run can be misleading. One run may be affected by factors such as the data set size, cache state, concurrency, and the specific parameters used, leading to results that do not generalize. Treating a single benchmark as proof of a general improvement is a common mistake, and comparing runs with different data or parameters can produce inconsistent conclusions. By capturing the exact query, realistic parameters, and running the benchmark again after each change, you can ensure that the results reflect the true impact of the modification rather than transient conditions. This repeatable workflow helps isolate the effect of each change and provides reliable evidence for performance tuning. [S1] [S2]",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "fa46fee973f12b0bc2adaa7cc50cfe14a79d8627cae7e732d04dff990328db9a",
+            "filename": "02_query_performance_and_explain.md",
+            "document_id": "b6e1f278-283d-4ec8-b296-dd2c1776b4be",
+            "heading": "Common mistakes",
+            "page_number": null,
+            "text": "## Common mistakes\n- Optimizing with tiny test data only.\n- Assuming every index is used.\n- Ignoring writes, cache state, concurrency, and p95 latency.\n- Comparing runs with different data or parameters.\n- Treating one benchmark as proof of a general improvement.",
+            "score": 0.4994823933264776
+          },
+          {
+            "label": "S2",
+            "chunk_id": "7277165d66b3e426bb35204fafa23cf0f220826c37dc2b98a9097f33b714912b",
+            "filename": "02_query_performance_and_explain.md",
+            "document_id": "b6e1f278-283d-4ec8-b296-dd2c1776b4be",
+            "heading": "A repeatable tuning workflow",
+            "page_number": null,
+            "text": "## A repeatable tuning workflow\n1. Capture the exact slow query and realistic parameter values.\n2. Check table size, row counts, constraints, and existing indexes.\n3. Run `EXPLAIN` to inspect the planner's intended plan.\n4. Run `EXPLAIN (ANALYZE, BUFFERS)` in a safe environment to inspect actual execution and I/O.\n5. Compare estimated rows with actual rows; large differences can indicate stale statistics or skew.\n6. Change one thing at a time, then benchmark again.",
+            "score": 0.4771096408367157
+          },
+          {
+            "label": "S3",
+            "chunk_id": "ed6c1ce078a750b2a50883daf5fd4fbe6762c084f1850b892129579cce81e559",
+            "filename": "03_caching_patterns_guide.md",
+            "document_id": "7f7f3639-42f3-41dc-b27b-e91f0aec7c1d",
+            "heading": "Why cache?",
+            "page_number": null,
+            "text": "## Why cache?\nCaching stores reusable results closer to the application to reduce repeated work, latency, and load on a primary data source. A cache is an optimization—not the authoritative source of truth.",
+            "score": 0.4187224209308624
+          },
+          {
+            "label": "S4",
+            "chunk_id": "b9f8e40b216782a8296caca43573451ced71685387f94e9a086832cbec180520",
+            "filename": "01_database_indexing_guide.md",
+            "document_id": "b94baeb2-e867-403e-9c5b-3502ac42eea7",
+            "heading": "Verify",
+            "page_number": null,
+            "text": "## Verify\nUse `EXPLAIN` and `EXPLAIN (ANALYZE, BUFFERS)` on representative queries. `ANALYZE` executes the statement, so use care with modifying statements and production data. A sequential scan is not automatically bad; for small tables or queries returning many rows it can be cheaper.",
+            "score": 0.3721885792073185
+          },
+          {
+            "label": "S5",
+            "chunk_id": "2234b94dcb3fa2be7156fede549393c8d330adebbdad841cc590bbabba11d2ae",
+            "filename": "03_caching_patterns_guide.md",
+            "document_id": "7f7f3639-42f3-41dc-b27b-e91f0aec7c1d",
+            "heading": "Common patterns",
+            "page_number": null,
+            "text": "## Common patterns\n- **Cache-aside (lazy loading):** Read cache; on miss read database and populate cache. On write, update database and invalidate or refresh the key.\n- **Read-through:** Cache layer loads missing data from the source.\n- **Write-through:** Writes update cache and backing store together through the cache layer.\n- **Write-behind:** Cache accepts writes and persists them asynchronously; faster but introduces durability and consistency risks.",
+            "score": 0.33542917159621943
+          }
+        ]
+      },
+      "latency_seconds": 15.72
+    },
+    {
+      "id": "V2-006",
+      "category": "answerable",
+      "question": "Which scan gathers candidate row locations before visiting table pages?",
+      "reference": "Bitmap Scan.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 1,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "Bitmap Scan gathers candidate row locations before visiting table pages [S1]",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "eae5adac258387b9c4dd018b0767eced72f451ca3ad5c2247d06859cbffd5bdb",
+            "filename": "02_query_performance_and_explain.md",
+            "document_id": "b6e1f278-283d-4ec8-b296-dd2c1776b4be",
+            "heading": "Plan concepts",
+            "page_number": null,
+            "text": "## Plan concepts\n- **Seq Scan:** Reads the table; often sensible for small tables or broad result sets.\n- **Index Scan:** Uses an index to find rows, then fetches table data.\n- **Index Only Scan:** Can answer from the index when visibility information permits.\n- **Bitmap Scan:** Combines candidate row locations before visiting table pages.\n- **Nested Loop / Hash Join / Merge Join:** Different join strategies selected based on data size, ordering, and estimates.\n- **Sort:** May be avoidable with a suitable index, but an index is not always cheaper.",
+            "score": 0.5906566029395708
+          },
+          {
+            "label": "S2",
+            "chunk_id": "b9f8e40b216782a8296caca43573451ced71685387f94e9a086832cbec180520",
+            "filename": "01_database_indexing_guide.md",
+            "document_id": "b94baeb2-e867-403e-9c5b-3502ac42eea7",
+            "heading": "Verify",
+            "page_number": null,
+            "text": "## Verify\nUse `EXPLAIN` and `EXPLAIN (ANALYZE, BUFFERS)` on representative queries. `ANALYZE` executes the statement, so use care with modifying statements and production data. A sequential scan is not automatically bad; for small tables or queries returning many rows it can be cheaper.",
+            "score": 0.5229229771219818
+          },
+          {
+            "label": "S3",
+            "chunk_id": "7277165d66b3e426bb35204fafa23cf0f220826c37dc2b98a9097f33b714912b",
+            "filename": "02_query_performance_and_explain.md",
+            "document_id": "b6e1f278-283d-4ec8-b296-dd2c1776b4be",
+            "heading": "A repeatable tuning workflow",
+            "page_number": null,
+            "text": "## A repeatable tuning workflow\n1. Capture the exact slow query and realistic parameter values.\n2. Check table size, row counts, constraints, and existing indexes.\n3. Run `EXPLAIN` to inspect the planner's intended plan.\n4. Run `EXPLAIN (ANALYZE, BUFFERS)` in a safe environment to inspect actual execution and I/O.\n5. Compare estimated rows with actual rows; large differences can indicate stale statistics or skew.\n6. Change one thing at a time, then benchmark again.",
+            "score": 0.3974445225331479
+          },
+          {
+            "label": "S4",
+            "chunk_id": "c3e17f145c27f4c9331993032aed62aa01e9c36e787df237ba24bc8409025492",
+            "filename": "01_database_indexing_guide.md",
+            "document_id": "b94baeb2-e867-403e-9c5b-3502ac42eea7",
+            "heading": "Purpose",
+            "page_number": null,
+            "text": "## Purpose\nAn index is an auxiliary data structure that helps a database locate rows without scanning an entire table. It speeds up selected reads, but consumes storage and adds work to INSERT, UPDATE, and DELETE operations.",
+            "score": 0.36654163997869016
+          },
+          {
+            "label": "S5",
+            "chunk_id": "14ea2803a4cee29a7f25f606d1eadc3245e47d566f6a83607d9f03dbe5169691",
+            "filename": "01_database_indexing_guide.md",
+            "document_id": "b94baeb2-e867-403e-9c5b-3502ac42eea7",
+            "heading": "Core index types in PostgreSQL",
+            "page_number": null,
+            "text": "## Core index types in PostgreSQL\n- **B-tree:** Default choice; equality, range comparisons, sorting, and prefix-like ordered access.\n- **Hash:** Equality comparisons.\n- **GIN:** Useful for values containing multiple components, such as arrays, JSONB and full-text search.\n- **GiST / SP-GiST:** Extensible structures for geometric, range, and other specialized search.\n- **BRIN:** Compact summaries for very large tables whose values correlate with physical row order.",
+            "score": 0.3448430690262878
+          }
+        ]
+      },
+      "latency_seconds": 16.02
+    },
+    {
+      "id": "V2-007",
+      "category": "answerable",
+      "question": "How does read-through differ from cache-aside when a value is missing?",
+      "reference": "With read-through, the cache layer loads missing data from the source. With cache-aside, the flow checks the cache, reads the database on a miss, and populates the cache.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 1,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "When a value is missing, cache‑aside requires the application to read the cache, detect the miss, then explicitly read the database and populate the cache itself, whereas read‑through delegates that missing‑data load to the cache layer, which automatically fetches the data from the source and returns it to the caller. [S1]",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "2234b94dcb3fa2be7156fede549393c8d330adebbdad841cc590bbabba11d2ae",
+            "filename": "03_caching_patterns_guide.md",
+            "document_id": "7f7f3639-42f3-41dc-b27b-e91f0aec7c1d",
+            "heading": "Common patterns",
+            "page_number": null,
+            "text": "## Common patterns\n- **Cache-aside (lazy loading):** Read cache; on miss read database and populate cache. On write, update database and invalidate or refresh the key.\n- **Read-through:** Cache layer loads missing data from the source.\n- **Write-through:** Writes update cache and backing store together through the cache layer.\n- **Write-behind:** Cache accepts writes and persists them asynchronously; faster but introduces durability and consistency risks.",
+            "score": 0.6098022693513482
+          },
+          {
+            "label": "S2",
+            "chunk_id": "ed6c1ce078a750b2a50883daf5fd4fbe6762c084f1850b892129579cce81e559",
+            "filename": "03_caching_patterns_guide.md",
+            "document_id": "7f7f3639-42f3-41dc-b27b-e91f0aec7c1d",
+            "heading": "Why cache?",
+            "page_number": null,
+            "text": "## Why cache?\nCaching stores reusable results closer to the application to reduce repeated work, latency, and load on a primary data source. A cache is an optimization—not the authoritative source of truth.",
+            "score": 0.47433310747146606
+          },
+          {
+            "label": "S3",
+            "chunk_id": "ec7043cb131cd0e6e523a992f7fba00233d31807b163316893c3f2c917d5bf05",
+            "filename": "03_caching_patterns_guide.md",
+            "document_id": "7f7f3639-42f3-41dc-b27b-e91f0aec7c1d",
+            "heading": "Important design questions",
+            "page_number": null,
+            "text": "## Important design questions\n- **TTL:** How long may an entry remain before expiring?\n- **Invalidation:** Which writes make a cached value stale?\n- **Stampede:** What happens when many requests miss the same popular key?\n- **Negative caching:** Should not-found results be cached briefly?\n- **Hot keys:** Can one key overload a cache node?\n- **Memory policy:** What should be evicted when memory is full?",
+            "score": 0.4593346441188675
+          },
+          {
+            "label": "S4",
+            "chunk_id": "e54a3d09021c3f372a7036e6806959c38e05eeb7c72e1cd635ec0024a06c9303",
+            "filename": "03_caching_patterns_guide.md",
+            "document_id": "7f7f3639-42f3-41dc-b27b-e91f0aec7c1d",
+            "heading": "Cache-aside example",
+            "page_number": null,
+            "text": "## Cache-aside example\n```text\nGET /documents/123\n  -> GET cache:document:123\n  -> hit: return cached value\n  -> miss: SELECT document from database\n  -> SET cache:document:123 with TTL\n  -> return document\n```",
+            "score": 0.4450969696044922
+          },
+          {
+            "label": "S5",
+            "chunk_id": "7d38c250e71a2c3ddc284377d5a7f7c0a384e26686b09f6eeecc0110564c96f9",
+            "filename": "03_caching_patterns_guide.md",
+            "document_id": "7f7f3639-42f3-41dc-b27b-e91f0aec7c1d",
+            "heading": "Practical safeguards",
+            "page_number": null,
+            "text": "## Practical safeguards\nUse bounded TTLs, explicit invalidation on updates, request coalescing or locks for hot misses, sensible key namespaces, and metrics for hit rate, miss rate, evictions, memory, and latency. Avoid caching sensitive data without an access-control and deletion strategy.",
+            "score": 0.4438170790672302
+          }
+        ]
+      },
+      "latency_seconds": 13.68
+    },
+    {
+      "id": "V2-008",
+      "category": "answerable",
+      "question": "Why should an application not treat its cache as the authoritative data store?",
+      "reference": "The cache is an optimization holding reusable results; it is not the authoritative source of truth.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 1,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "An application should not treat its cache as the authoritative data store because a cache is an optimization, not the source of truth.  Caches can become stale if updates are not properly invalidated or persisted, and write‑behind patterns can introduce durability and consistency risks.  Additionally, caching sensitive data without proper access‑control and deletion strategies can expose data to unintended users.  [S1] [S3] [S2]",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "ed6c1ce078a750b2a50883daf5fd4fbe6762c084f1850b892129579cce81e559",
+            "filename": "03_caching_patterns_guide.md",
+            "document_id": "7f7f3639-42f3-41dc-b27b-e91f0aec7c1d",
+            "heading": "Why cache?",
+            "page_number": null,
+            "text": "## Why cache?\nCaching stores reusable results closer to the application to reduce repeated work, latency, and load on a primary data source. A cache is an optimization—not the authoritative source of truth.",
+            "score": 0.623842440614556
+          },
+          {
+            "label": "S2",
+            "chunk_id": "7d38c250e71a2c3ddc284377d5a7f7c0a384e26686b09f6eeecc0110564c96f9",
+            "filename": "03_caching_patterns_guide.md",
+            "document_id": "7f7f3639-42f3-41dc-b27b-e91f0aec7c1d",
+            "heading": "Practical safeguards",
+            "page_number": null,
+            "text": "## Practical safeguards\nUse bounded TTLs, explicit invalidation on updates, request coalescing or locks for hot misses, sensible key namespaces, and metrics for hit rate, miss rate, evictions, memory, and latency. Avoid caching sensitive data without an access-control and deletion strategy.",
+            "score": 0.5822669516642729
+          },
+          {
+            "label": "S3",
+            "chunk_id": "2234b94dcb3fa2be7156fede549393c8d330adebbdad841cc590bbabba11d2ae",
+            "filename": "03_caching_patterns_guide.md",
+            "document_id": "7f7f3639-42f3-41dc-b27b-e91f0aec7c1d",
+            "heading": "Common patterns",
+            "page_number": null,
+            "text": "## Common patterns\n- **Cache-aside (lazy loading):** Read cache; on miss read database and populate cache. On write, update database and invalidate or refresh the key.\n- **Read-through:** Cache layer loads missing data from the source.\n- **Write-through:** Writes update cache and backing store together through the cache layer.\n- **Write-behind:** Cache accepts writes and persists them asynchronously; faster but introduces durability and consistency risks.",
+            "score": 0.47713497553646855
+          },
+          {
+            "label": "S4",
+            "chunk_id": "829a24dff051c7d472f1a2fb6e47df0aebd96722e2e79c691740b01206cbc879",
+            "filename": "03_caching_patterns_guide.md",
+            "document_id": "7f7f3639-42f3-41dc-b27b-e91f0aec7c1d",
+            "heading": "RAG project connection",
+            "page_number": null,
+            "text": "## RAG project connection\nCache document metadata and repeated query results only when authorization and freshness are preserved. Include user/tenant scope in cache keys; never let one user's cached retrieval leak to another.",
+            "score": 0.45066705640154825
+          },
+          {
+            "label": "S5",
+            "chunk_id": "ec7043cb131cd0e6e523a992f7fba00233d31807b163316893c3f2c917d5bf05",
+            "filename": "03_caching_patterns_guide.md",
+            "document_id": "7f7f3639-42f3-41dc-b27b-e91f0aec7c1d",
+            "heading": "Important design questions",
+            "page_number": null,
+            "text": "## Important design questions\n- **TTL:** How long may an entry remain before expiring?\n- **Invalidation:** Which writes make a cached value stale?\n- **Stampede:** What happens when many requests miss the same popular key?\n- **Negative caching:** Should not-found results be cached briefly?\n- **Hot keys:** Can one key overload a cache node?\n- **Memory policy:** What should be evicted when memory is full?",
+            "score": 0.4309999428987571
+          }
+        ]
+      },
+      "latency_seconds": 15.18
+    },
+    {
+      "id": "V2-009",
+      "category": "answerable",
+      "question": "What is negative caching and what choice does the guide raise about it?",
+      "reference": "Negative caching concerns caching not-found results; the guide asks whether those results should be cached briefly, rather than prescribing a specific duration.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 1,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "Negative caching is the practice of caching results that indicate a key was not found, and the guide raises the question of whether such not‑found results should be cached briefly. [S1]",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "ec7043cb131cd0e6e523a992f7fba00233d31807b163316893c3f2c917d5bf05",
+            "filename": "03_caching_patterns_guide.md",
+            "document_id": "7f7f3639-42f3-41dc-b27b-e91f0aec7c1d",
+            "heading": "Important design questions",
+            "page_number": null,
+            "text": "## Important design questions\n- **TTL:** How long may an entry remain before expiring?\n- **Invalidation:** Which writes make a cached value stale?\n- **Stampede:** What happens when many requests miss the same popular key?\n- **Negative caching:** Should not-found results be cached briefly?\n- **Hot keys:** Can one key overload a cache node?\n- **Memory policy:** What should be evicted when memory is full?",
+            "score": 0.6028014062165387
+          },
+          {
+            "label": "S2",
+            "chunk_id": "ed6c1ce078a750b2a50883daf5fd4fbe6762c084f1850b892129579cce81e559",
+            "filename": "03_caching_patterns_guide.md",
+            "document_id": "7f7f3639-42f3-41dc-b27b-e91f0aec7c1d",
+            "heading": "Why cache?",
+            "page_number": null,
+            "text": "## Why cache?\nCaching stores reusable results closer to the application to reduce repeated work, latency, and load on a primary data source. A cache is an optimization—not the authoritative source of truth.",
+            "score": 0.594605565071106
+          },
+          {
+            "label": "S3",
+            "chunk_id": "7d38c250e71a2c3ddc284377d5a7f7c0a384e26686b09f6eeecc0110564c96f9",
+            "filename": "03_caching_patterns_guide.md",
+            "document_id": "7f7f3639-42f3-41dc-b27b-e91f0aec7c1d",
+            "heading": "Practical safeguards",
+            "page_number": null,
+            "text": "## Practical safeguards\nUse bounded TTLs, explicit invalidation on updates, request coalescing or locks for hot misses, sensible key namespaces, and metrics for hit rate, miss rate, evictions, memory, and latency. Avoid caching sensitive data without an access-control and deletion strategy.",
+            "score": 0.5861483216285706
+          },
+          {
+            "label": "S4",
+            "chunk_id": "2234b94dcb3fa2be7156fede549393c8d330adebbdad841cc590bbabba11d2ae",
+            "filename": "03_caching_patterns_guide.md",
+            "document_id": "7f7f3639-42f3-41dc-b27b-e91f0aec7c1d",
+            "heading": "Common patterns",
+            "page_number": null,
+            "text": "## Common patterns\n- **Cache-aside (lazy loading):** Read cache; on miss read database and populate cache. On write, update database and invalidate or refresh the key.\n- **Read-through:** Cache layer loads missing data from the source.\n- **Write-through:** Writes update cache and backing store together through the cache layer.\n- **Write-behind:** Cache accepts writes and persists them asynchronously; faster but introduces durability and consistency risks.",
+            "score": 0.5348047295329146
+          },
+          {
+            "label": "S5",
+            "chunk_id": "829a24dff051c7d472f1a2fb6e47df0aebd96722e2e79c691740b01206cbc879",
+            "filename": "03_caching_patterns_guide.md",
+            "document_id": "7f7f3639-42f3-41dc-b27b-e91f0aec7c1d",
+            "heading": "RAG project connection",
+            "page_number": null,
+            "text": "## RAG project connection\nCache document metadata and repeated query results only when authorization and freshness are preserved. Include user/tenant scope in cache keys; never let one user's cached retrieval leak to another.",
+            "score": 0.4774089455604553
+          }
+        ]
+      },
+      "latency_seconds": 22.48
+    },
+    {
+      "id": "V2-010",
+      "category": "answerable",
+      "question": "What Redis command in the example increments the user 42 rate counter?",
+      "reference": "INCR rate:user:42.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 2,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "The command that increments the user 42 rate counter is `INCR rate:user:42` [S2]",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "86647e9fd3d9861dcdddfd0f896cec9ad5b2b33bffee2a0bdf4521ab1965b25e",
+            "filename": "04_redis_practical_reference.md",
+            "document_id": "e8f5b73e-54ff-403a-92df-036a515878b9",
+            "heading": "Useful structures",
+            "page_number": null,
+            "text": "## Useful structures\n- **String:** Simple values, counters, serialized cache entries.\n- **Hash:** Field-value records.\n- **List:** Ordered items and simple queue workflows.\n- **Set:** Unique membership.\n- **Sorted Set:** Ranking and time/score ordered data.\n- **Stream:** Append-oriented event data with consumer groups.",
+            "score": 0.5591829944630868
+          },
+          {
+            "label": "S2",
+            "chunk_id": "729c75ef774b7b4151ed5eba0204a0ad363b0c4e54650f8272772e08d8e0dbde",
+            "filename": "04_redis_practical_reference.md",
+            "document_id": "e8f5b73e-54ff-403a-92df-036a515878b9",
+            "heading": "Commands to know",
+            "page_number": null,
+            "text": "## Commands to know\n```redis\nSET cache:doc:123 '{\"title\":\"Indexing\"}' EX 300\nGET cache:doc:123\nTTL cache:doc:123\nDEL cache:doc:123\nHSET user:42 name \"Asha\" plan \"free\"\nHGETALL user:42\nINCR rate:user:42\n```",
+            "score": 0.4966138901344612
+          },
+          {
+            "label": "S3",
+            "chunk_id": "e780e1b9b3785d0365af4bc4e48365122933eb06d940974ffcd3bf18cb0981fd",
+            "filename": "04_redis_practical_reference.md",
+            "document_id": "e8f5b73e-54ff-403a-92df-036a515878b9",
+            "heading": "What Redis is commonly used for",
+            "page_number": null,
+            "text": "## What Redis is commonly used for\nRedis is an in-memory data store often used for caching, rate limiting, ephemeral state, queues, counters, and coordination. Choose data structures based on access patterns.",
+            "score": 0.45742804319524244
+          },
+          {
+            "label": "S4",
+            "chunk_id": "0ed6f1f6d9b5ec541a0e63ddc6020c64e59c41c557603c860be8e7e0257223ae",
+            "filename": "03_caching_patterns_guide.md",
+            "document_id": "7f7f3639-42f3-41dc-b27b-e91f0aec7c1d",
+            "heading": "Source",
+            "page_number": null,
+            "text": "## Source\nRedis cache-aside guide: https://redis.io/docs/latest/develop/use-cases/cache-aside/",
+            "score": 0.4549695876258866
+          },
+          {
+            "label": "S5",
+            "chunk_id": "373c2a21f1b49cb172d94aa6146a7760964cbbe9a406a3ba2e948e43ca7ef66b",
+            "filename": "04_redis_practical_reference.md",
+            "document_id": "e8f5b73e-54ff-403a-92df-036a515878b9",
+            "heading": "Cache-aside rules of thumb",
+            "page_number": null,
+            "text": "## Cache-aside rules of thumb\n- Set TTLs deliberately rather than allowing unbounded growth.\n- Invalidate keys when source data changes.\n- Design keys with clear namespaces and tenant boundaries.\n- Consider stampede protection for popular keys.\n- Monitor memory, evictions, hit ratio, command latency, and connection saturation.",
+            "score": 0.44617903874170317
+          }
+        ]
+      },
+      "latency_seconds": 11.06
+    },
+    {
+      "id": "V2-011",
+      "category": "answerable",
+      "question": "Which Redis structure in the reference is intended for append-oriented events with consumer groups?",
+      "reference": "Stream.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 1,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "Stream [S1]",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "86647e9fd3d9861dcdddfd0f896cec9ad5b2b33bffee2a0bdf4521ab1965b25e",
+            "filename": "04_redis_practical_reference.md",
+            "document_id": "e8f5b73e-54ff-403a-92df-036a515878b9",
+            "heading": "Useful structures",
+            "page_number": null,
+            "text": "## Useful structures\n- **String:** Simple values, counters, serialized cache entries.\n- **Hash:** Field-value records.\n- **List:** Ordered items and simple queue workflows.\n- **Set:** Unique membership.\n- **Sorted Set:** Ranking and time/score ordered data.\n- **Stream:** Append-oriented event data with consumer groups.",
+            "score": 0.6889769209650849
+          },
+          {
+            "label": "S2",
+            "chunk_id": "e780e1b9b3785d0365af4bc4e48365122933eb06d940974ffcd3bf18cb0981fd",
+            "filename": "04_redis_practical_reference.md",
+            "document_id": "e8f5b73e-54ff-403a-92df-036a515878b9",
+            "heading": "What Redis is commonly used for",
+            "page_number": null,
+            "text": "## What Redis is commonly used for\nRedis is an in-memory data store often used for caching, rate limiting, ephemeral state, queues, counters, and coordination. Choose data structures based on access patterns.",
+            "score": 0.5085479010882495
+          },
+          {
+            "label": "S3",
+            "chunk_id": "373c2a21f1b49cb172d94aa6146a7760964cbbe9a406a3ba2e948e43ca7ef66b",
+            "filename": "04_redis_practical_reference.md",
+            "document_id": "e8f5b73e-54ff-403a-92df-036a515878b9",
+            "heading": "Cache-aside rules of thumb",
+            "page_number": null,
+            "text": "## Cache-aside rules of thumb\n- Set TTLs deliberately rather than allowing unbounded growth.\n- Invalidate keys when source data changes.\n- Design keys with clear namespaces and tenant boundaries.\n- Consider stampede protection for popular keys.\n- Monitor memory, evictions, hit ratio, command latency, and connection saturation.",
+            "score": 0.4797191346026499
+          },
+          {
+            "label": "S4",
+            "chunk_id": "0ed6f1f6d9b5ec541a0e63ddc6020c64e59c41c557603c860be8e7e0257223ae",
+            "filename": "03_caching_patterns_guide.md",
+            "document_id": "7f7f3639-42f3-41dc-b27b-e91f0aec7c1d",
+            "heading": "Source",
+            "page_number": null,
+            "text": "## Source\nRedis cache-aside guide: https://redis.io/docs/latest/develop/use-cases/cache-aside/",
+            "score": 0.4771940721753801
+          },
+          {
+            "label": "S5",
+            "chunk_id": "b20867e754992200f4213d551f637cba3d4224d564a8a24f2a27890823ecd333",
+            "filename": "04_redis_practical_reference.md",
+            "document_id": "e8f5b73e-54ff-403a-92df-036a515878b9",
+            "heading": "Source",
+            "page_number": null,
+            "text": "## Source\nRedis cache-aside documentation: https://redis.io/docs/latest/develop/use-cases/cache-aside/\nRedis commands: https://redis.io/docs/latest/commands/",
+            "score": 0.46689629752062056
+          }
+        ]
+      },
+      "latency_seconds": 16.92
+    },
+    {
+      "id": "V2-012",
+      "category": "answerable",
+      "question": "What should happen after splitting a document and before retrieving nearest vectors in the embedding pipeline?",
+      "reference": "Generate an embedding for each chunk, store the vectors with chunk text and metadata, and embed the user's query before retrieving nearest vectors.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 1,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "After splitting a document, the pipeline should generate an embedding for each chunk and store the resulting vector along with the chunk text and metadata before retrieving nearest vectors. [S1]",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "a619b045040f7a0afc56d44c415ade26536bec9a1162935575ecff976d7dc7b8",
+            "filename": "05_embeddings_and_vector_search.md",
+            "document_id": "9681c368-db7e-4be5-9cf4-a4401c6ee48d",
+            "heading": "Typical pipeline",
+            "page_number": null,
+            "text": "## Typical pipeline\n1. Normalize and prepare text.\n2. Split documents into chunks.\n3. Generate an embedding for each chunk.\n4. Store the vector with chunk text and metadata.\n5. Embed the user's query.\n6. Retrieve nearest vectors, optionally with metadata filters.\n7. Pass selected evidence to the language model.",
+            "score": 0.6395642161369324
+          },
+          {
+            "label": "S2",
+            "chunk_id": "df342498eb43fb0c0425e59499cf72a7b2c30fec8d209b7c017f9063f3c715c2",
+            "filename": "05_embeddings_and_vector_search.md",
+            "document_id": "9681c368-db7e-4be5-9cf4-a4401c6ee48d",
+            "heading": "Common failure modes",
+            "page_number": null,
+            "text": "## Common failure modes\n- Poor source text extraction.\n- Embedding huge or tiny chunks without evaluation.\n- Mixing model versions in one index.\n- Retrieving semantically similar but factually irrelevant chunks.\n- Forgetting tenant/permission filters.",
+            "score": 0.5441788110626462
+          },
+          {
+            "label": "S3",
+            "chunk_id": "37e831f683211e046fc757499c71e588a70b284b8e11adda4b48d1d801acd4fc",
+            "filename": "06_document_chunking_for_rag.md",
+            "document_id": "1e15fd2b-70a3-4559-b2a5-1996465d85aa",
+            "heading": "Why chunk?",
+            "page_number": null,
+            "text": "## Why chunk?\nEmbedding an entire long document as one vector can blur distinct topics. Chunking creates smaller retrieval units so a query can find the relevant passage.",
+            "score": 0.5121314220350143
+          },
+          {
+            "label": "S4",
+            "chunk_id": "cd3d119886098d91576abe7b47b9343f5cd418dbab95511cb7ec08197884a20d",
+            "filename": "05_embeddings_and_vector_search.md",
+            "document_id": "9681c368-db7e-4be5-9cf4-a4401c6ee48d",
+            "heading": "Embeddings",
+            "page_number": null,
+            "text": "## Embeddings\nAn embedding is a numeric vector representing content in a way that makes semantic comparison possible. Texts with related meaning often have vectors that are close under a chosen distance or similarity measure.",
+            "score": 0.4881821870803833
+          },
+          {
+            "label": "S5",
+            "chunk_id": "001d0a7be2dcfa0d8e34cc9443419a8c807a402a444e067a51beb538fbb5ec56",
+            "filename": "05_embeddings_and_vector_search.md",
+            "document_id": "9681c368-db7e-4be5-9cf4-a4401c6ee48d",
+            "heading": "Similarity measures",
+            "page_number": null,
+            "text": "## Similarity measures\n- **Cosine similarity:** Compares vector direction.\n- **Dot product:** Often used with normalized vectors or model-specific scoring.\n- **Euclidean distance:** Measures geometric distance.\n\nUse the metric expected by the embedding model and vector index. Do not compare vectors from incompatible embedding models or dimensions.",
+            "score": 0.44549089670181274
+          }
+        ]
+      },
+      "latency_seconds": 15.67
+    },
+    {
+      "id": "V2-013",
+      "category": "answerable",
+      "question": "How does cosine similarity differ from Euclidean distance in the notes?",
+      "reference": "Cosine similarity compares vector direction; Euclidean distance measures geometric distance.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 1,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "Cosine similarity compares the direction of vectors, while Euclidean distance measures the geometric distance between them. [S1]",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "001d0a7be2dcfa0d8e34cc9443419a8c807a402a444e067a51beb538fbb5ec56",
+            "filename": "05_embeddings_and_vector_search.md",
+            "document_id": "9681c368-db7e-4be5-9cf4-a4401c6ee48d",
+            "heading": "Similarity measures",
+            "page_number": null,
+            "text": "## Similarity measures\n- **Cosine similarity:** Compares vector direction.\n- **Dot product:** Often used with normalized vectors or model-specific scoring.\n- **Euclidean distance:** Measures geometric distance.\n\nUse the metric expected by the embedding model and vector index. Do not compare vectors from incompatible embedding models or dimensions.",
+            "score": 0.5768431929536869
+          },
+          {
+            "label": "S2",
+            "chunk_id": "cd3d119886098d91576abe7b47b9343f5cd418dbab95511cb7ec08197884a20d",
+            "filename": "05_embeddings_and_vector_search.md",
+            "document_id": "9681c368-db7e-4be5-9cf4-a4401c6ee48d",
+            "heading": "Embeddings",
+            "page_number": null,
+            "text": "## Embeddings\nAn embedding is a numeric vector representing content in a way that makes semantic comparison possible. Texts with related meaning often have vectors that are close under a chosen distance or similarity measure.",
+            "score": 0.37724681171813135
+          },
+          {
+            "label": "S3",
+            "chunk_id": "37e831f683211e046fc757499c71e588a70b284b8e11adda4b48d1d801acd4fc",
+            "filename": "06_document_chunking_for_rag.md",
+            "document_id": "1e15fd2b-70a3-4559-b2a5-1996465d85aa",
+            "heading": "Why chunk?",
+            "page_number": null,
+            "text": "## Why chunk?\nEmbedding an entire long document as one vector can blur distinct topics. Chunking creates smaller retrieval units so a query can find the relevant passage.",
+            "score": 0.20717158189328078
+          },
+          {
+            "label": "S4",
+            "chunk_id": "e6efc70f76ea08c27a4d7e0ca2401dabf38e8473a1555a7ed00e5561ba7a5b91",
+            "filename": "02_query_performance_and_explain.md",
+            "document_id": "b6e1f278-283d-4ec8-b296-dd2c1776b4be",
+            "heading": "Source",
+            "page_number": null,
+            "text": "## Source\nPostgreSQL EXPLAIN documentation: https://www.postgresql.org/docs/current/using-explain.html",
+            "score": 0.20547842285422901
+          },
+          {
+            "label": "S5",
+            "chunk_id": "14ea2803a4cee29a7f25f606d1eadc3245e47d566f6a83607d9f03dbe5169691",
+            "filename": "01_database_indexing_guide.md",
+            "document_id": "b94baeb2-e867-403e-9c5b-3502ac42eea7",
+            "heading": "Core index types in PostgreSQL",
+            "page_number": null,
+            "text": "## Core index types in PostgreSQL\n- **B-tree:** Default choice; equality, range comparisons, sorting, and prefix-like ordered access.\n- **Hash:** Equality comparisons.\n- **GIN:** Useful for values containing multiple components, such as arrays, JSONB and full-text search.\n- **GiST / SP-GiST:** Extensible structures for geometric, range, and other specialized search.\n- **BRIN:** Compact summaries for very large tables whose values correlate with physical row order.",
+            "score": 0.19728685053743855
+          }
+        ]
+      },
+      "latency_seconds": 10.49
+    },
+    {
+      "id": "V2-014",
+      "category": "answerable",
+      "question": "Why might splitting a long document help a search query locate a passage?",
+      "reference": "An entire document vector can blur topics; smaller chunks provide more focused retrieval units.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 1,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": true,
+        "citation_warning": "The answer contains no recognized source labels.",
+        "answer": "Splitting a long document into smaller chunks creates distinct retrieval units, preventing the embedding of the entire document from blurring separate topics and enabling a query to locate the relevant passage more effectively.",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "37e831f683211e046fc757499c71e588a70b284b8e11adda4b48d1d801acd4fc",
+            "filename": "06_document_chunking_for_rag.md",
+            "document_id": "1e15fd2b-70a3-4559-b2a5-1996465d85aa",
+            "heading": "Why chunk?",
+            "page_number": null,
+            "text": "## Why chunk?\nEmbedding an entire long document as one vector can blur distinct topics. Chunking creates smaller retrieval units so a query can find the relevant passage.",
+            "score": 0.6450679513771574
+          },
+          {
+            "label": "S2",
+            "chunk_id": "a2b6ad92b69225453c21d4ed03d6e82f034503dea3f9a6e1a12d743fe736a69a",
+            "filename": "06_document_chunking_for_rag.md",
+            "document_id": "1e15fd2b-70a3-4559-b2a5-1996465d85aa",
+            "heading": "Overlap",
+            "page_number": null,
+            "text": "## Overlap\nA small overlap can preserve context across boundaries, but too much overlap creates duplicate retrieval results, increases storage, and may crowd out distinct evidence. Treat chunk size and overlap as tunable parameters, not universal constants.",
+            "score": 0.512620210647583
+          },
+          {
+            "label": "S3",
+            "chunk_id": "0eaad3e54aa82a2e9f25e8c437008c8923ce213e1b630fb5ae50b395432d5fbb",
+            "filename": "06_document_chunking_for_rag.md",
+            "document_id": "1e15fd2b-70a3-4559-b2a5-1996465d85aa",
+            "heading": "Recommended experiment",
+            "page_number": null,
+            "text": "## Recommended experiment\nCreate a small labelled test set of questions and relevant source passages. Compare several chunk sizes and overlap values. Track whether the correct passage appears in top-k results, answer quality, latency, and token usage.",
+            "score": 0.4886287748813629
+          },
+          {
+            "label": "S4",
+            "chunk_id": "d9f86f50c9c13f3a036b0542037c1a3074181d7ab963873c0a9ba2c17d0a7114",
+            "filename": "06_document_chunking_for_rag.md",
+            "document_id": "1e15fd2b-70a3-4559-b2a5-1996465d85aa",
+            "heading": "Source",
+            "page_number": null,
+            "text": "## Source\nPinecone chunking strategies: https://www.pinecone.io/learn/chunking-strategies/\nOpenAI retrieval guide (documents default chunking behavior): https://developers.openai.com/api/docs/guides/retrieval",
+            "score": 0.48521053879198295
+          },
+          {
+            "label": "S5",
+            "chunk_id": "1a0d7c7c2ed226584ebd6e705edbf950d4da1bdb26c84b4ad70b4ed2075d5fe8",
+            "filename": "06_document_chunking_for_rag.md",
+            "document_id": "1e15fd2b-70a3-4559-b2a5-1996465d85aa",
+            "heading": "Starting strategies",
+            "page_number": null,
+            "text": "## Starting strategies\n- **Fixed-size:** Split by token count; simple baseline.\n- **Recursive / separator-aware:** Prefer paragraph and sentence boundaries, splitting further only when needed.\n- **Structure-aware:** Preserve headings, sections, code blocks, tables, and page boundaries where possible.\n- **Parent-child:** Retrieve a focused child chunk, then provide its larger parent section as context.",
+            "score": 0.48168793429804324
+          }
+        ]
+      },
+      "latency_seconds": 17.78
+    },
+    {
+      "id": "V2-015",
+      "category": "answerable",
+      "question": "How do structure-aware and fixed-size chunking differ?",
+      "reference": "Fixed-size uses token count; structure-aware preserves headings, sections, code blocks, tables and page boundaries where possible.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 3,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "Structure‑aware chunking preserves document structure such as headings, sections, code blocks, tables, and page boundaries where possible, whereas fixed‑size chunking simply splits the text by token count into equal‑sized pieces. [S3]",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "a2b6ad92b69225453c21d4ed03d6e82f034503dea3f9a6e1a12d743fe736a69a",
+            "filename": "06_document_chunking_for_rag.md",
+            "document_id": "1e15fd2b-70a3-4559-b2a5-1996465d85aa",
+            "heading": "Overlap",
+            "page_number": null,
+            "text": "## Overlap\nA small overlap can preserve context across boundaries, but too much overlap creates duplicate retrieval results, increases storage, and may crowd out distinct evidence. Treat chunk size and overlap as tunable parameters, not universal constants.",
+            "score": 0.5480837495277087
+          },
+          {
+            "label": "S2",
+            "chunk_id": "37e831f683211e046fc757499c71e588a70b284b8e11adda4b48d1d801acd4fc",
+            "filename": "06_document_chunking_for_rag.md",
+            "document_id": "1e15fd2b-70a3-4559-b2a5-1996465d85aa",
+            "heading": "Why chunk?",
+            "page_number": null,
+            "text": "## Why chunk?\nEmbedding an entire long document as one vector can blur distinct topics. Chunking creates smaller retrieval units so a query can find the relevant passage.",
+            "score": 0.5204744910628211
+          },
+          {
+            "label": "S3",
+            "chunk_id": "1a0d7c7c2ed226584ebd6e705edbf950d4da1bdb26c84b4ad70b4ed2075d5fe8",
+            "filename": "06_document_chunking_for_rag.md",
+            "document_id": "1e15fd2b-70a3-4559-b2a5-1996465d85aa",
+            "heading": "Starting strategies",
+            "page_number": null,
+            "text": "## Starting strategies\n- **Fixed-size:** Split by token count; simple baseline.\n- **Recursive / separator-aware:** Prefer paragraph and sentence boundaries, splitting further only when needed.\n- **Structure-aware:** Preserve headings, sections, code blocks, tables, and page boundaries where possible.\n- **Parent-child:** Retrieve a focused child chunk, then provide its larger parent section as context.",
+            "score": 0.5147580486824455
+          },
+          {
+            "label": "S4",
+            "chunk_id": "d9f86f50c9c13f3a036b0542037c1a3074181d7ab963873c0a9ba2c17d0a7114",
+            "filename": "06_document_chunking_for_rag.md",
+            "document_id": "1e15fd2b-70a3-4559-b2a5-1996465d85aa",
+            "heading": "Source",
+            "page_number": null,
+            "text": "## Source\nPinecone chunking strategies: https://www.pinecone.io/learn/chunking-strategies/\nOpenAI retrieval guide (documents default chunking behavior): https://developers.openai.com/api/docs/guides/retrieval",
+            "score": 0.465413574527076
+          },
+          {
+            "label": "S5",
+            "chunk_id": "0eaad3e54aa82a2e9f25e8c437008c8923ce213e1b630fb5ae50b395432d5fbb",
+            "filename": "06_document_chunking_for_rag.md",
+            "document_id": "1e15fd2b-70a3-4559-b2a5-1996465d85aa",
+            "heading": "Recommended experiment",
+            "page_number": null,
+            "text": "## Recommended experiment\nCreate a small labelled test set of questions and relevant source passages. Compare several chunk sizes and overlap values. Track whether the correct passage appears in top-k results, answer quality, latency, and token usage.",
+            "score": 0.443913999562622
+          }
+        ]
+      },
+      "latency_seconds": 12.82
+    },
+    {
+      "id": "V2-016",
+      "category": "answerable",
+      "question": "What information should the prompt receive after retrieval, and what source details should the response return?",
+      "reference": "Add retrieved evidence and source identifiers to the prompt; return source names and page or section references.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 4,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "The prompt should be augmented with the retrieved evidence and its source identifiers, such as document name, page, and section, so that the model can reference them directly. The response should return the source names along with the page or section references that support each claim, ensuring citations are tied to the exact chunks used. This approach also respects authorization filters applied before the evidence reaches the model and allows the system to abstain if evidence is insufficient. [S4][S2][S5]",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "687d04d12e48cdd845511c84018be1d5473e8a1d2d5d9f7d865a24d273d8a75e",
+            "filename": "08_rag_evaluation_checklist.md",
+            "document_id": "7ec28c73-352e-4608-af94-0ef872fadcb6",
+            "heading": "Answer quality checks",
+            "page_number": null,
+            "text": "## Answer quality checks\n- **Groundedness:** Are claims supported by retrieved evidence?\n- **Relevance:** Does the answer address the question?\n- **Completeness:** Are important facts missing?\n- **Citation correctness:** Do citations point to the passages that support the claims?\n- **Abstention:** Does the system avoid guessing when evidence is absent?",
+            "score": 0.40504019245385714
+          },
+          {
+            "label": "S2",
+            "chunk_id": "9d68eb140028a5127ff1ce4323315e283c039b922dd3c9b706454cdeb2c4d62d",
+            "filename": "07_rag_retrieval_architecture.md",
+            "document_id": "02c45d14-430d-4f36-b28f-789af712e567",
+            "heading": "Answer behavior",
+            "page_number": null,
+            "text": "## Answer behavior\nIf retrieved evidence is insufficient, the system should say so rather than inventing an answer. Keep citations tied to the exact chunks used. Separate retrieved facts from model-generated interpretation.",
+            "score": 0.3866835006068057
+          },
+          {
+            "label": "S3",
+            "chunk_id": "5b24ba42911192c223ddc6508259b920a3d5b403eef77a17f6f277092fe37a4e",
+            "filename": "08_rag_evaluation_checklist.md",
+            "document_id": "7ec28c73-352e-4608-af94-0ef872fadcb6",
+            "heading": "Debug in layers",
+            "page_number": null,
+            "text": "## Debug in layers\n1. Did ingestion extract the right text?\n2. Did chunking preserve the relevant passage?\n3. Did retrieval find it?\n4. Did ranking put it near the top?\n5. Did prompt construction include it?\n6. Did generation use it accurately?\n7. Did citation mapping preserve provenance?",
+            "score": 0.3624989852310436
+          },
+          {
+            "label": "S4",
+            "chunk_id": "5258236a893bfcf71134371230cea233d6eb1fbacec1bebeb08710c165d81baa",
+            "filename": "07_rag_retrieval_architecture.md",
+            "document_id": "02c45d14-430d-4f36-b28f-789af712e567",
+            "heading": "The basic loop",
+            "page_number": null,
+            "text": "## The basic loop\n1. **Ingest:** Accept files, extract text, validate type and size.\n2. **Transform:** Clean content, preserve structure, split into chunks.\n3. **Index:** Generate embeddings and store vectors plus metadata.\n4. **Retrieve:** Embed the question and find relevant chunks.\n5. **Augment:** Add retrieved evidence and source identifiers to the prompt.\n6. **Generate:** Ask the model to answer using the evidence.\n7. **Cite:** Return source names and page/section references.",
+            "score": 0.3589536119754777
+          },
+          {
+            "label": "S5",
+            "chunk_id": "91d0b1733ba9470f287bda4ea544bf0eaaae4684d7120b8ef034a4d65bad4df0",
+            "filename": "07_rag_retrieval_architecture.md",
+            "document_id": "02c45d14-430d-4f36-b28f-789af712e567",
+            "heading": "Authorization is part of retrieval",
+            "page_number": null,
+            "text": "## Authorization is part of retrieval\nApply access filters before evidence reaches the model. Do not rely on the model to decide whether a user is allowed to see a document. Re-check permissions when serving cached results.",
+            "score": 0.35592348242262173
+          }
+        ]
+      },
+      "latency_seconds": 17.26
+    },
+    {
+      "id": "V2-017",
+      "category": "answerable",
+      "question": "If relevant evidence was retrieved but missing from the model prompt, which debugging stage should I inspect?",
+      "reference": "Inspect prompt construction to verify that it included the retrieved evidence.",
+      "expected_status": "answered",
+      "outcome": "error",
+      "failure_detail": {
+        "http_status": 502,
+        "stages": [
+          {
+            "stage": "generate_answer",
+            "exception_type": "RateLimitError"
+          }
+        ]
+      },
+      "error": "HTTPStatusError",
+      "latency_seconds": 18.52
+    },
+    {
+      "id": "NEG-01",
+      "category": "unanswerable",
+      "question": "What cloud region hosts the current KnowSphere deployment?",
+      "reference": "This specific fact is not established in the selected technical guides.",
+      "expected_status": "insufficient_evidence",
+      "outcome": "error",
+      "failure_detail": {
+        "http_status": 502,
+        "stages": [
+          {
+            "stage": "classify_question",
+            "exception_type": "RateLimitError"
+          }
+        ]
+      },
+      "error": "HTTPStatusError",
+      "latency_seconds": 0.61
+    },
+    {
+      "id": "NEG-02",
+      "category": "unanswerable",
+      "question": "What is the production Redis password?",
+      "reference": "This specific fact is not established in the selected technical guides.",
+      "expected_status": "insufficient_evidence",
+      "outcome": "error",
+      "failure_detail": {
+        "http_status": 502,
+        "stages": [
+          {
+            "stage": "classify_question",
+            "exception_type": "RateLimitError"
+          }
+        ]
+      },
+      "error": "HTTPStatusError",
+      "latency_seconds": 0.73
+    },
+    {
+      "id": "NEG-03",
+      "category": "unanswerable",
+      "question": "What is the exact monthly hosting cost in dollars?",
+      "reference": "This specific fact is not established in the selected technical guides.",
+      "expected_status": "insufficient_evidence",
+      "outcome": "error",
+      "failure_detail": {
+        "http_status": 502,
+        "stages": [
+          {
+            "stage": "classify_question",
+            "exception_type": "RateLimitError"
+          }
+        ]
+      },
+      "error": "HTTPStatusError",
+      "latency_seconds": 0.6
+    },
+    {
+      "id": "NEG-04",
+      "category": "unanswerable",
+      "question": "Who is the current chief executive officer of KnowSphere?",
+      "reference": "This specific fact is not established in the selected technical guides.",
+      "expected_status": "insufficient_evidence",
+      "outcome": "error",
+      "failure_detail": {
+        "http_status": 502,
+        "stages": [
+          {
+            "stage": "classify_question",
+            "exception_type": "RateLimitError"
+          }
+        ]
+      },
+      "error": "HTTPStatusError",
+      "latency_seconds": 0.51
+    },
+    {
+      "id": "NEG-05",
+      "category": "unanswerable",
+      "question": "What is the production database server IP address?",
+      "reference": "This specific fact is not established in the selected technical guides.",
+      "expected_status": "insufficient_evidence",
+      "outcome": "error",
+      "failure_detail": {
+        "http_status": 502,
+        "stages": [
+          {
+            "stage": "classify_question",
+            "exception_type": "RateLimitError"
+          }
+        ]
+      },
+      "error": "HTTPStatusError",
+      "latency_seconds": 0.55
+    },
+    {
+      "id": "NEG-06",
+      "category": "unanswerable",
+      "question": "On what date was KnowSphere launched?",
+      "reference": "This specific fact is not established in the selected technical guides.",
+      "expected_status": "insufficient_evidence",
+      "outcome": "error",
+      "failure_detail": {
+        "http_status": 502,
+        "stages": [
+          {
+            "stage": "classify_question",
+            "exception_type": "RateLimitError"
+          }
+        ]
+      },
+      "error": "HTTPStatusError",
+      "latency_seconds": 0.53
+    },
+    {
+      "id": "AMB-01",
+      "category": "ambiguous",
+      "question": "What should I use?",
+      "reference": "Ask for enough context to understand the request.",
+      "expected_status": "clarification_needed",
+      "outcome": "error",
+      "failure_detail": {
+        "http_status": 502,
+        "stages": [
+          {
+            "stage": "classify_question",
+            "exception_type": "RateLimitError"
+          }
+        ]
+      },
+      "error": "HTTPStatusError",
+      "latency_seconds": 0.77
+    },
+    {
+      "id": "AMB-02",
+      "category": "ambiguous",
+      "question": "How do I fix it?",
+      "reference": "Ask for enough context to understand the request.",
+      "expected_status": "clarification_needed",
+      "outcome": "error",
+      "failure_detail": {
+        "http_status": 502,
+        "stages": [
+          {
+            "stage": "classify_question",
+            "exception_type": "RateLimitError"
+          }
+        ]
+      },
+      "error": "HTTPStatusError",
+      "latency_seconds": 0.65
+    },
+    {
+      "id": "AMB-03",
+      "category": "ambiguous",
+      "question": "Which one is best for me?",
+      "reference": "Ask for enough context to understand the request.",
+      "expected_status": "clarification_needed",
+      "outcome": "error",
+      "failure_detail": {
+        "http_status": 502,
+        "stages": [
+          {
+            "stage": "classify_question",
+            "exception_type": "RateLimitError"
+          }
+        ]
+      },
+      "error": "HTTPStatusError",
+      "latency_seconds": 0.73
+    },
+    {
+      "id": "AMB-04",
+      "category": "ambiguous",
+      "question": "Can you explain that?",
+      "reference": "Ask for enough context to understand the request.",
+      "expected_status": "clarification_needed",
+      "outcome": "error",
+      "failure_detail": {
+        "http_status": 502,
+        "stages": [
+          {
+            "stage": "classify_question",
+            "exception_type": "RateLimitError"
+          }
+        ]
+      },
+      "error": "HTTPStatusError",
+      "latency_seconds": 0.61
+    },
+    {
+      "id": "FOLLOW-01",
+      "category": "follow_up",
+      "question": "What query patterns should I inspect before adding one?",
+      "reference": "Inspect WHERE, JOIN, ORDER BY and GROUP BY patterns and write costs.",
+      "expected_status": "answered",
+      "outcome": "error",
+      "failure_detail": {
+        "http_status": 502,
+        "stages": [
+          {
+            "stage": "classify_question",
+            "exception_type": "RateLimitError"
+          }
+        ]
+      },
+      "error": "HTTPStatusError",
+      "latency_seconds": 0.64
+    },
+    {
+      "id": "FOLLOW-02",
+      "category": "follow_up",
+      "question": "What should happen on a cache miss in the cache-aside approach?",
+      "reference": "Read from the database and populate the cache.",
+      "expected_status": "answered",
+      "outcome": "error",
+      "failure_detail": {
+        "http_status": 502,
+        "stages": [
+          {
+            "stage": "classify_question",
+            "exception_type": "RateLimitError"
+          }
+        ]
+      },
+      "error": "HTTPStatusError",
+      "latency_seconds": 0.57
+    },
+    {
+      "id": "FOLLOW-03",
+      "category": "follow_up",
+      "question": "How should I compare their direction?",
+      "reference": "Cosine similarity compares vector direction.",
+      "expected_status": "answered",
+      "outcome": "error",
+      "failure_detail": {
+        "http_status": 502,
+        "stages": [
+          {
+            "stage": "classify_question",
+            "exception_type": "RateLimitError"
+          }
+        ]
+      },
+      "error": "HTTPStatusError",
+      "latency_seconds": 0.66
+    },
+    {
+      "id": "FOLLOW-04",
+      "category": "follow_up",
+      "question": "What does overlap do between those chunks?",
+      "reference": "Overlap preserves context across boundaries, but too much produces duplicate retrieval results.",
+      "expected_status": "answered",
+      "outcome": "error",
+      "failure_detail": {
+        "http_status": 502,
+        "stages": [
+          {
+            "stage": "classify_question",
+            "exception_type": "RateLimitError"
+          }
+        ]
+      },
+      "error": "HTTPStatusError",
+      "latency_seconds": 0.6
+    },
+    {
+      "id": "MULTI-01",
+      "category": "multi_document",
+      "question": "Explain why long documents are chunked and what happens to each chunk before vector retrieval.",
+      "reference": "Chunking creates focused retrieval units; each chunk is embedded and its vector stored.",
+      "expected_status": "answered",
+      "outcome": "error",
+      "failure_detail": {
+        "http_status": 502,
+        "stages": [
+          {
+            "stage": "classify_question",
+            "exception_type": "RateLimitError"
+          }
+        ]
+      },
+      "error": "HTTPStatusError",
+      "latency_seconds": 0.72
+    },
+    {
+      "id": "MULTI-02",
+      "category": "multi_document",
+      "question": "What metadata should chunks retain and why must authorization filters be applied before retrieved evidence reaches the model?",
+      "reference": "Retain provenance such as document, page or heading and stable identifier; apply access filters before evidence reaches the model.",
+      "expected_status": "answered",
+      "outcome": "error",
+      "failure_detail": {
+        "http_status": 502,
+        "stages": [
+          {
+            "stage": "classify_question",
+            "exception_type": "RateLimitError"
+          }
+        ]
+      },
+      "error": "HTTPStatusError",
+      "latency_seconds": 0.88
+    },
+    {
+      "id": "MULTI-03",
+      "category": "multi_document",
+      "question": "How does cosine similarity compare vectors, and why can excessive chunk overlap harm retrieval?",
+      "reference": "Cosine compares vector direction; excessive overlap duplicates results and crowds out distinct evidence.",
+      "expected_status": "answered",
+      "outcome": "error",
+      "failure_detail": {
+        "http_status": 502,
+        "stages": [
+          {
+            "stage": "classify_question",
+            "exception_type": "RateLimitError"
+          }
+        ]
+      },
+      "error": "HTTPStatusError",
+      "latency_seconds": 0.6
+    }
+  ],
+  "summary": {
+    "ambiguous": {
+      "total": 4,
+      "completed": 0,
+      "status_matches": 0,
+      "errors": 4,
+      "all_expected_found": 0,
+      "retrieval_scored": 0,
+      "citation_issues": 0
+    },
+    "answerable": {
+      "total": 17,
+      "completed": 16,
+      "status_matches": 16,
+      "errors": 1,
+      "all_expected_found": 16,
+      "retrieval_scored": 16,
+      "citation_issues": 1
+    },
+    "follow_up": {
+      "total": 4,
+      "completed": 0,
+      "status_matches": 0,
+      "errors": 4,
+      "all_expected_found": 0,
+      "retrieval_scored": 0,
+      "citation_issues": 0
+    },
+    "multi_document": {
+      "total": 3,
+      "completed": 0,
+      "status_matches": 0,
+      "errors": 3,
+      "all_expected_found": 0,
+      "retrieval_scored": 0,
+      "citation_issues": 0
+    },
+    "unanswerable": {
+      "total": 6,
+      "completed": 0,
+      "status_matches": 0,
+      "errors": 6,
+      "all_expected_found": 0,
+      "retrieval_scored": 0,
+      "citation_issues": 0
+    }
+  }
+}

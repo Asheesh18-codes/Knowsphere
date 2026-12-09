@@ -23,6 +23,8 @@ def legacy_service_unit_test_workspace(request, monkeypatch):
     main.app.dependency_overrides[main.get_owned_workspace] = lambda: main.WorkspaceAccess(workspace_id, workspace_id)
     # These unit tests use mock services; real locking is covered by integration tests.
     monkeypatch.setattr(main, 'OwnedWorkspaceEngine', lambda engine, access: engine)
+    monkeypatch.setattr(main, 'assess_evidence', lambda *args: 'SUFFICIENT')
+    monkeypatch.setattr(main, 'scope_has_searchable_chunks', lambda *args: True)
     try:
         yield
     finally:

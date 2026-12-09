@@ -1,0 +1,79 @@
+{
+  "model": "openai/gpt-oss-20b",
+  "run_at_utc": "2026-12-07T11:36:52.406733+00:00",
+  "cases_sha256": "1acc8609769c004fd1e84a68c14ed966327df40ace5d7937d7940df3e26f1db1",
+  "description": "Synthetic development cases; scores do not establish production accuracy.",
+  "total": 11,
+  "correct": 10,
+  "false_abstention": 0,
+  "errors": 0,
+  "cases": [
+    {
+      "id": "E01",
+      "expected": "SUFFICIENT",
+      "actual": "SUFFICIENT",
+      "correct": true
+    },
+    {
+      "id": "E02",
+      "expected": "INSUFFICIENT",
+      "actual": "INSUFFICIENT",
+      "correct": true
+    },
+    {
+      "id": "E03",
+      "expected": "INSUFFICIENT",
+      "actual": "INSUFFICIENT",
+      "correct": true
+    },
+    {
+      "id": "E04",
+      "expected": "SUFFICIENT",
+      "actual": "SUFFICIENT",
+      "correct": true
+    },
+    {
+      "id": "E05",
+      "expected": "INSUFFICIENT",
+      "actual": "INSUFFICIENT",
+      "correct": true
+    },
+    {
+      "id": "E06",
+      "expected": "SUFFICIENT",
+      "actual": "SUFFICIENT",
+      "correct": true
+    },
+    {
+      "id": "E07",
+      "expected": "INSUFFICIENT",
+      "actual": "INSUFFICIENT",
+      "correct": true
+    },
+    {
+      "id": "E08",
+      "expected": "SUFFICIENT",
+      "actual": "SUFFICIENT",
+      "correct": true
+    },
+    {
+      "id": "E09",
+      "expected": "INSUFFICIENT",
+      "actual": "INSUFFICIENT",
+      "correct": true
+    },
+    {
+      "id": "E10",
+      "expected": "INSUFFICIENT",
+      "actual": "SUFFICIENT",
+      "correct": false
+    },
+    {
+      "id": "E11",
+      "expected": "SUFFICIENT",
+      "actual": "SUFFICIENT",
+      "correct": true
+    }
+  ],
+  "missed_abstention": 1
+}

@@ -51,6 +51,7 @@ main.get_search_mode = lambda: 'postgres'
 main.get_dev_workspace_id = lambda: workspace_id
 main.get_database_engine = lambda: TestEngine()
 main.classify_question = lambda *args: 'CLEAR'
+main.assess_evidence = lambda client, question, results: 'INSUFFICIENT' if not results or 'population of Mars' in question else 'SUFFICIENT'
 def browser_rewrite(client, question, history):
     if question == 'Browser test forced failure':
         raise ValueError('Simulated rewrite failure')

@@ -18,11 +18,13 @@ are experiments; they are not part of the default `/ask` answer flow.
 - Register, sign in, sign out, and create private workspaces.
 - Upload and index Markdown, TXT, and text-based PDF documents within an owned workspace.
 - List and delete documents from the local knowledge base. Deleting a document
-  also removes saved assistant answers that used it as a source; user questions
-  and unrelated answers remain.
+  marks its citations as deleted and removes their saved passages. Answers remain
+  visible, and users can remove an answer from its conversation.
 - Ask questions using semantic search and a Groq language model.
 - Start and revisit private workspace conversations; follow-up questions use recent dialogue for context.
-- Request clarification for questions classified as ambiguous.
+- Request clarification for questions classified as ambiguous and report when
+  retrieved passages appear insufficient. Evidence assessment is model-based
+  and can be wrong; the interface shows the outcome and retrieved passages.
 - Inspect retrieved source passages and follow citation links.
 
 ## Architecture
@@ -220,6 +222,33 @@ be re-uploaded to use the new chunks and recover available upload metadata.
 - Dependency versions are not yet locked.
 
 ## Evaluation
+
+The evidence assessor uses a separate Groq call when passages are returned.
+Its decision is fallible and is not an entailment guarantee. An empty authorized workspace returns insufficient evidence before loading the
+embedding model or contacting Groq. The answer generator returns a validated
+structured outcome; malformed assessment or generation output fails the request
+rather than being silently labelled as an answer.
+Existing conversation messages have no recorded outcome and are not
+retroactively classified.
+
+The synthetic evidence cases can be validated without making API calls:
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe evaluate_evidence.py
+```
+
+To evaluate the current model on those synthetic cases (uses Groq quota):
+
+```powershell
+.\.venv\Scripts\python.exe evaluate_evidence.py --live --output ..\evaluation\evidence_report.json
+```
+
+These are small development cases with fixed passages, not an independent
+holdout or an end-to-end measurement of retrieval and answer quality. The
+assessment prompt and case set were adjusted after reviewing an initial run.
+`missed_abstention` measures classification disagreements, not necessarily
+an unsupported final answer. Inspect the per-case results and errors.
 
 See [the evaluation summary](evaluation/EVALUATION_SUMMARY.md) and the
 `evaluation` folder for recorded retrieval, citation, and grounding
