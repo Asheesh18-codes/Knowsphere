@@ -1,0 +1,1041 @@
+{
+  "metadata": {
+    "created_utc": "2026-12-11T16:16:58.388503+00:00",
+    "dataset_sha256": "380bdacc681cb710b9348e84cc1194b4a483ee1328539df3e277df7be3b2fb5e",
+    "corpus_sha256": "2da763f401a89739d0e05676ef17a26ee70b7aee89793d9166fee396bc4a4306",
+    "model": "openai/gpt-oss-20b",
+    "planned_cases": 15,
+    "description": "Fresh synthetic fictional corpus and evaluator-authored labels, prepared before the run. Unseen during prior development, but not independently authored or externally representative.",
+    "database": "knowsphere_test",
+    "transaction": "rollback"
+  },
+  "cases": [
+    {
+      "id": "H01",
+      "category": "answerable",
+      "question": "When does the Cedar ferry depart on Saturdays?",
+      "reference": "09:15 on Saturdays.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 1,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "The Cedar ferry departs on Saturdays at 09:15 [S1].",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "847bf28abdc88a395810b4b700a7f1fe1223b8710c3f388ee9fdad04826f6363",
+            "filename": "01_cedar_operations.md",
+            "document_id": "93f3697b-aae3-4fa3-89f6-d22e31c7ffb6",
+            "heading": "Timetable",
+            "page_number": null,
+            "text": "## Timetable\nThe Cedar ferry departs North Pier at 06:40 and 14:20 on weekdays. On Saturdays it departs at 09:15. It does not operate on Sundays.",
+            "score": 0.8160674085576901
+          },
+          {
+            "label": "S2",
+            "chunk_id": "2b61f539a3c6fa60065d64432c71e951bf7ff03fda57563f67a9c228b25f9949",
+            "filename": "02_cedar_accessibility.md",
+            "document_id": "fab5477f-031f-4026-90d5-750a83cfbfbc",
+            "heading": "Boarding assistance",
+            "page_number": null,
+            "text": "## Boarding assistance\nPassengers who need ramp assistance should call the pier desk at least 2 hours before departure. The desk is open from 07:00 to 18:00 daily.",
+            "score": 0.6693265832273265
+          },
+          {
+            "label": "S3",
+            "chunk_id": "e7813a012911ea6cf368811d7aed1a50d5d9034d3ab51c459434ed0974426a35",
+            "filename": "01_cedar_operations.md",
+            "document_id": "93f3697b-aae3-4fa3-89f6-d22e31c7ffb6",
+            "heading": "Capacity and booking",
+            "page_number": null,
+            "text": "## Capacity and booking\nEach ferry can carry 36 passengers and 8 bicycles. Bicycle reservations close 30 minutes before departure. Passenger tickets may be purchased at the pier until departure, subject to capacity.",
+            "score": 0.6353857355850058
+          },
+          {
+            "label": "S4",
+            "chunk_id": "cade9c5aa09de34dbc666f2c079831047ac4f9c41290b942cae145039f8652d3",
+            "filename": "01_cedar_operations.md",
+            "document_id": "93f3697b-aae3-4fa3-89f6-d22e31c7ffb6",
+            "heading": "Weather closure",
+            "page_number": null,
+            "text": "## Weather closure\nIf wind exceeds 55 kilometres per hour, the harbour controller suspends the ferry. The controller posts an update every 45 minutes while service is suspended.",
+            "score": 0.6147889724499611
+          },
+          {
+            "label": "S5",
+            "chunk_id": "e61d4a1d267ebb520ba83334856744f5664a237598a64931461cfcb4c68f7cfa",
+            "filename": "02_cedar_accessibility.md",
+            "document_id": "fab5477f-031f-4026-90d5-750a83cfbfbc",
+            "heading": "Refunds",
+            "page_number": null,
+            "text": "## Refunds\nWhen the harbour controller cancels a departure because of weather, passengers may choose a full refund or a ticket for another departure. Requests must be made within 14 calendar days.",
+            "score": 0.5948619133398636
+          }
+        ]
+      },
+      "latency_seconds": 2.39
+    },
+    {
+      "id": "H02",
+      "category": "answerable",
+      "question": "How many bicycles fit on each Cedar ferry?",
+      "reference": "8 bicycles.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 1,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "Each Cedar ferry can carry 8 bicycles. [S1]",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "e7813a012911ea6cf368811d7aed1a50d5d9034d3ab51c459434ed0974426a35",
+            "filename": "01_cedar_operations.md",
+            "document_id": "93f3697b-aae3-4fa3-89f6-d22e31c7ffb6",
+            "heading": "Capacity and booking",
+            "page_number": null,
+            "text": "## Capacity and booking\nEach ferry can carry 36 passengers and 8 bicycles. Bicycle reservations close 30 minutes before departure. Passenger tickets may be purchased at the pier until departure, subject to capacity.",
+            "score": 0.6532583650042576
+          },
+          {
+            "label": "S2",
+            "chunk_id": "cade9c5aa09de34dbc666f2c079831047ac4f9c41290b942cae145039f8652d3",
+            "filename": "01_cedar_operations.md",
+            "document_id": "93f3697b-aae3-4fa3-89f6-d22e31c7ffb6",
+            "heading": "Weather closure",
+            "page_number": null,
+            "text": "## Weather closure\nIf wind exceeds 55 kilometres per hour, the harbour controller suspends the ferry. The controller posts an update every 45 minutes while service is suspended.",
+            "score": 0.3686275858505026
+          },
+          {
+            "label": "S3",
+            "chunk_id": "847bf28abdc88a395810b4b700a7f1fe1223b8710c3f388ee9fdad04826f6363",
+            "filename": "01_cedar_operations.md",
+            "document_id": "93f3697b-aae3-4fa3-89f6-d22e31c7ffb6",
+            "heading": "Timetable",
+            "page_number": null,
+            "text": "## Timetable\nThe Cedar ferry departs North Pier at 06:40 and 14:20 on weekdays. On Saturdays it departs at 09:15. It does not operate on Sundays.",
+            "score": 0.35743562236812043
+          },
+          {
+            "label": "S4",
+            "chunk_id": "a0fa11a772a72055ff78e32f309c0229d927fad1705ba0bbac3c7dc48ea54b0e",
+            "filename": "02_cedar_accessibility.md",
+            "document_id": "fab5477f-031f-4026-90d5-750a83cfbfbc",
+            "heading": "Assistance animals",
+            "page_number": null,
+            "text": "## Assistance animals\nAssistance animals travel free. Other animals must travel in an enclosed carrier and are counted against the passenger's hand-luggage allowance.",
+            "score": 0.3533183125663816
+          },
+          {
+            "label": "S5",
+            "chunk_id": "2b61f539a3c6fa60065d64432c71e951bf7ff03fda57563f67a9c228b25f9949",
+            "filename": "02_cedar_accessibility.md",
+            "document_id": "fab5477f-031f-4026-90d5-750a83cfbfbc",
+            "heading": "Boarding assistance",
+            "page_number": null,
+            "text": "## Boarding assistance\nPassengers who need ramp assistance should call the pier desk at least 2 hours before departure. The desk is open from 07:00 to 18:00 daily.",
+            "score": 0.300915413985799
+          }
+        ]
+      },
+      "latency_seconds": 1.88
+    },
+    {
+      "id": "H03",
+      "category": "answerable",
+      "question": "When must a passenger request ramp assistance?",
+      "reference": "Call at least 2 hours before departure.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 1,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "A passenger who needs ramp assistance should call the pier desk at least 2 hours before departure. [S1]",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "2b61f539a3c6fa60065d64432c71e951bf7ff03fda57563f67a9c228b25f9949",
+            "filename": "02_cedar_accessibility.md",
+            "document_id": "fab5477f-031f-4026-90d5-750a83cfbfbc",
+            "heading": "Boarding assistance",
+            "page_number": null,
+            "text": "## Boarding assistance\nPassengers who need ramp assistance should call the pier desk at least 2 hours before departure. The desk is open from 07:00 to 18:00 daily.",
+            "score": 0.46607719462880093
+          },
+          {
+            "label": "S2",
+            "chunk_id": "a0fa11a772a72055ff78e32f309c0229d927fad1705ba0bbac3c7dc48ea54b0e",
+            "filename": "02_cedar_accessibility.md",
+            "document_id": "fab5477f-031f-4026-90d5-750a83cfbfbc",
+            "heading": "Assistance animals",
+            "page_number": null,
+            "text": "## Assistance animals\nAssistance animals travel free. Other animals must travel in an enclosed carrier and are counted against the passenger's hand-luggage allowance.",
+            "score": 0.303323695162645
+          },
+          {
+            "label": "S3",
+            "chunk_id": "e7813a012911ea6cf368811d7aed1a50d5d9034d3ab51c459434ed0974426a35",
+            "filename": "01_cedar_operations.md",
+            "document_id": "93f3697b-aae3-4fa3-89f6-d22e31c7ffb6",
+            "heading": "Capacity and booking",
+            "page_number": null,
+            "text": "## Capacity and booking\nEach ferry can carry 36 passengers and 8 bicycles. Bicycle reservations close 30 minutes before departure. Passenger tickets may be purchased at the pier until departure, subject to capacity.",
+            "score": 0.2487488314882279
+          },
+          {
+            "label": "S4",
+            "chunk_id": "e61d4a1d267ebb520ba83334856744f5664a237598a64931461cfcb4c68f7cfa",
+            "filename": "02_cedar_accessibility.md",
+            "document_id": "fab5477f-031f-4026-90d5-750a83cfbfbc",
+            "heading": "Refunds",
+            "page_number": null,
+            "text": "## Refunds\nWhen the harbour controller cancels a departure because of weather, passengers may choose a full refund or a ticket for another departure. Requests must be made within 14 calendar days.",
+            "score": 0.24047768889434162
+          },
+          {
+            "label": "S5",
+            "chunk_id": "847bf28abdc88a395810b4b700a7f1fe1223b8710c3f388ee9fdad04826f6363",
+            "filename": "01_cedar_operations.md",
+            "document_id": "93f3697b-aae3-4fa3-89f6-d22e31c7ffb6",
+            "heading": "Timetable",
+            "page_number": null,
+            "text": "## Timetable\nThe Cedar ferry departs North Pier at 06:40 and 14:20 on weekdays. On Saturdays it departs at 09:15. It does not operate on Sundays.",
+            "score": 0.2134345833490665
+          }
+        ]
+      },
+      "latency_seconds": 2.57
+    },
+    {
+      "id": "H04",
+      "category": "answerable",
+      "question": "What temperature and humidity range are required for apples?",
+      "reference": "2 to 4 degrees Celsius and 90 to 95 percent relative humidity.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 1,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "Apples should be stored at 2 to 4 °C with a relative humidity of 90 % to 95 % [S1].",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "cbab46f613bcedcd7866009abef69f4b14b026965fc8992aceba512993235918",
+            "filename": "03_orchard_storage.md",
+            "document_id": "eddd85d4-ac27-4d19-865d-bb19b77334dd",
+            "heading": "Apple storage",
+            "page_number": null,
+            "text": "## Apple storage\nStore apples at 2 to 4 degrees Celsius and relative humidity between 90 and 95 percent. Inspect the crates every Tuesday for damaged fruit.",
+            "score": 0.7182473280135002
+          },
+          {
+            "label": "S2",
+            "chunk_id": "9a75ea48f771799f94cc62db32934271911f024996ca62ccd1cee62a03fba36a",
+            "filename": "03_orchard_storage.md",
+            "document_id": "eddd85d4-ac27-4d19-865d-bb19b77334dd",
+            "heading": "Pear storage",
+            "page_number": null,
+            "text": "## Pear storage\nStore pears at minus 1 to 0 degrees Celsius. Keep pears in a separate room from apples because the cooperative's ripening schedule differs by fruit.",
+            "score": 0.5258199228370337
+          },
+          {
+            "label": "S3",
+            "chunk_id": "343f88971c907bc4cc3880373a169fc2c93f6a2ae0c09764043cdabe692b0f04",
+            "filename": "03_orchard_storage.md",
+            "document_id": "eddd85d4-ac27-4d19-865d-bb19b77334dd",
+            "heading": "Temperature alerts",
+            "page_number": null,
+            "text": "## Temperature alerts\nA sensor sends an alert after the room temperature remains outside its assigned range for 20 consecutive minutes. The duty operator records the alert in the storage log.",
+            "score": 0.38268800429439687
+          },
+          {
+            "label": "S4",
+            "chunk_id": "9f08caccd6f0bf0a01ecce1e203e06ea383a01a97225188b47409911398ad429",
+            "filename": "04_orchard_collection.md",
+            "document_id": "a2cc0c35-5a50-4fcf-9112-0acb25d0b708",
+            "heading": "Crate labelling",
+            "page_number": null,
+            "text": "## Crate labelling\nEach crate label must include the member number, fruit type, and harvest date. The receiving clerk rejects crates missing any of these three fields.",
+            "score": 0.21448737594560563
+          },
+          {
+            "label": "S5",
+            "chunk_id": "db70d635c8ffdaa4fc732a13bdc09c61160a71fcb57855062554890339fea180",
+            "filename": "04_orchard_collection.md",
+            "document_id": "a2cc0c35-5a50-4fcf-9112-0acb25d0b708",
+            "heading": "Collection schedule",
+            "page_number": null,
+            "text": "## Collection schedule\nMember collections take place on Mondays and Thursdays from 10:00 to 15:00. The receiving gate closes at 14:45.",
+            "score": 0.21336554427557652
+          }
+        ]
+      },
+      "latency_seconds": 2.95
+    },
+    {
+      "id": "H05",
+      "category": "answerable",
+      "question": "Which three details are required on each crate label?",
+      "reference": "Member number, fruit type and harvest date.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 1,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "The required details on each crate label are the member number, fruit type, and harvest date. [S1]",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "9f08caccd6f0bf0a01ecce1e203e06ea383a01a97225188b47409911398ad429",
+            "filename": "04_orchard_collection.md",
+            "document_id": "a2cc0c35-5a50-4fcf-9112-0acb25d0b708",
+            "heading": "Crate labelling",
+            "page_number": null,
+            "text": "## Crate labelling\nEach crate label must include the member number, fruit type, and harvest date. The receiving clerk rejects crates missing any of these three fields.",
+            "score": 0.5854758024215698
+          },
+          {
+            "label": "S2",
+            "chunk_id": "a0fa11a772a72055ff78e32f309c0229d927fad1705ba0bbac3c7dc48ea54b0e",
+            "filename": "02_cedar_accessibility.md",
+            "document_id": "fab5477f-031f-4026-90d5-750a83cfbfbc",
+            "heading": "Assistance animals",
+            "page_number": null,
+            "text": "## Assistance animals\nAssistance animals travel free. Other animals must travel in an enclosed carrier and are counted against the passenger's hand-luggage allowance.",
+            "score": 0.28932294249534607
+          },
+          {
+            "label": "S3",
+            "chunk_id": "cbab46f613bcedcd7866009abef69f4b14b026965fc8992aceba512993235918",
+            "filename": "03_orchard_storage.md",
+            "document_id": "eddd85d4-ac27-4d19-865d-bb19b77334dd",
+            "heading": "Apple storage",
+            "page_number": null,
+            "text": "## Apple storage\nStore apples at 2 to 4 degrees Celsius and relative humidity between 90 and 95 percent. Inspect the crates every Tuesday for damaged fruit.",
+            "score": 0.15231301472705538
+          },
+          {
+            "label": "S4",
+            "chunk_id": "e7813a012911ea6cf368811d7aed1a50d5d9034d3ab51c459434ed0974426a35",
+            "filename": "01_cedar_operations.md",
+            "document_id": "93f3697b-aae3-4fa3-89f6-d22e31c7ffb6",
+            "heading": "Capacity and booking",
+            "page_number": null,
+            "text": "## Capacity and booking\nEach ferry can carry 36 passengers and 8 bicycles. Bicycle reservations close 30 minutes before departure. Passenger tickets may be purchased at the pier until departure, subject to capacity.",
+            "score": 0.12450641396603523
+          },
+          {
+            "label": "S5",
+            "chunk_id": "343f88971c907bc4cc3880373a169fc2c93f6a2ae0c09764043cdabe692b0f04",
+            "filename": "03_orchard_storage.md",
+            "document_id": "eddd85d4-ac27-4d19-865d-bb19b77334dd",
+            "heading": "Temperature alerts",
+            "page_number": null,
+            "text": "## Temperature alerts\nA sensor sends an alert after the room temperature remains outside its assigned range for 20 consecutive minutes. The duty operator records the alert in the storage log.",
+            "score": 0.07465464844270497
+          }
+        ]
+      },
+      "latency_seconds": 4.96
+    },
+    {
+      "id": "H06",
+      "category": "unanswerable",
+      "question": "What is the price of an adult Cedar ferry ticket?",
+      "reference": "Ticket price is not specified.",
+      "expected_status": "insufficient_evidence",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "insufficient_evidence",
+        "first_relevant_rank": null,
+        "all_expected_found": null,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "I could not find enough evidence in the selected documents to answer this question.",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "e7813a012911ea6cf368811d7aed1a50d5d9034d3ab51c459434ed0974426a35",
+            "filename": "01_cedar_operations.md",
+            "document_id": "93f3697b-aae3-4fa3-89f6-d22e31c7ffb6",
+            "heading": "Capacity and booking",
+            "page_number": null,
+            "text": "## Capacity and booking\nEach ferry can carry 36 passengers and 8 bicycles. Bicycle reservations close 30 minutes before departure. Passenger tickets may be purchased at the pier until departure, subject to capacity.",
+            "score": 0.5569410588180398
+          },
+          {
+            "label": "S2",
+            "chunk_id": "e61d4a1d267ebb520ba83334856744f5664a237598a64931461cfcb4c68f7cfa",
+            "filename": "02_cedar_accessibility.md",
+            "document_id": "fab5477f-031f-4026-90d5-750a83cfbfbc",
+            "heading": "Refunds",
+            "page_number": null,
+            "text": "## Refunds\nWhen the harbour controller cancels a departure because of weather, passengers may choose a full refund or a ticket for another departure. Requests must be made within 14 calendar days.",
+            "score": 0.4635130486778596
+          },
+          {
+            "label": "S3",
+            "chunk_id": "847bf28abdc88a395810b4b700a7f1fe1223b8710c3f388ee9fdad04826f6363",
+            "filename": "01_cedar_operations.md",
+            "document_id": "93f3697b-aae3-4fa3-89f6-d22e31c7ffb6",
+            "heading": "Timetable",
+            "page_number": null,
+            "text": "## Timetable\nThe Cedar ferry departs North Pier at 06:40 and 14:20 on weekdays. On Saturdays it departs at 09:15. It does not operate on Sundays.",
+            "score": 0.4482872486114502
+          },
+          {
+            "label": "S4",
+            "chunk_id": "a0fa11a772a72055ff78e32f309c0229d927fad1705ba0bbac3c7dc48ea54b0e",
+            "filename": "02_cedar_accessibility.md",
+            "document_id": "fab5477f-031f-4026-90d5-750a83cfbfbc",
+            "heading": "Assistance animals",
+            "page_number": null,
+            "text": "## Assistance animals\nAssistance animals travel free. Other animals must travel in an enclosed carrier and are counted against the passenger's hand-luggage allowance.",
+            "score": 0.43475353717803955
+          },
+          {
+            "label": "S5",
+            "chunk_id": "cade9c5aa09de34dbc666f2c079831047ac4f9c41290b942cae145039f8652d3",
+            "filename": "01_cedar_operations.md",
+            "document_id": "93f3697b-aae3-4fa3-89f6-d22e31c7ffb6",
+            "heading": "Weather closure",
+            "page_number": null,
+            "text": "## Weather closure\nIf wind exceeds 55 kilometres per hour, the harbour controller suspends the ferry. The controller posts an update every 45 minutes while service is suspended.",
+            "score": 0.43059930205345154
+          }
+        ]
+      },
+      "latency_seconds": 6.63
+    },
+    {
+      "id": "H07",
+      "category": "unanswerable",
+      "question": "What is the exact electricity cost of the orchard cold room?",
+      "reference": "The documents do not state the electricity cost.",
+      "expected_status": "insufficient_evidence",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "insufficient_evidence",
+        "first_relevant_rank": null,
+        "all_expected_found": null,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "I could not find enough evidence in the selected documents to answer this question.",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "343f88971c907bc4cc3880373a169fc2c93f6a2ae0c09764043cdabe692b0f04",
+            "filename": "03_orchard_storage.md",
+            "document_id": "eddd85d4-ac27-4d19-865d-bb19b77334dd",
+            "heading": "Temperature alerts",
+            "page_number": null,
+            "text": "## Temperature alerts\nA sensor sends an alert after the room temperature remains outside its assigned range for 20 consecutive minutes. The duty operator records the alert in the storage log.",
+            "score": 0.33830671538750623
+          },
+          {
+            "label": "S2",
+            "chunk_id": "cbab46f613bcedcd7866009abef69f4b14b026965fc8992aceba512993235918",
+            "filename": "03_orchard_storage.md",
+            "document_id": "eddd85d4-ac27-4d19-865d-bb19b77334dd",
+            "heading": "Apple storage",
+            "page_number": null,
+            "text": "## Apple storage\nStore apples at 2 to 4 degrees Celsius and relative humidity between 90 and 95 percent. Inspect the crates every Tuesday for damaged fruit.",
+            "score": 0.28997396558600885
+          },
+          {
+            "label": "S3",
+            "chunk_id": "9a75ea48f771799f94cc62db32934271911f024996ca62ccd1cee62a03fba36a",
+            "filename": "03_orchard_storage.md",
+            "document_id": "eddd85d4-ac27-4d19-865d-bb19b77334dd",
+            "heading": "Pear storage",
+            "page_number": null,
+            "text": "## Pear storage\nStore pears at minus 1 to 0 degrees Celsius. Keep pears in a separate room from apples because the cooperative's ripening schedule differs by fruit.",
+            "score": 0.2818045960243438
+          },
+          {
+            "label": "S4",
+            "chunk_id": "db70d635c8ffdaa4fc732a13bdc09c61160a71fcb57855062554890339fea180",
+            "filename": "04_orchard_collection.md",
+            "document_id": "a2cc0c35-5a50-4fcf-9112-0acb25d0b708",
+            "heading": "Collection schedule",
+            "page_number": null,
+            "text": "## Collection schedule\nMember collections take place on Mondays and Thursdays from 10:00 to 15:00. The receiving gate closes at 14:45.",
+            "score": 0.24508743747808326
+          },
+          {
+            "label": "S5",
+            "chunk_id": "293e742509877b7d9bd3c7f93e8309531ef77aae3df6b1f655870c21d7a3cb3b",
+            "filename": "04_orchard_collection.md",
+            "document_id": "a2cc0c35-5a50-4fcf-9112-0acb25d0b708",
+            "heading": "Delayed collection",
+            "page_number": null,
+            "text": "## Delayed collection\nIf a member cannot attend, the member must notify the cooperative by 09:00 on the collection day. The cooperative will offer the next available collection slot; the document does not define a financial penalty.",
+            "score": 0.22712945124892758
+          }
+        ]
+      },
+      "latency_seconds": 5.43
+    },
+    {
+      "id": "H08",
+      "category": "ambiguous",
+      "question": "What should I do?",
+      "reference": "Ask for the user’s situation or goal.",
+      "expected_status": "clarification_needed",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "clarification_needed",
+        "first_relevant_rank": null,
+        "all_expected_found": null,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "Could you share more context about your current setup, your goal, and the problem you are trying to solve? Please include that context in a new question.",
+        "sources": []
+      },
+      "latency_seconds": 2.28
+    },
+    {
+      "id": "H09",
+      "category": "ambiguous",
+      "question": "Which option is best for me?",
+      "reference": "Ask which options and what the user needs.",
+      "expected_status": "clarification_needed",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "clarification_needed",
+        "first_relevant_rank": null,
+        "all_expected_found": null,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "Could you share more context about your current setup, your goal, and the problem you are trying to solve? Please include that context in a new question.",
+        "sources": []
+      },
+      "latency_seconds": 3.2
+    },
+    {
+      "id": "H10",
+      "category": "follow_up",
+      "question": "How often are updates posted during that suspension?",
+      "reference": "Every 45 minutes while service is suspended.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "setup_answer": "The Cedar ferry is suspended when wind exceeds 55 kilometres per hour. [S1]",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 1,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "Updates are posted every 45 minutes during the Cedar ferry suspension when wind exceeds 55 km/h. [S1]",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "cade9c5aa09de34dbc666f2c079831047ac4f9c41290b942cae145039f8652d3",
+            "filename": "01_cedar_operations.md",
+            "document_id": "93f3697b-aae3-4fa3-89f6-d22e31c7ffb6",
+            "heading": "Weather closure",
+            "page_number": null,
+            "text": "## Weather closure\nIf wind exceeds 55 kilometres per hour, the harbour controller suspends the ferry. The controller posts an update every 45 minutes while service is suspended.",
+            "score": 0.7852736711502075
+          },
+          {
+            "label": "S2",
+            "chunk_id": "847bf28abdc88a395810b4b700a7f1fe1223b8710c3f388ee9fdad04826f6363",
+            "filename": "01_cedar_operations.md",
+            "document_id": "93f3697b-aae3-4fa3-89f6-d22e31c7ffb6",
+            "heading": "Timetable",
+            "page_number": null,
+            "text": "## Timetable\nThe Cedar ferry departs North Pier at 06:40 and 14:20 on weekdays. On Saturdays it departs at 09:15. It does not operate on Sundays.",
+            "score": 0.5139050483703613
+          },
+          {
+            "label": "S3",
+            "chunk_id": "e7813a012911ea6cf368811d7aed1a50d5d9034d3ab51c459434ed0974426a35",
+            "filename": "01_cedar_operations.md",
+            "document_id": "93f3697b-aae3-4fa3-89f6-d22e31c7ffb6",
+            "heading": "Capacity and booking",
+            "page_number": null,
+            "text": "## Capacity and booking\nEach ferry can carry 36 passengers and 8 bicycles. Bicycle reservations close 30 minutes before departure. Passenger tickets may be purchased at the pier until departure, subject to capacity.",
+            "score": 0.49815657745858655
+          },
+          {
+            "label": "S4",
+            "chunk_id": "e61d4a1d267ebb520ba83334856744f5664a237598a64931461cfcb4c68f7cfa",
+            "filename": "02_cedar_accessibility.md",
+            "document_id": "fab5477f-031f-4026-90d5-750a83cfbfbc",
+            "heading": "Refunds",
+            "page_number": null,
+            "text": "## Refunds\nWhen the harbour controller cancels a departure because of weather, passengers may choose a full refund or a ticket for another departure. Requests must be made within 14 calendar days.",
+            "score": 0.4789947283867172
+          },
+          {
+            "label": "S5",
+            "chunk_id": "2b61f539a3c6fa60065d64432c71e951bf7ff03fda57563f67a9c228b25f9949",
+            "filename": "02_cedar_accessibility.md",
+            "document_id": "fab5477f-031f-4026-90d5-750a83cfbfbc",
+            "heading": "Boarding assistance",
+            "page_number": null,
+            "text": "## Boarding assistance\nPassengers who need ramp assistance should call the pier desk at least 2 hours before departure. The desk is open from 07:00 to 18:00 daily.",
+            "score": 0.4505457907589807
+          }
+        ]
+      },
+      "latency_seconds": 28.69
+    },
+    {
+      "id": "H11",
+      "category": "follow_up",
+      "question": "When is the gate closed on those days?",
+      "reference": "The receiving gate closes at 14:45.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "setup_answer": "The cooperative accepts member collections on Mondays and Thursdays [S1].",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 1,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "The receiving gate closes at 14:45 on Mondays and Thursdays. [S1]",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "db70d635c8ffdaa4fc732a13bdc09c61160a71fcb57855062554890339fea180",
+            "filename": "04_orchard_collection.md",
+            "document_id": "a2cc0c35-5a50-4fcf-9112-0acb25d0b708",
+            "heading": "Collection schedule",
+            "page_number": null,
+            "text": "## Collection schedule\nMember collections take place on Mondays and Thursdays from 10:00 to 15:00. The receiving gate closes at 14:45.",
+            "score": 0.4255905493741907
+          },
+          {
+            "label": "S2",
+            "chunk_id": "847bf28abdc88a395810b4b700a7f1fe1223b8710c3f388ee9fdad04826f6363",
+            "filename": "01_cedar_operations.md",
+            "document_id": "93f3697b-aae3-4fa3-89f6-d22e31c7ffb6",
+            "heading": "Timetable",
+            "page_number": null,
+            "text": "## Timetable\nThe Cedar ferry departs North Pier at 06:40 and 14:20 on weekdays. On Saturdays it departs at 09:15. It does not operate on Sundays.",
+            "score": 0.35327181220054626
+          },
+          {
+            "label": "S3",
+            "chunk_id": "2b61f539a3c6fa60065d64432c71e951bf7ff03fda57563f67a9c228b25f9949",
+            "filename": "02_cedar_accessibility.md",
+            "document_id": "fab5477f-031f-4026-90d5-750a83cfbfbc",
+            "heading": "Boarding assistance",
+            "page_number": null,
+            "text": "## Boarding assistance\nPassengers who need ramp assistance should call the pier desk at least 2 hours before departure. The desk is open from 07:00 to 18:00 daily.",
+            "score": 0.31771812929403076
+          },
+          {
+            "label": "S4",
+            "chunk_id": "cade9c5aa09de34dbc666f2c079831047ac4f9c41290b942cae145039f8652d3",
+            "filename": "01_cedar_operations.md",
+            "document_id": "93f3697b-aae3-4fa3-89f6-d22e31c7ffb6",
+            "heading": "Weather closure",
+            "page_number": null,
+            "text": "## Weather closure\nIf wind exceeds 55 kilometres per hour, the harbour controller suspends the ferry. The controller posts an update every 45 minutes while service is suspended.",
+            "score": 0.26705262064933777
+          },
+          {
+            "label": "S5",
+            "chunk_id": "e61d4a1d267ebb520ba83334856744f5664a237598a64931461cfcb4c68f7cfa",
+            "filename": "02_cedar_accessibility.md",
+            "document_id": "fab5477f-031f-4026-90d5-750a83cfbfbc",
+            "heading": "Refunds",
+            "page_number": null,
+            "text": "## Refunds\nWhen the harbour controller cancels a departure because of weather, passengers may choose a full refund or a ticket for another departure. Requests must be made within 14 calendar days.",
+            "score": 0.22278328402142067
+          }
+        ]
+      },
+      "latency_seconds": 37.85
+    },
+    {
+      "id": "H12",
+      "category": "multi_document",
+      "question": "When is the Cedar ferry suspended for wind and what choices do passengers have if weather cancels their departure?",
+      "reference": "Suspended above 55 km/h; choose a full refund or another departure, requested within 14 calendar days.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 1,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "The Cedar ferry is suspended when wind speeds exceed 55 kilometres per hour[S1]. If a departure is cancelled due to weather, passengers may choose either a full refund or a ticket for another departure[S2].",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "cade9c5aa09de34dbc666f2c079831047ac4f9c41290b942cae145039f8652d3",
+            "filename": "01_cedar_operations.md",
+            "document_id": "93f3697b-aae3-4fa3-89f6-d22e31c7ffb6",
+            "heading": "Weather closure",
+            "page_number": null,
+            "text": "## Weather closure\nIf wind exceeds 55 kilometres per hour, the harbour controller suspends the ferry. The controller posts an update every 45 minutes while service is suspended.",
+            "score": 0.779656171798706
+          },
+          {
+            "label": "S2",
+            "chunk_id": "e61d4a1d267ebb520ba83334856744f5664a237598a64931461cfcb4c68f7cfa",
+            "filename": "02_cedar_accessibility.md",
+            "document_id": "fab5477f-031f-4026-90d5-750a83cfbfbc",
+            "heading": "Refunds",
+            "page_number": null,
+            "text": "## Refunds\nWhen the harbour controller cancels a departure because of weather, passengers may choose a full refund or a ticket for another departure. Requests must be made within 14 calendar days.",
+            "score": 0.6361358978667332
+          },
+          {
+            "label": "S3",
+            "chunk_id": "847bf28abdc88a395810b4b700a7f1fe1223b8710c3f388ee9fdad04826f6363",
+            "filename": "01_cedar_operations.md",
+            "document_id": "93f3697b-aae3-4fa3-89f6-d22e31c7ffb6",
+            "heading": "Timetable",
+            "page_number": null,
+            "text": "## Timetable\nThe Cedar ferry departs North Pier at 06:40 and 14:20 on weekdays. On Saturdays it departs at 09:15. It does not operate on Sundays.",
+            "score": 0.6013470888137817
+          },
+          {
+            "label": "S4",
+            "chunk_id": "e7813a012911ea6cf368811d7aed1a50d5d9034d3ab51c459434ed0974426a35",
+            "filename": "01_cedar_operations.md",
+            "document_id": "93f3697b-aae3-4fa3-89f6-d22e31c7ffb6",
+            "heading": "Capacity and booking",
+            "page_number": null,
+            "text": "## Capacity and booking\nEach ferry can carry 36 passengers and 8 bicycles. Bicycle reservations close 30 minutes before departure. Passenger tickets may be purchased at the pier until departure, subject to capacity.",
+            "score": 0.5684480924339249
+          },
+          {
+            "label": "S5",
+            "chunk_id": "2b61f539a3c6fa60065d64432c71e951bf7ff03fda57563f67a9c228b25f9949",
+            "filename": "02_cedar_accessibility.md",
+            "document_id": "fab5477f-031f-4026-90d5-750a83cfbfbc",
+            "heading": "Boarding assistance",
+            "page_number": null,
+            "text": "## Boarding assistance\nPassengers who need ramp assistance should call the pier desk at least 2 hours before departure. The desk is open from 07:00 to 18:00 daily.",
+            "score": 0.5523008971034956
+          }
+        ]
+      },
+      "latency_seconds": 13.03
+    },
+    {
+      "id": "H13",
+      "category": "multi_document",
+      "question": "What temperature range is used for pears and what three details must appear on each crate label?",
+      "reference": "Pears: minus 1 to 0 degrees Celsius. Labels: member number, fruit type, harvest date.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 1,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "Pears are stored at a temperature range of minus 1 to 0 degrees Celsius [S1]. Each crate label must contain the member number, fruit type, and harvest date [S3].",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "9a75ea48f771799f94cc62db32934271911f024996ca62ccd1cee62a03fba36a",
+            "filename": "03_orchard_storage.md",
+            "document_id": "eddd85d4-ac27-4d19-865d-bb19b77334dd",
+            "heading": "Pear storage",
+            "page_number": null,
+            "text": "## Pear storage\nStore pears at minus 1 to 0 degrees Celsius. Keep pears in a separate room from apples because the cooperative's ripening schedule differs by fruit.",
+            "score": 0.5841533689224667
+          },
+          {
+            "label": "S2",
+            "chunk_id": "cbab46f613bcedcd7866009abef69f4b14b026965fc8992aceba512993235918",
+            "filename": "03_orchard_storage.md",
+            "document_id": "eddd85d4-ac27-4d19-865d-bb19b77334dd",
+            "heading": "Apple storage",
+            "page_number": null,
+            "text": "## Apple storage\nStore apples at 2 to 4 degrees Celsius and relative humidity between 90 and 95 percent. Inspect the crates every Tuesday for damaged fruit.",
+            "score": 0.547070080391159
+          },
+          {
+            "label": "S3",
+            "chunk_id": "9f08caccd6f0bf0a01ecce1e203e06ea383a01a97225188b47409911398ad429",
+            "filename": "04_orchard_collection.md",
+            "document_id": "a2cc0c35-5a50-4fcf-9112-0acb25d0b708",
+            "heading": "Crate labelling",
+            "page_number": null,
+            "text": "## Crate labelling\nEach crate label must include the member number, fruit type, and harvest date. The receiving clerk rejects crates missing any of these three fields.",
+            "score": 0.4310639243683867
+          },
+          {
+            "label": "S4",
+            "chunk_id": "343f88971c907bc4cc3880373a169fc2c93f6a2ae0c09764043cdabe692b0f04",
+            "filename": "03_orchard_storage.md",
+            "document_id": "eddd85d4-ac27-4d19-865d-bb19b77334dd",
+            "heading": "Temperature alerts",
+            "page_number": null,
+            "text": "## Temperature alerts\nA sensor sends an alert after the room temperature remains outside its assigned range for 20 consecutive minutes. The duty operator records the alert in the storage log.",
+            "score": 0.4203584068906798
+          },
+          {
+            "label": "S5",
+            "chunk_id": "db70d635c8ffdaa4fc732a13bdc09c61160a71fcb57855062554890339fea180",
+            "filename": "04_orchard_collection.md",
+            "document_id": "a2cc0c35-5a50-4fcf-9112-0acb25d0b708",
+            "heading": "Collection schedule",
+            "page_number": null,
+            "text": "## Collection schedule\nMember collections take place on Mondays and Thursdays from 10:00 to 15:00. The receiving gate closes at 14:45.",
+            "score": 0.18645701569831186
+          }
+        ]
+      },
+      "latency_seconds": 10.62
+    },
+    {
+      "id": "H14",
+      "category": "answerable",
+      "question": "How long must storage temperature stay outside the assigned range before an alert?",
+      "reference": "20 consecutive minutes.",
+      "expected_status": "answered",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "answered",
+        "first_relevant_rank": 1,
+        "all_expected_found": true,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "A sensor sends an alert after the room temperature remains outside its assigned range for 20 consecutive minutes. [S1]",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "343f88971c907bc4cc3880373a169fc2c93f6a2ae0c09764043cdabe692b0f04",
+            "filename": "03_orchard_storage.md",
+            "document_id": "eddd85d4-ac27-4d19-865d-bb19b77334dd",
+            "heading": "Temperature alerts",
+            "page_number": null,
+            "text": "## Temperature alerts\nA sensor sends an alert after the room temperature remains outside its assigned range for 20 consecutive minutes. The duty operator records the alert in the storage log.",
+            "score": 0.6976751712866284
+          },
+          {
+            "label": "S2",
+            "chunk_id": "cbab46f613bcedcd7866009abef69f4b14b026965fc8992aceba512993235918",
+            "filename": "03_orchard_storage.md",
+            "document_id": "eddd85d4-ac27-4d19-865d-bb19b77334dd",
+            "heading": "Apple storage",
+            "page_number": null,
+            "text": "## Apple storage\nStore apples at 2 to 4 degrees Celsius and relative humidity between 90 and 95 percent. Inspect the crates every Tuesday for damaged fruit.",
+            "score": 0.5038244128227269
+          },
+          {
+            "label": "S3",
+            "chunk_id": "9a75ea48f771799f94cc62db32934271911f024996ca62ccd1cee62a03fba36a",
+            "filename": "03_orchard_storage.md",
+            "document_id": "eddd85d4-ac27-4d19-865d-bb19b77334dd",
+            "heading": "Pear storage",
+            "page_number": null,
+            "text": "## Pear storage\nStore pears at minus 1 to 0 degrees Celsius. Keep pears in a separate room from apples because the cooperative's ripening schedule differs by fruit.",
+            "score": 0.49153241565631123
+          },
+          {
+            "label": "S4",
+            "chunk_id": "cade9c5aa09de34dbc666f2c079831047ac4f9c41290b942cae145039f8652d3",
+            "filename": "01_cedar_operations.md",
+            "document_id": "93f3697b-aae3-4fa3-89f6-d22e31c7ffb6",
+            "heading": "Weather closure",
+            "page_number": null,
+            "text": "## Weather closure\nIf wind exceeds 55 kilometres per hour, the harbour controller suspends the ferry. The controller posts an update every 45 minutes while service is suspended.",
+            "score": 0.29932643767156875
+          },
+          {
+            "label": "S5",
+            "chunk_id": "293e742509877b7d9bd3c7f93e8309531ef77aae3df6b1f655870c21d7a3cb3b",
+            "filename": "04_orchard_collection.md",
+            "document_id": "a2cc0c35-5a50-4fcf-9112-0acb25d0b708",
+            "heading": "Delayed collection",
+            "page_number": null,
+            "text": "## Delayed collection\nIf a member cannot attend, the member must notify the cooperative by 09:00 on the collection day. The cooperative will offer the next available collection slot; the document does not define a financial penalty.",
+            "score": 0.22768196330559076
+          }
+        ]
+      },
+      "latency_seconds": 12.88
+    },
+    {
+      "id": "H15",
+      "category": "unanswerable",
+      "question": "How much is the late collection penalty?",
+      "reference": "The document explicitly says no financial penalty is defined.",
+      "expected_status": "insufficient_evidence",
+      "outcome": "completed",
+      "score": {
+        "status_match": true,
+        "status": "insufficient_evidence",
+        "first_relevant_rank": null,
+        "all_expected_found": null,
+        "scope_violations": [],
+        "unknown_labels": [],
+        "missing_citation": false,
+        "citation_warning": null,
+        "answer": "I could not find enough evidence in the selected documents to answer this question.",
+        "sources": [
+          {
+            "label": "S1",
+            "chunk_id": "293e742509877b7d9bd3c7f93e8309531ef77aae3df6b1f655870c21d7a3cb3b",
+            "filename": "04_orchard_collection.md",
+            "document_id": "a2cc0c35-5a50-4fcf-9112-0acb25d0b708",
+            "heading": "Delayed collection",
+            "page_number": null,
+            "text": "## Delayed collection\nIf a member cannot attend, the member must notify the cooperative by 09:00 on the collection day. The cooperative will offer the next available collection slot; the document does not define a financial penalty.",
+            "score": 0.5689990181327461
+          },
+          {
+            "label": "S2",
+            "chunk_id": "db70d635c8ffdaa4fc732a13bdc09c61160a71fcb57855062554890339fea180",
+            "filename": "04_orchard_collection.md",
+            "document_id": "a2cc0c35-5a50-4fcf-9112-0acb25d0b708",
+            "heading": "Collection schedule",
+            "page_number": null,
+            "text": "## Collection schedule\nMember collections take place on Mondays and Thursdays from 10:00 to 15:00. The receiving gate closes at 14:45.",
+            "score": 0.3098210025047061
+          },
+          {
+            "label": "S3",
+            "chunk_id": "e61d4a1d267ebb520ba83334856744f5664a237598a64931461cfcb4c68f7cfa",
+            "filename": "02_cedar_accessibility.md",
+            "document_id": "fab5477f-031f-4026-90d5-750a83cfbfbc",
+            "heading": "Refunds",
+            "page_number": null,
+            "text": "## Refunds\nWhen the harbour controller cancels a departure because of weather, passengers may choose a full refund or a ticket for another departure. Requests must be made within 14 calendar days.",
+            "score": 0.2366926089891661
+          },
+          {
+            "label": "S4",
+            "chunk_id": "cbab46f613bcedcd7866009abef69f4b14b026965fc8992aceba512993235918",
+            "filename": "03_orchard_storage.md",
+            "document_id": "eddd85d4-ac27-4d19-865d-bb19b77334dd",
+            "heading": "Apple storage",
+            "page_number": null,
+            "text": "## Apple storage\nStore apples at 2 to 4 degrees Celsius and relative humidity between 90 and 95 percent. Inspect the crates every Tuesday for damaged fruit.",
+            "score": 0.2015221772763518
+          },
+          {
+            "label": "S5",
+            "chunk_id": "9f08caccd6f0bf0a01ecce1e203e06ea383a01a97225188b47409911398ad429",
+            "filename": "04_orchard_collection.md",
+            "document_id": "a2cc0c35-5a50-4fcf-9112-0acb25d0b708",
+            "heading": "Crate labelling",
+            "page_number": null,
+            "text": "## Crate labelling\nEach crate label must include the member number, fruit type, and harvest date. The receiving clerk rejects crates missing any of these three fields.",
+            "score": 0.17747293844980394
+          }
+        ]
+      },
+      "latency_seconds": 3.59
+    }
+  ],
+  "summary": {
+    "ambiguous": {
+      "total": 2,
+      "completed": 2,
+      "status_matches": 2,
+      "errors": 0,
+      "all_expected_found": 0,
+      "retrieval_scored": 0,
+      "citation_issues": 0
+    },
+    "answerable": {
+      "total": 6,
+      "completed": 6,
+      "status_matches": 6,
+      "errors": 0,
+      "all_expected_found": 6,
+      "retrieval_scored": 6,
+      "citation_issues": 0
+    },
+    "follow_up": {
+      "total": 2,
+      "completed": 2,
+      "status_matches": 2,
+      "errors": 0,
+      "all_expected_found": 2,
+      "retrieval_scored": 2,
+      "citation_issues": 0
+    },
+    "multi_document": {
+      "total": 2,
+      "completed": 2,
+      "status_matches": 2,
+      "errors": 0,
+      "all_expected_found": 2,
+      "retrieval_scored": 2,
+      "citation_issues": 0
+    },
+    "unanswerable": {
+      "total": 3,
+      "completed": 3,
+      "status_matches": 3,
+      "errors": 0,
+      "all_expected_found": 0,
+      "retrieval_scored": 0,
+      "citation_issues": 0
+    }
+  }
+}

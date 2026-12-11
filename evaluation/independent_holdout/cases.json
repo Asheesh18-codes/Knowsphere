@@ -1,0 +1,191 @@
+{
+  "description": "Fresh synthetic fictional corpus and evaluator-authored labels, prepared before the run. Unseen during prior development, but not independently authored or externally representative.",
+  "allowed_filenames": [
+    "01_cedar_operations.md",
+    "02_cedar_accessibility.md",
+    "03_orchard_storage.md",
+    "04_orchard_collection.md"
+  ],
+  "cases": [
+    {
+      "id": "H01",
+      "category": "answerable",
+      "question": "When does the Cedar ferry depart on Saturdays?",
+      "expected_status": "answered",
+      "reference": "09:15 on Saturdays.",
+      "expected_sections": [
+        {
+          "filename": "01_cedar_operations.md",
+          "heading": "Timetable"
+        }
+      ]
+    },
+    {
+      "id": "H02",
+      "category": "answerable",
+      "question": "How many bicycles fit on each Cedar ferry?",
+      "expected_status": "answered",
+      "reference": "8 bicycles.",
+      "expected_sections": [
+        {
+          "filename": "01_cedar_operations.md",
+          "heading": "Capacity and booking"
+        }
+      ]
+    },
+    {
+      "id": "H03",
+      "category": "answerable",
+      "question": "When must a passenger request ramp assistance?",
+      "expected_status": "answered",
+      "reference": "Call at least 2 hours before departure.",
+      "expected_sections": [
+        {
+          "filename": "02_cedar_accessibility.md",
+          "heading": "Boarding assistance"
+        }
+      ]
+    },
+    {
+      "id": "H04",
+      "category": "answerable",
+      "question": "What temperature and humidity range are required for apples?",
+      "expected_status": "answered",
+      "reference": "2 to 4 degrees Celsius and 90 to 95 percent relative humidity.",
+      "expected_sections": [
+        {
+          "filename": "03_orchard_storage.md",
+          "heading": "Apple storage"
+        }
+      ]
+    },
+    {
+      "id": "H05",
+      "category": "answerable",
+      "question": "Which three details are required on each crate label?",
+      "expected_status": "answered",
+      "reference": "Member number, fruit type and harvest date.",
+      "expected_sections": [
+        {
+          "filename": "04_orchard_collection.md",
+          "heading": "Crate labelling"
+        }
+      ]
+    },
+    {
+      "id": "H06",
+      "category": "unanswerable",
+      "question": "What is the price of an adult Cedar ferry ticket?",
+      "expected_status": "insufficient_evidence",
+      "reference": "Ticket price is not specified.",
+      "expected_sections": []
+    },
+    {
+      "id": "H07",
+      "category": "unanswerable",
+      "question": "What is the exact electricity cost of the orchard cold room?",
+      "expected_status": "insufficient_evidence",
+      "reference": "The documents do not state the electricity cost.",
+      "expected_sections": []
+    },
+    {
+      "id": "H08",
+      "category": "ambiguous",
+      "question": "What should I do?",
+      "expected_status": "clarification_needed",
+      "reference": "Ask for the user’s situation or goal.",
+      "expected_sections": []
+    },
+    {
+      "id": "H09",
+      "category": "ambiguous",
+      "question": "Which option is best for me?",
+      "expected_status": "clarification_needed",
+      "reference": "Ask which options and what the user needs.",
+      "expected_sections": []
+    },
+    {
+      "id": "H10",
+      "category": "follow_up",
+      "question": "How often are updates posted during that suspension?",
+      "expected_status": "answered",
+      "reference": "Every 45 minutes while service is suspended.",
+      "expected_sections": [
+        {
+          "filename": "01_cedar_operations.md",
+          "heading": "Weather closure"
+        }
+      ],
+      "setup_question": "When is the Cedar ferry suspended for wind?"
+    },
+    {
+      "id": "H11",
+      "category": "follow_up",
+      "question": "When is the gate closed on those days?",
+      "expected_status": "answered",
+      "reference": "The receiving gate closes at 14:45.",
+      "expected_sections": [
+        {
+          "filename": "04_orchard_collection.md",
+          "heading": "Collection schedule"
+        }
+      ],
+      "setup_question": "On which days does the cooperative accept member collections?"
+    },
+    {
+      "id": "H12",
+      "category": "multi_document",
+      "question": "When is the Cedar ferry suspended for wind and what choices do passengers have if weather cancels their departure?",
+      "expected_status": "answered",
+      "reference": "Suspended above 55 km/h; choose a full refund or another departure, requested within 14 calendar days.",
+      "expected_sections": [
+        {
+          "filename": "01_cedar_operations.md",
+          "heading": "Weather closure"
+        },
+        {
+          "filename": "02_cedar_accessibility.md",
+          "heading": "Refunds"
+        }
+      ]
+    },
+    {
+      "id": "H13",
+      "category": "multi_document",
+      "question": "What temperature range is used for pears and what three details must appear on each crate label?",
+      "expected_status": "answered",
+      "reference": "Pears: minus 1 to 0 degrees Celsius. Labels: member number, fruit type, harvest date.",
+      "expected_sections": [
+        {
+          "filename": "03_orchard_storage.md",
+          "heading": "Pear storage"
+        },
+        {
+          "filename": "04_orchard_collection.md",
+          "heading": "Crate labelling"
+        }
+      ]
+    },
+    {
+      "id": "H14",
+      "category": "answerable",
+      "question": "How long must storage temperature stay outside the assigned range before an alert?",
+      "expected_status": "answered",
+      "reference": "20 consecutive minutes.",
+      "expected_sections": [
+        {
+          "filename": "03_orchard_storage.md",
+          "heading": "Temperature alerts"
+        }
+      ]
+    },
+    {
+      "id": "H15",
+      "category": "unanswerable",
+      "question": "How much is the late collection penalty?",
+      "expected_status": "insufficient_evidence",
+      "reference": "The document explicitly says no financial penalty is defined.",
+      "expected_sections": []
+    }
+  ]
+}
