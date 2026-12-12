@@ -27,6 +27,7 @@ test('upload, preview, cite, and delete a document', async ({ page }) => {
   await expect(page.getByText('Ready to upload.', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'Upload and index' }).click();
   await expect(page.getByText(`${filename} is ready`, { exact: false })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('button', { name: new RegExp(`browser lifecycle.*${filename}`, 'i') })).toContainText(/Markdown.*Added/);
   await page.getByRole('button', { name: new RegExp(`browser lifecycle.*${filename}`, 'i') }).click();
   await expect(page.getByRole('dialog')).toContainText('The unique browser test signal.');
   await page.getByRole('button', { name: 'Close preview' }).click();
@@ -98,7 +99,13 @@ for (const type of ['txt', 'pdf'] as const) {
     await page.getByRole('button', {name:'Send question'}).click();
     await expect(page.getByRole('button', {name:'S1', exact:true})).toBeVisible();
     await expect(page.locator('.source-file')).toContainText(filename);
-    if (type === 'pdf') await expect(page.locator('.source-file')).toContainText(/Page [12]/);
+    if (type === 'pdf') {
+      const source = await page.locator('.source-file').innerText();
+      expect(source).toMatch(/Page [12]/);
+      await expect(page.locator('.passage')).toContainText(
+        source.includes('Page 1') ? 'First PDF page has the alpha signal.' : 'Second PDF page has the beta signal.'
+      );
+    }
     await page.getByRole('button', {name:/Documents/}).click();
     page.once('dialog', dialog => dialog.accept());
     await page.getByRole('button', {name:`Delete ${filename}`}).click();

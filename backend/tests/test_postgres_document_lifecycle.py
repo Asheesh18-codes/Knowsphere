@@ -136,7 +136,11 @@ def test_new_document_types_lifecycle(client, filename, content, mime):
     assert upload().status_code == 400
     listed = api.get('/documents').json()['documents']
     assert filename in [doc['filename'] for doc in listed]
-    assert next(doc for doc in listed if doc['filename'] == filename)['size_bytes'] == len(content)
+    listed_doc = next(doc for doc in listed if doc['filename'] == filename)
+    assert listed_doc['size_bytes'] == len(content)
+    assert listed_doc['file_type'] == ('pdf' if filename.endswith('.pdf') else 'text')
+    from datetime import datetime
+    assert datetime.fromisoformat(listed_doc['created_at']).tzinfo is not None
     preview = api.get('/documents/' + filename)
     assert preview.status_code == 200
     assert ('First page evidence.' if filename.endswith('.pdf') else 'First TXT signal.') in preview.json()['content']

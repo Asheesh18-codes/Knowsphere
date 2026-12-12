@@ -46,6 +46,8 @@ The Next.js frontend proxies API requests to the FastAPI backend.
 
 - Windows with PowerShell.
 - Python 3.13 was used during development; other versions have not been verified.
+- PostgreSQL with the `vector` extension available, plus a database user allowed to create the extension.
+- Node.js and npm for the dedicated frontend; Google Chrome is needed for the browser tests.
 - A Groq API key and an account with access to the configured model.
 - Internet access to install packages and download the embedding model
   on first use.
@@ -85,8 +87,22 @@ Create a file named `backend\.env` containing:
     KNOWSPHERE_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
     KNOWSPHERE_COOKIE_SECURE=false
 
-Replace the example value with your actual key. Do not commit `.env`
-or share your key.
+For PostgreSQL, `DATABASE_URL` uses the SQLAlchemy psycopg format
+`postgresql+psycopg://USER:PASSWORD@127.0.0.1:PORT/knowsphere_dev`.
+Use the host port shown by `docker port knowsphere-postgres`, if using the
+existing Docker container; its internal PostgreSQL port can differ from the
+host port. Start Docker Desktop and the existing container first:
+
+```powershell
+docker start knowsphere-postgres
+docker port knowsphere-postgres
+docker exec knowsphere-postgres pg_isready -U knowsphere -d knowsphere_dev
+```
+
+These commands assume the existing container and database are already set up.
+For a new installation, provision PostgreSQL with pgvector and create a local
+development database and user first. Replace placeholders with your own values.
+Do not commit `.env` or share your key or database credentials.
 
 ### 4. Apply database migrations
 
@@ -152,6 +168,32 @@ validation run on the server. Indexing happens during the upload request;
 if the connection is interrupted, refresh the library and inspect the document
 before attempting another upload.
 
+### Test database preparation
+
+Use a **separate** local PostgreSQL database named `knowsphere_test` for
+integration and browser tests. Create it with your PostgreSQL administrator,
+using the same pgvector-capable server; do not point tests at `knowsphere_dev`.
+Set `TEST_DATABASE_URL` in `backend/.env` to its own
+`postgresql+psycopg://USER:PASSWORD@127.0.0.1:PORT/knowsphere_test` URL.
+Apply migrations to the test database from a PowerShell session in `backend`:
+
+```powershell
+# Replace the placeholder with the test URL, not your development URL.
+$env:TEST_DATABASE_URL = 'postgresql+psycopg://USER:PASSWORD@127.0.0.1:PORT/knowsphere_test'
+$previousDatabaseUrl = $env:DATABASE_URL
+try {
+    $env:DATABASE_URL = $env:TEST_DATABASE_URL
+    .\.venv\Scripts\python.exe -m alembic upgrade head
+    .\.venv\Scripts\python.exe -m alembic check
+} finally {
+    $env:DATABASE_URL = $previousDatabaseUrl
+}
+```
+
+Avoid placing real credentials in command history when possible. These commands
+only migrate the database named in the URL; check it carefully before running.
+The backend tests require the migrated `knowsphere_test` database.
+
 ### Browser lifecycle tests (local development)
 
 These tests require Google Chrome and the migrated local `knowsphere_test`
@@ -179,7 +221,28 @@ npm run test:e2e
 
 Stop the two test servers with Ctrl+C after the run. The browser test server
 only accepts a local database named `knowsphere_test` and rolls back its test
-workspace on shutdown.
+workspace on shutdown. Its test-only identity endpoint clears the in-process
+login throttle between cases; the browser suite therefore does not validate
+rate limiting.
+
+The optional real-provider browser smoke test uses a fictional document and
+sends its question and retrieved passage to Groq. It requires an available
+Groq key/quota and the local embedding model. Stop the mocked backend first,
+then run the live test backend and the single test in separate terminals:
+
+```powershell
+# Terminal 1, from backend
+$env:KNOWSPHERE_BROWSER_LIVE = '1'
+.\.venv\Scripts\python.exe -m tests.browser_test_server
+
+# Terminal 2, from frontend, with the test frontend still on port 3101
+$env:KNOWSPHERE_BROWSER_LIVE = '1'
+npm run test:e2e -- e2e/live_rag.spec.ts
+```
+
+Stop the live test backend after the check; it rolls back the test transaction.
+Remove the environment variable in those terminals before running mocked tests
+again. The full mocked suite skips this opt-in test by default.
 
 From the `backend` folder:
 
@@ -205,8 +268,8 @@ be re-uploaded to use the new chunks and recover available upload metadata.
 
 - Local prototype with private owner-scoped workspaces; shared workspaces and
   roles are not yet supported.
-- PostgreSQL mode uses a configured development workspace. Its documents are
-  separate from the JSON index. New Markdown uploads are stored in PostgreSQL;
+- Authenticated PostgreSQL workspaces are owner-scoped and separate from the
+  legacy JSON index. New uploads are stored in PostgreSQL;
   imported legacy documents still preview their original local files. Deleting
   an imported document from PostgreSQL leaves that local file and JSON index
   unchanged. The authenticated PostgreSQL routes enforce workspace ownership;
@@ -219,6 +282,9 @@ be re-uploaded to use the new chunks and recover available upload metadata.
   passage supports every claim.
 - Experimental retrieval and grounding checks are not the default
   `/ask` pipeline.
+- PDF uploads preserve extracted text and page references, not the original PDF binary.
+- Browser acceptance tests use deterministic embeddings and a mocked answer provider;
+  live model quality is measured separately.
 - Dependency versions are not yet locked.
 
 ## Evaluation

@@ -124,7 +124,7 @@ def list_postgres_documents(engine, workspace_id):
         _workspace(con, workspace_id)
         rows = con.execute(select(Document).where(Document.workspace_id == workspace_id).order_by(Document.filename)).mappings().all()
         # A Core connection returns column mappings, not ORM instances.
-        return [{"filename": r["filename"], "size_bytes": r["size_bytes"], "status": r["status"]} for r in rows]
+        return [{"filename": r["filename"], "size_bytes": r["size_bytes"], "status": r["status"], "file_type": r["file_type"], "created_at": r["created_at"].isoformat()} for r in rows]
 
 
 def postgres_index_health(engine, workspace_id):

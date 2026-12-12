@@ -4,6 +4,9 @@ import { requireIsolatedBackend } from '../lib/browser-test-isolation';
 
 test('conversation history survives reload and supports follow-up citations', async ({ page, request }) => {
   const identity = await requireIsolatedBackend(request);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {value: {writeText: async (text: string) => { (window as any).__copiedAnswer = text; }}});
+  });
   await page.goto('/');
   await page.getByLabel('Email').fill(identity.email);
   await page.getByLabel('Password').fill('Browser test password 123!');
@@ -18,6 +21,9 @@ test('conversation history survives reload and supports follow-up citations', as
   await page.getByLabel('Ask a question').fill('Explain the evidence');
   await page.getByRole('button', {name:'Send question'}).click();
   await expect(page.getByText('The evidence is in the document', {exact:false})).toHaveCount(1);
+  await page.getByRole('button', {name:'Copy answer'}).click();
+  await expect.poll(() => page.evaluate(() => (window as any).__copiedAnswer)).toBe('The evidence is in the document [S1].');
+  await expect(page.getByText('Answer copied.')).toBeVisible();
   await page.getByLabel('Ask a question').fill('What are its limitations?');
   await page.getByRole('button', {name:'Send question'}).click();
   await expect(page.getByText('The evidence is in the document', {exact:false})).toHaveCount(2);

@@ -50,27 +50,32 @@ vector = [1.0] + [0.0] * 383
 main.get_search_mode = lambda: 'postgres'
 main.get_dev_workspace_id = lambda: workspace_id
 main.get_database_engine = lambda: TestEngine()
-main.classify_question = lambda *args: 'CLEAR'
-main.assess_evidence = lambda client, question, results: 'INSUFFICIENT' if not results or 'population of Mars' in question else 'SUFFICIENT'
-def browser_rewrite(client, question, history):
-    if question == 'Browser test forced failure':
-        raise ValueError('Simulated rewrite failure')
-    return question
-main.rewrite_followup = browser_rewrite
-main.generate_answer = lambda client, question, results: {
-    'answer': 'The evidence is in the document [S1].',
-    'sources': [{**result, 'label': f'S{i}'} for i, result in enumerate(results, 1)],
-    'citation_warning': None,
-}
-documents.embed_texts = lambda model, texts: [vector for _ in texts]
-search.embed_texts = lambda model, texts: [vector for _ in texts]
-main.app.dependency_overrides[main.get_embedding_model] = lambda: TestEmbeddingModel()
-main.app.dependency_overrides[main.get_chunks] = lambda: []
-main.app.dependency_overrides[main.get_groq_client] = lambda: object()
+live_provider = os.getenv('KNOWSPHERE_BROWSER_LIVE') == '1'
+if not live_provider:
+    main.classify_question = lambda client, question: 'AMBIGUOUS' if question == 'What should I do?' else 'CLEAR'
+    main.assess_evidence = lambda client, question, results: 'INSUFFICIENT' if not results or 'population of Mars' in question else 'SUFFICIENT'
+    def browser_rewrite(client, question, history):
+        if question == 'Browser test forced failure':
+            raise ValueError('Simulated rewrite failure')
+        return question
+    main.rewrite_followup = browser_rewrite
+    main.generate_answer = lambda client, question, results: {
+        'answer': 'The evidence is in the document [S1].',
+        'sources': [{**result, 'label': f'S{i}'} for i, result in enumerate(results, 1)],
+        'citation_warning': None,
+    }
+    documents.embed_texts = lambda model, texts: [vector for _ in texts]
+    search.embed_texts = lambda model, texts: [vector for _ in texts]
+    main.app.dependency_overrides[main.get_embedding_model] = lambda: TestEmbeddingModel()
+    main.app.dependency_overrides[main.get_chunks] = lambda: []
+    main.app.dependency_overrides[main.get_groq_client] = lambda: object()
 
 @main.app.get('/__browser_test_identity', include_in_schema=False)
 def browser_test_identity():
-    return {'kind': 'knowsphere-isolated-browser-test', 'instance_id': str(instance_id), 'workspace_id': str(workspace_id), 'email': test_email}
+    # Each isolated browser test starts with a fresh local auth throttle.
+    with auth._attempt_lock:
+        auth._attempts.clear()
+    return {'kind': 'knowsphere-isolated-browser-test', 'instance_id': str(instance_id), 'workspace_id': str(workspace_id), 'email': test_email, 'provider': 'live' if live_provider else 'mock'}
 
 try:
     uvicorn.run(main.app, host='127.0.0.1', port=8001, log_level='warning')

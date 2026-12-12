@@ -59,7 +59,7 @@ These remain project goals but do not block the first complete version:
 - Automated grounding review in the main answer flow.
 - Background job queues and detailed processing progress.
 - Agentic workflows, knowledge graphs, web search, and SQL tools.
-- An evaluation dashboard and conversation persistence.
+- An evaluation dashboard. Conversation persistence has since been implemented.
 
 ## 4. Frontend screens
 
@@ -88,7 +88,7 @@ These remain project goals but do not block the first complete version:
 - Open a citation and inspect the source passage.
 - Copy an answer.
 
-The first version may show the current question and answer without saved conversation history.
+Conversations are persisted per workspace, and recent dialogue is used to interpret follow-up questions.
 
 ### Document library
 
@@ -165,7 +165,7 @@ Each chunk belongs to a document; the document determines its workspace. Retriev
 
 ### Future tables
 
-Conversation history, evaluation runs, and workspace memberships can be added when their features are implemented.
+Conversation history is implemented. Persistent evaluation runs and workspace memberships remain future work.
 
 ## 6. API requirements
 
@@ -222,7 +222,7 @@ The response should distinguish an answer, clarification, and insufficient evide
 }
 ```
 
-The `status` can be `answered`, `clarification_needed`, or `insufficient_evidence`. These are planned contract changes; the current endpoint does not yet return this status field.
+The `status` can be `answered`, `clarification_needed`, or `insufficient_evidence`. The current endpoint returns this status field and saves the outcome in conversation history.
 
 ## 7. MVP acceptance checks
 
@@ -238,3 +238,15 @@ The MVP is complete when:
 8. Clarification and insufficient-evidence responses are clear.
 9. Automated tests cover the core API and isolation behavior.
 10. The setup and current limitations are documented.
+
+## 8. Verification notes
+
+The acceptance suite exercises the authenticated browser workflow with an isolated
+`knowsphere_test` database, deterministic embeddings, and a mocked answer provider.
+The separate development and synthetic holdout evaluations exercise the live
+retrieval and provider path; neither proves that all future answers are supported
+by their citations. See `docs/MVP_ACCEPTANCE.md` for the browser acceptance record and
+`evaluation/end_to_end_final.md` and `evaluation/independent_holdout/review.md`
+for quality results and limitations. The
+synthetic holdout was authored by the evaluator and is not an independently
+authored real-world benchmark.
