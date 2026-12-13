@@ -9,8 +9,16 @@ test('register, create a private workspace, sign out, and sign in again', async 
   await page.goto('/');
   await page.getByRole('button', { name: 'New to KnowSphere? Create an account' }).click();
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('verification email');
+  let token: string | null = null;
+  await expect.poll(async()=>{ token = (await (await request.get('http://127.0.0.1:8001/__browser_test_verification', {params:{email:email}})).json()).token; return token; }).toBeTruthy();
+  await page.goto('/#verify=' + token);
+  await page.getByLabel('New password').fill(password);
+  await page.getByRole('button', {name:'Verify and create account'}).click();
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill(password);
+  await page.getByRole('button', {name:'Sign in', exact:true}).click();
   await expect(page.getByRole('heading', { name: 'Choose a workspace.' })).toBeVisible();
   await page.getByLabel('New workspace name').fill('Private notes');
   await page.getByRole('button', { name: 'Create workspace' }).click();

@@ -20,6 +20,7 @@ from app.models import AuthSession, User, Workspace
 
 ORIGIN = 'http://localhost:3000'
 PASSWORD = 'a long test password!'
+_verification_tokens = {}
 
 
 @pytest.fixture
@@ -51,6 +52,9 @@ def environment(monkeypatch):
         main.app.dependency_overrides[main.get_chunks] = lambda: []
         main.app.dependency_overrides[main.get_groq_client] = lambda: object()
         auth._attempts.clear()
+        _verification_tokens.clear()
+        monkeypatch.setattr(auth, 'recovery_configuration', lambda: ('sender@example.com', 'test-secret', 'http://localhost:3000'))
+        monkeypatch.setattr(auth, 'send_verification_email', lambda email, token, config: _verification_tokens.__setitem__(email, token))
         try:
             with TestClient(main.app, headers={'Origin': ORIGIN}) as a, TestClient(main.app, headers={'Origin': ORIGIN}) as b:
                 yield a, b, con, monkeypatch
@@ -63,8 +67,12 @@ def environment(monkeypatch):
 
 def register(client):
     email = f'{uuid.uuid4().hex}@example.com'
-    response = client.post('/auth/register', json={'email':email, 'password':PASSWORD})
+    response = client.post('/auth/register', json={'email':email})
+    assert response.status_code == 202, response.text
+    response = client.post('/auth/verify-registration', json={'token':_verification_tokens[email], 'password':PASSWORD})
     assert response.status_code == 201, response.text
+    response = client.post('/auth/login', json={'email':email, 'password':PASSWORD})
+    assert response.status_code == 200, response.text
     body = response.json()
     assert 'httponly' in response.headers['set-cookie'].lower()
     assert 'samesite=strict' in response.headers['set-cookie'].lower()

@@ -138,7 +138,8 @@ def run(output):
                 for name in names:setattr(main,name,instrument_stage(original[name],name,failures))
                 with TestClient(main.app,headers={'Origin':ORIGIN}) as client:
                     email=f'holdout-{uuid.uuid4().hex}@example.com'
-                    response=client.post('/auth/register',json={'email':email,'password':'holdout evaluation password!'})
+                    con.execute(auth.User.__table__.insert().values(id=uuid.uuid4(), email=email, password_hash=auth.hasher.hash('holdout evaluation password!')))
+                    response=client.post('/auth/login',json={'email':email,'password':'holdout evaluation password!'})
                     response.raise_for_status()
                     csrf=response.json()['csrf_token']
                     response=client.post('/workspaces',headers={'X-CSRF-Token':csrf},json={'name':'Isolated holdout'})

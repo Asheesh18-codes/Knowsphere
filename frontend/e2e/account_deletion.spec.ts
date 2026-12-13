@@ -1,0 +1,33 @@
+import { test, expect } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import { requireIsolatedBackend } from '../lib/browser-test-isolation';
+
+test('delete a workspace and delete a verified account', async ({ page, request }) => {
+  await requireIsolatedBackend(request);
+  const email = `delete-${randomUUID().replaceAll('-', '')}@example.com`;
+  await page.goto('/');
+  await page.getByRole('button', {name:'New to KnowSphere? Create an account'}).click();
+  await page.getByLabel('Email').fill(email);
+  await page.getByRole('button', {name:'Create account', exact:true}).click();
+  let token: string | null = null;
+  await expect.poll(async()=>{ token=(await (await request.get('http://127.0.0.1:8001/__browser_test_verification',{params:{email}})).json()).token; return token; }).toBeTruthy();
+  await page.goto('/#verify='+token);
+  await page.getByLabel('New password').fill('Deletion test password 123!');
+  await page.getByRole('button', {name:'Verify and create account'}).click();
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill('Deletion test password 123!');
+  await page.getByRole('button', {name:'Sign in',exact:true}).click();
+  await page.getByLabel('New workspace name').fill('Discard workspace');
+  await page.getByRole('button', {name:'Create workspace'}).click();
+  await page.getByRole('button', {name:'Switch workspace'}).click();
+  page.once('dialog', dialog=>dialog.dismiss());
+  await page.getByRole('button', {name:'Delete workspace Discard workspace'}).click();
+  await expect(page.getByRole('button', {name:'Delete workspace Discard workspace'})).toBeVisible();
+  page.once('dialog', dialog=>dialog.accept());
+  await page.getByRole('button', {name:'Delete workspace Discard workspace'}).click();
+  await expect(page.getByRole('button', {name:'Delete workspace Discard workspace'})).toHaveCount(0);
+  page.once('dialog', dialog=>dialog.accept('DELETE'));
+  await page.getByRole('button', {name:'Delete account'}).click();
+  await expect(page.getByText('Your KnowSphere account was deleted.')).toBeVisible();
+  await expect(page.getByRole('heading', {name:'Welcome back.'})).toBeVisible();
+});

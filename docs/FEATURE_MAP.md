@@ -6,9 +6,9 @@ Status based on the repository and recorded tests; 13 December 2026. Implemented
 
 | Area | Status | What exists / remaining work |
 | --- | --- | --- |
-| Local accounts | Implemented | Registration, password login, logout, HTTP-only sessions, request-token protection and origin checks. Gmail-based local password recovery is implemented for development; real email delivery still needs configuration and verification. Email verification and production-grade shared rate limiting remain. |
+| Local accounts | Implemented | Registration, password login, logout, account deletion, HTTP-only sessions, request-token protection and origin checks. Gmail-based local password recovery is implemented for development; real email delivery still needs configuration and verification. New local accounts require email verification; legacy accounts were not retroactively verified. Production-grade shared rate limiting remains. |
 | Google / Supabase login | Implemented, real provider unverified | Explicit linking to existing local users and Google sign-in via verified Supabase token; mocked integration tests pass. Configure providers and verify real login. The local session remains valid independently of provider revocation for up to eight hours. |
-| Workspaces | Implemented | Create, list, switch and owner-scoped access. Sharing, invitations and roles are future work. |
+| Workspaces | Implemented | Create, list, switch, delete and owner-scoped access. Sharing, invitations and roles are future work. |
 | Upload and processing | Implemented | Markdown, UTF-8 TXT and text-based PDF; synchronous extraction, chunking, embedding and indexing. Feedback, validation and recovery guidance. Max 1 MB and 200 PDF pages; OCR is absent. |
 | Document library | Implemented | List and filename search, preview, document selection, deletion and index health. Original PDF binary is not retained. DOCX, web ingestion and third-party sources remain future work. |
 | Storage and retrieval | Implemented | PostgreSQL, pgvector, model/version metadata, owner-scoped dense semantic retrieval; local all-MiniLM-L6-v2 embeddings. Legacy JSON tooling remains separate. |

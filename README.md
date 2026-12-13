@@ -63,8 +63,7 @@ as source evidence. The local embedding model processes document chunks and quer
 The authenticated workspace requires PostgreSQL with pgvector. The old JSON
 index remains available to development scripts and tests, but is not exposed
 through the authenticated document APIs because it has no ownership boundary.
-This local authentication setup is not ready for public deployment: it lacks
-email verification, password recovery, and a shared multi-process rate limiter.
+This local authentication setup is not ready for public deployment: existing accounts were not verified retroactively, and the application lacks a shared multi-process rate limiter and production email delivery controls.
 
 Open PowerShell in the project folder.
 
@@ -191,6 +190,12 @@ strategy and security review before public deployment. The Google OAuth flow
 must be checked with an actually configured Supabase project and Google account;
 mocked tests do not validate provider configuration.
 
+## Email verification for new local accounts
+
+New local accounts require email verification. Enter an email address on the registration screen, open the emailed single-use link within 30 minutes, choose a password, and then sign in. The password is chosen after the recipient opens the link. Existing accounts retain access. Google sign-in uses the verified provider identity. Addresses from other email providers can be verified too; Gmail is used to send the messages.
+
+The Gmail SMTP settings documented below must be configured before local registration can send verification links. Requests return a generic response whether or not an address is already registered; check backend logs when delivery fails. Run the latest Alembic migration before using registration. Existing local accounts were created before verification was required and are not retroactively verified.
+
 ## Local password recovery (development only)
 
 Local accounts can request a single-use reset link by email. Existing local account email addresses were not verified at registration: anyone controlling the registered mailbox can reset that account. Review ownership of existing accounts before enabling recovery. Google-only accounts continue to sign in and recover access through Google.
@@ -301,6 +306,10 @@ again. The full mocked suite skips this opt-in test by default.
 From the `backend` folder:
 
     .\.venv\Scripts\python.exe -m pytest -q
+
+## Delete a workspace or account
+
+From the workspace picker, use the delete button beside a workspace and confirm to permanently remove that workspace, its database documents, indexed passages and conversations. Use **Delete account** and type `DELETE` to remove the KnowSphere account, all of its owned workspaces and sessions. These operations cannot be undone. Deleting a KnowSphere account does not delete the Google or Supabase identity; that identity can sign up again later. Legacy imported source files and the old JSON index are separate and are not removed.
 
 ## Document format
 

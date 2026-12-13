@@ -23,7 +23,7 @@ from pydantic import BaseModel, EmailStr, Field, TypeAdapter, field_validator
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
-from app.models import AuthSession, PasswordResetToken, User, Workspace
+from app.models import AuthSession, PasswordResetToken, PendingRegistration, User, Workspace
 
 router = APIRouter()
 COOKIE = 'knowsphere_session'
@@ -323,23 +323,57 @@ def reset_password(data: ResetPassword, request: Request, engine=Depends(auth_en
     return {'status': 'password_reset'}
 
 
-@router.post('/auth/register', status_code=201)
-def register(data: Credentials, request: Request, response: Response, engine=Depends(auth_engine)):
-    check_origin(request)
-    throttle_login(request)
-    email = str(data.email).strip().lower()
-    password_hash = hasher.hash(data.password)
-    user_id = uuid.uuid4()
+def send_verification_email(recipient, token, config):
+    sender, password, origin = config
+    message = EmailMessage()
+    message['From'] = sender
+    message['To'] = recipient
+    message['Subject'] = 'Verify your KnowSphere email'
+    message.set_content(f'Open this link within 30 minutes to complete your KnowSphere account:\n\n{origin}/#verify={token}\n\nIf you did not request this, ignore this email.')
+    with smtplib.SMTP_SSL('smtp.gmail.com', 465, timeout=10) as smtp:
+        smtp.login(sender, password)
+        smtp.send_message(message)
+
+
+def issue_registration(email, engine, config):
     try:
         with engine.begin() as connection:
-            connection.execute(User.__table__.insert().values(id=user_id, email=email, password_hash=password_hash))
-            token, csrf = create_session(connection, user_id)
+            if connection.execute(select(User.id).where(User.email == email)).first():
+                return
+            token = secrets.token_urlsafe(32)
+            from sqlalchemy.dialects.postgresql import insert
+            statement = insert(PendingRegistration).values(email=email, token_hash=hashlib.sha256(token.encode('ascii')).hexdigest(), expires_at=datetime.now(timezone.utc) + timedelta(minutes=30))
+            connection.execute(statement.on_conflict_do_update(index_elements=['email'], set_={'token_hash':statement.excluded.token_hash, 'expires_at':statement.excluded.expires_at}))
+        send_verification_email(email, token, config)
+    except Exception:
+        logging.getLogger(__name__).exception('Verification email delivery failed')
+
+
+@router.post('/auth/register', status_code=202)
+def register(data: RecoveryEmail, request: Request, background_tasks: BackgroundTasks, engine=Depends(auth_engine)):
+    check_origin(request)
+    throttle_login(request)
+    config = recovery_configuration()
+    background_tasks.add_task(issue_registration, str(data.email).strip().lower(), engine, config)
+    return {'message': 'If this address can be registered, a verification email will be sent.'}
+
+
+@router.post('/auth/verify-registration', status_code=201)
+def verify_registration(data: ResetPassword, request: Request, engine=Depends(auth_engine)):
+    check_origin(request)
+    throttle_login(request)
+    digest = hashlib.sha256(data.token.encode('ascii')).hexdigest()
+    try:
+        with engine.begin() as connection:
+            email = connection.execute(delete(PendingRegistration).where(PendingRegistration.token_hash == digest, PendingRegistration.expires_at > func.now()).returning(PendingRegistration.email)).scalar_one_or_none()
+            if email is None:
+                raise HTTPException(status_code=400, detail='This verification link is invalid or expired.')
+            connection.execute(User.__table__.insert().values(id=uuid.uuid4(), email=email, password_hash=hasher.hash(data.password)))
     except IntegrityError as error:
-        raise HTTPException(status_code=409, detail='An account with that email already exists.') from error
+        raise HTTPException(status_code=409, detail='This account could not be created. Please sign in or request a new link.') from error
     except SQLAlchemyError as error:
         raise HTTPException(status_code=503, detail='Account creation is unavailable.') from error
-    set_session_cookie(response, token)
-    return {'id': str(user_id), 'email': email, 'csrf_token': csrf}
+    return {'status': 'verified'}
 
 
 @router.post('/auth/login')
@@ -379,6 +413,35 @@ def logout(request: Request, response: Response, identity=Depends(require_csrf),
         raise HTTPException(status_code=503, detail='Sign out is unavailable.') from error
     response.delete_cookie(COOKIE, path='/', httponly=True, samesite='strict', secure=os.getenv('KNOWSPHERE_COOKIE_SECURE', 'false').lower() == 'true')
     return {'status': 'signed_out'}
+
+
+@router.delete('/auth/account')
+def delete_account(request: Request, response: Response, identity=Depends(require_csrf), engine=Depends(auth_engine)):
+    try:
+        with engine.begin() as connection:
+            user = connection.execute(select(User.id, User.email).where(User.id == identity['id']).with_for_update()).first()
+            if user is None:
+                raise HTTPException(status_code=401, detail='Sign in required.')
+            # Lock the account before removing workspaces so concurrent workspace creation cannot survive deletion.
+            connection.execute(delete(Workspace).where(Workspace.owner_id == user.id))
+            connection.execute(delete(PendingRegistration).where(PendingRegistration.email == user.email))
+            connection.execute(delete(User).where(User.id == user.id))
+    except SQLAlchemyError as error:
+        raise HTTPException(status_code=503, detail='Account deletion is unavailable.') from error
+    response.delete_cookie(COOKIE, path='/', httponly=True, samesite='strict', secure=os.getenv('KNOWSPHERE_COOKIE_SECURE', 'false').lower() == 'true')
+    return {'status': 'deleted'}
+
+
+@router.delete('/workspaces/{workspace_id}')
+def delete_workspace(workspace_id: uuid.UUID, identity=Depends(require_csrf), engine=Depends(auth_engine)):
+    try:
+        with engine.begin() as connection:
+            deleted = connection.execute(delete(Workspace).where(Workspace.id == workspace_id, Workspace.owner_id == identity['id']).returning(Workspace.id)).scalar_one_or_none()
+            if deleted is None:
+                raise HTTPException(status_code=404, detail='Workspace not found.')
+    except SQLAlchemyError as error:
+        raise HTTPException(status_code=503, detail='Workspace deletion is unavailable.') from error
+    return {'status': 'deleted'}
 
 
 @router.get('/workspaces')

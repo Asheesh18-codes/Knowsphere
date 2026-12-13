@@ -70,6 +70,14 @@ if not live_provider:
     main.app.dependency_overrides[main.get_chunks] = lambda: []
     main.app.dependency_overrides[main.get_groq_client] = lambda: object()
 
+verification_tokens = {}
+auth.recovery_configuration = lambda: ('sender@example.com', 'test-secret', 'http://localhost:3101')
+auth.send_verification_email = lambda email, token, config: verification_tokens.__setitem__(email, token)
+
+@main.app.get('/__browser_test_verification', include_in_schema=False)
+def browser_test_verification(email: str):
+    return {'token': verification_tokens.get(email)}
+
 supabase_stub = os.getenv('KNOWSPHERE_BROWSER_SUPABASE_STUB') == '1'
 if supabase_stub:
     def verify_browser_supabase_token(token):
