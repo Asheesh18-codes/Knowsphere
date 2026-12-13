@@ -10,3 +10,5 @@ frontend/.next-e2e/
 frontend/*.tsbuildinfo
 frontend/test-results/
 frontend/playwright-report/
+.env.local
+.env.*.local

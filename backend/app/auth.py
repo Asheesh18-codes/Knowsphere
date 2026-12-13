@@ -3,21 +3,27 @@ import hashlib
 import hmac
 import os
 import secrets
+import smtplib
+import logging
+from email.message import EmailMessage
 import threading
 import time
 import uuid
+from urllib.parse import urlsplit
+
+import httpx
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
-from pydantic import BaseModel, EmailStr, Field
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request, Response
+from pydantic import BaseModel, EmailStr, Field, TypeAdapter, field_validator
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
-from app.models import AuthSession, User, Workspace
+from app.models import AuthSession, PasswordResetToken, User, Workspace
 
 router = APIRouter()
 COOKIE = 'knowsphere_session'
@@ -65,6 +71,17 @@ class Credentials(BaseModel):
 
 class WorkspaceInput(BaseModel):
     name: str = Field(min_length=1, max_length=100)
+
+
+class SupabaseToken(BaseModel):
+    access_token: str = Field(min_length=1, max_length=8192)
+
+    @field_validator('access_token')
+    @classmethod
+    def validate_access_token(cls, value):
+        if not value.isascii() or any(character.isspace() or ord(character) < 33 or ord(character) == 127 for character in value):
+            raise ValueError('Invalid access token.')
+        return value
 
 
 def set_session_cookie(response: Response, token: str):
@@ -153,6 +170,157 @@ def get_owned_workspace(request: Request, workspace_header: str | None = Header(
     if owned is None:
         raise HTTPException(status_code=404, detail='Workspace not found.')
     return WorkspaceAccess(workspace_id, identity['id'])
+
+
+def verify_supabase_token(access_token: str):
+    """Verify with the configured Supabase Auth server, never by decoding alone."""
+    base = os.getenv('SUPABASE_URL', '').rstrip('/')
+    key = os.getenv('SUPABASE_PUBLISHABLE_KEY', '')
+    parsed = urlsplit(base)
+    if (parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password
+            or parsed.path or parsed.query or parsed.fragment or not key):
+        raise HTTPException(status_code=503, detail='Google sign-in is not configured.')
+    try:
+        response = httpx.get(f'{base}/auth/v1/user', headers={
+            'apikey': key, 'Authorization': f'Bearer {access_token}',
+        }, timeout=10.0, follow_redirects=False)
+    except httpx.RequestError as error:
+        raise HTTPException(status_code=503, detail='Authentication provider is unavailable.') from error
+    if response.status_code in (401, 403):
+        raise HTTPException(status_code=401, detail='Google session is invalid or expired.')
+    if response.status_code != 200:
+        raise HTTPException(status_code=503, detail='Authentication provider is unavailable.')
+    try:
+        body = response.json()
+        subject = str(uuid.UUID(body['id']))
+        email = str(TypeAdapter(EmailStr).validate_python(body['email'])).strip().lower()
+        if not body.get('email_confirmed_at'):
+            raise ValueError('Unverified email')
+    except (KeyError, TypeError, ValueError, AttributeError) as error:
+        raise HTTPException(status_code=401, detail='Provider identity is incomplete.') from error
+    return subject, email
+
+
+@router.post('/auth/supabase')
+def supabase_signin(data: SupabaseToken, request: Request, response: Response, engine=Depends(auth_engine)):
+    check_origin(request)
+    throttle_login(request)
+    subject, email = verify_supabase_token(data.access_token)
+    try:
+        with engine.begin() as connection:
+            user = connection.execute(select(User.id, User.email).where(User.auth_subject == subject)).first()
+            if user is None:
+                # An email match is not proof of ownership of a local account.
+                existing = connection.execute(select(User.id).where(User.email == email)).first()
+                if existing:
+                    raise HTTPException(status_code=409, detail='This email already has a local account. Sign in with your local password and connect Google from the workspace screen.')
+                user_id = uuid.uuid4()
+                connection.execute(User.__table__.insert().values(id=user_id, email=email, auth_subject=subject))
+                user_email = email
+            else:
+                user_id, user_email = user.id, user.email
+            token, csrf = create_session(connection, user_id)
+    except IntegrityError as error:
+        raise HTTPException(status_code=409, detail='Account already exists. Sign in locally and connect Google.') from error
+    except SQLAlchemyError as error:
+        raise HTTPException(status_code=503, detail='Sign in is unavailable.') from error
+    set_session_cookie(response, token)
+    return {'id': str(user_id), 'email': user_email, 'csrf_token': csrf}
+
+
+@router.post('/auth/supabase/link')
+def link_supabase(data: SupabaseToken, request: Request, identity=Depends(require_csrf), engine=Depends(auth_engine)):
+    subject, _ = verify_supabase_token(data.access_token)
+    try:
+        with engine.begin() as connection:
+            row = connection.execute(select(User.id, User.auth_subject).where(User.id == identity['id']).with_for_update()).first()
+            if row is None:
+                raise HTTPException(status_code=401, detail='Sign in required.')
+            if row.auth_subject is not None and row.auth_subject != subject:
+                raise HTTPException(status_code=409, detail='This account is already connected to a different Google identity.')
+            connection.execute(User.__table__.update().where(User.id == row.id).values(auth_subject=subject))
+    except IntegrityError as error:
+        raise HTTPException(status_code=409, detail='This Google identity is already connected to another account.') from error
+    except SQLAlchemyError as error:
+        raise HTTPException(status_code=503, detail='Account linking is unavailable.') from error
+    return {'status':'linked'}
+
+
+class RecoveryEmail(BaseModel):
+    email: EmailStr
+
+
+class ResetPassword(BaseModel):
+    token: str = Field(min_length=32, max_length=128, pattern=r'^[A-Za-z0-9_-]+$')
+    password: str = Field(min_length=12, max_length=128)
+
+
+def recovery_configuration():
+    sender = os.getenv('KNOWSPHERE_SMTP_USER', '').strip()
+    password = os.getenv('KNOWSPHERE_SMTP_APP_PASSWORD', '')
+    origin = os.getenv('KNOWSPHERE_RESET_ORIGIN', '').rstrip('/')
+    if not sender or not password or origin not in ('http://localhost:3000', 'http://127.0.0.1:3000'):
+        raise HTTPException(status_code=503, detail='Password recovery is not configured.')
+    return sender, password, origin
+
+
+def send_recovery_email(recipient, token, config):
+    sender, password, origin = config
+    message = EmailMessage()
+    message['From'] = sender
+    message['To'] = recipient
+    message['Subject'] = 'Reset your KnowSphere password'
+    message.set_content(f'Open this link within 30 minutes to reset your local KnowSphere password:\n\n{origin}/#reset={token}\n\nIf you did not request this, ignore this email.')
+    with smtplib.SMTP_SSL('smtp.gmail.com', 465, timeout=10) as smtp:
+        smtp.login(sender, password)
+        smtp.send_message(message)
+
+
+def issue_recovery(email, engine, config):
+    # Run for every submitted address after returning the same generic response.
+    try:
+        with engine.begin() as connection:
+            user = connection.execute(select(User.id).where(User.email == email, User.password_hash.is_not(None)).with_for_update()).first()
+            if user is None:
+                return
+            token = secrets.token_urlsafe(32)
+            connection.execute(delete(PasswordResetToken).where(PasswordResetToken.user_id == user.id))
+            connection.execute(PasswordResetToken.__table__.insert().values(token_hash=hashlib.sha256(token.encode('ascii')).hexdigest(), user_id=user.id, expires_at=datetime.now(timezone.utc) + timedelta(minutes=30)))
+        send_recovery_email(email, token, config)
+    except Exception:
+        logging.getLogger(__name__).exception('Password recovery delivery failed')
+
+
+@router.post('/auth/forgot-password')
+def forgot_password(data: RecoveryEmail, request: Request, background_tasks: BackgroundTasks, engine=Depends(auth_engine)):
+    check_origin(request)
+    throttle_login(request)
+    config = recovery_configuration()
+    background_tasks.add_task(issue_recovery, str(data.email).strip().lower(), engine, config)
+    return {'message': 'If a local account exists for that address, a reset email will be sent.'}
+
+
+@router.post('/auth/reset-password')
+def reset_password(data: ResetPassword, request: Request, engine=Depends(auth_engine)):
+    check_origin(request)
+    throttle_login(request)
+    digest = hashlib.sha256(data.token.encode('ascii')).hexdigest()
+    try:
+        with engine.begin() as connection:
+            # Lock the user first, consistent with token issuance, then consume the token.
+            user_id = connection.execute(select(PasswordResetToken.user_id).where(PasswordResetToken.token_hash == digest, PasswordResetToken.expires_at > func.now())).scalar_one_or_none()
+            if user_id is None:
+                raise HTTPException(status_code=400, detail='This reset link is invalid or expired.')
+            user = connection.execute(select(User.id).where(User.id == user_id).with_for_update()).scalar_one_or_none()
+            consumed = connection.execute(delete(PasswordResetToken).where(PasswordResetToken.token_hash == digest, PasswordResetToken.expires_at > func.now()).returning(PasswordResetToken.user_id)).scalar_one_or_none()
+            if user is None or consumed is None:
+                raise HTTPException(status_code=400, detail='This reset link is invalid or expired.')
+            connection.execute(User.__table__.update().where(User.id == user_id).values(password_hash=hasher.hash(data.password)))
+            connection.execute(delete(PasswordResetToken).where(PasswordResetToken.user_id == user_id))
+            connection.execute(delete(AuthSession).where(AuthSession.user_id == user_id))
+    except SQLAlchemyError as error:
+        raise HTTPException(status_code=503, detail='Password reset is unavailable.') from error
+    return {'status': 'password_reset'}
 
 
 @router.post('/auth/register', status_code=201)

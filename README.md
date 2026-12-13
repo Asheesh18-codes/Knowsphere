@@ -145,6 +145,60 @@ If the displayed workspace and new owner are correct, repeat the command with
 `--apply`. This changes that workspace's owner; it retains its documents. The
 command only accepts the local `knowsphere_dev` database.
 
+## Optional Google sign-in with Supabase Auth
+
+The existing local email/password sign-in remains available. Google sign-in is
+optional and is enabled only when both frontend Supabase settings are present.
+The backend verifies each submitted Supabase access token with the configured
+Supabase Auth `/auth/v1/user` endpoint; it does not trust an unverified decoded
+token. It then creates the existing KnowSphere HttpOnly session. Workspace
+ownership remains enforced by KnowSphere's PostgreSQL backend.
+
+1. Create a Supabase project and enable its Google provider. In Google Cloud,
+   create a web OAuth client and configure the Supabase callback URL and your
+   frontend origin as described in the [Supabase Google setup guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-google).
+   Add the frontend redirect `http://localhost:3000/` to Supabase's redirect
+   allow list for local development. Use the exact deployed HTTPS origin in production.
+2. Add the following to `backend/.env` and restart the backend:
+
+       SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+       SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+
+   The backend requires an HTTPS Supabase URL. Use the project's **publishable**
+   key, never a service-role or secret key.
+3. Create `frontend/.env.local` with the same project's public values and
+   restart the Next.js server:
+
+       NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+
+   `.env.local` is ignored by Git. These `NEXT_PUBLIC_` values are visible to
+   browsers. Never place Google client secrets or Supabase secret keys there.
+4. A new user may choose **Continue with Google**. If the email already belongs
+   to a local KnowSphere account, the user must first sign in with that account's
+   password, choose **Switch workspace** if needed, and select **Connect Google
+   account** on the workspace picker. Both the local session and the Google
+   identity are verified before linking. This preserves the existing user ID,
+   workspaces, documents, and conversations; matching email alone never links.
+   A Google identity already linked elsewhere cannot be transferred silently.
+
+Google-created accounts have no local password. Existing local passwords remain
+unchanged. Sign-out revokes the KnowSphere session; the frontend clears the
+Supabase browser session after the handoff. The resulting local session lasts
+up to eight hours independently of subsequent provider revocation, so this
+bridge is intended for local development and still needs a session-revocation
+strategy and security review before public deployment. The Google OAuth flow
+must be checked with an actually configured Supabase project and Google account;
+mocked tests do not validate provider configuration.
+
+## Local password recovery (development only)
+
+Local accounts can request a single-use reset link by email. Existing local account email addresses were not verified at registration: anyone controlling the registered mailbox can reset that account. Review ownership of existing accounts before enabling recovery. Google-only accounts continue to sign in and recover access through Google.
+
+Configure a dedicated Gmail sender with 2-Step Verification and an app password. Add `KNOWSPHERE_SMTP_USER`, `KNOWSPHERE_SMTP_APP_PASSWORD` and `KNOWSPHERE_RESET_ORIGIN=http://localhost:3000` to `backend/.env`; never commit or share these credentials. See `backend/.env.example`. Run `python -m alembic upgrade head` using the backend virtual environment, restart the backend and frontend, then use **Forgot password?**. The link expires after 30 minutes, works once, and resets all existing local sessions. The generic response does not confirm account existence or email delivery; check backend logs if a message does not arrive. No automatic login occurs.
+
+This SMTP and rate-limit implementation is for local development only. A durable delivery queue, distributed rate limiting, account email verification and deployment security review are needed before public use. Do not use a real Gmail password: use an app password and revoke it when no longer needed.
+
 ## Run tests
 
 ### Dedicated frontend

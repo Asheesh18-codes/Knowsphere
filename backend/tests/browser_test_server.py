@@ -70,12 +70,20 @@ if not live_provider:
     main.app.dependency_overrides[main.get_chunks] = lambda: []
     main.app.dependency_overrides[main.get_groq_client] = lambda: object()
 
+supabase_stub = os.getenv('KNOWSPHERE_BROWSER_SUPABASE_STUB') == '1'
+if supabase_stub:
+    def verify_browser_supabase_token(token):
+        if token != 'browser-test-supabase-access-token':
+            raise main.HTTPException(status_code=401, detail='Invalid test token')
+        return 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', test_email
+    auth.verify_supabase_token = verify_browser_supabase_token
+
 @main.app.get('/__browser_test_identity', include_in_schema=False)
 def browser_test_identity():
     # Each isolated browser test starts with a fresh local auth throttle.
     with auth._attempt_lock:
         auth._attempts.clear()
-    return {'kind': 'knowsphere-isolated-browser-test', 'instance_id': str(instance_id), 'workspace_id': str(workspace_id), 'email': test_email, 'provider': 'live' if live_provider else 'mock'}
+    return {'kind': 'knowsphere-isolated-browser-test', 'instance_id': str(instance_id), 'workspace_id': str(workspace_id), 'email': test_email, 'provider': 'live' if live_provider else 'mock', 'supabase_stub': supabase_stub}
 
 try:
     uvicorn.run(main.app, host='127.0.0.1', port=8001, log_level='warning')
