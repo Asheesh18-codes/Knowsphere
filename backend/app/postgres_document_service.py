@@ -2,8 +2,9 @@
 import math
 import re
 import uuid
-from pathlib import Path
 
+from pathlib import Path
+from app.graph_service import cleanup_orphan_graph, lock_graph_workspace
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 
@@ -180,6 +181,8 @@ def delete_postgres_document(engine, workspace_id, filename):
         raise ValueError("Invalid document filename.")
     with engine.begin() as con:
         _workspace(con, workspace_id)
+        lock_graph_workspace(con, workspace_id)
+
         row = con.execute(select(Document.id).where(Document.workspace_id == workspace_id, Document.filename == filename).with_for_update()).first()
         if row is None:
             raise FileNotFoundError("Document not found.")
@@ -208,5 +211,6 @@ def delete_postgres_document(engine, workspace_id, filename):
             if changed:
                 con.execute(update(ConversationMessage).where(ConversationMessage.id == message.id).values(sources=retained))
         con.execute(Document.__table__.delete().where(Document.id == row.id))
+        cleanup_orphan_graph(con, workspace_id)
     # Legacy imported files are intentionally not deleted: JSON mode uses them.
     return {"filename": filename, "chunks_removed": count, "status": "deleted"}
