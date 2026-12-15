@@ -128,14 +128,33 @@ def run(output):
             wrapper=TestEngine()
             previous_engine,previous_mode=main.get_database_engine,main.get_search_mode
             previous_overrides=main.app.dependency_overrides.copy()
-            names=('classify_question','assess_evidence','generate_answer','rewrite_followup')
+            names = (
+                    'search_postgres_chunks',
+                    'classify_question',
+                    'assess_evidence',
+                    'generate_answer',
+                    'rewrite_followup',
+                )
             original={name:getattr(main,name) for name in names}
             failures=[]
+            stage_times = {}
+
+            def timed(function, name):
+                def wrapped(*args, **kwargs):
+                    started = time.perf_counter()
+                    try:
+                        return function(*args, **kwargs)
+                    finally:
+                        elapsed = time.perf_counter() - started
+                        stage_times.setdefault(name, []).append(round(elapsed, 4))
+                return wrapped
             try:
                 main.get_database_engine=lambda:wrapper
                 main.get_search_mode=lambda:'postgres'
                 main.app.dependency_overrides[auth.auth_engine]=lambda:wrapper
-                for name in names:setattr(main,name,instrument_stage(original[name],name,failures))
+                for name in names:
+                    monitored = instrument_stage(original[name], name, failures)
+                    setattr(main, name, timed(monitored, name))
                 with TestClient(main.app,headers={'Origin':ORIGIN}) as client:
                     email=f'holdout-{uuid.uuid4().hex}@example.com'
                     con.execute(auth.User.__table__.insert().values(id=uuid.uuid4(), email=email, password_hash=auth.hasher.hash('holdout evaluation password!')))
@@ -151,7 +170,9 @@ def run(output):
                         response.raise_for_status()
                         print('Indexed',filename,flush=True)
                     for case in data['cases']:
-                        failures.clear(); start=time.monotonic()
+                        failures.clear()
+                        stage_times.clear()
+                        start = time.monotonic()
                         row={'id':case['id'],'category':case['category'],'question':case['question'],'reference':case['reference'],'expected_status':case['expected_status'],'outcome':'error'}
                         try:
                             created=client.post('/conversations',headers=headers); created.raise_for_status()
@@ -163,8 +184,22 @@ def run(output):
                                 if setup.json().get('status')!='answered':raise ValueError('Follow-up setup did not answer')
                                 row['setup_question']=case['setup_question']
                                 row['setup_answer']=setup.json()['answer']
-                                row['setup_sources']=setup.json()['sources']
-                            response=client.post(f'/conversations/{cid}/ask',headers=headers,json={'question':case['question']})
+                                row['setup_sources'] = setup.json()['sources']
+
+                                # Keep setup timings separate from the evaluated question.
+                                row['setup_stage_times_seconds'] = {
+                                    name: values[:] for name, values in stage_times.items()
+                                }
+                            stage_times.clear()
+                            question_started = time.perf_counter()
+                            response = client.post(
+                                f'/conversations/{cid}/ask',
+                                headers=headers,
+                                json={'question': case['question']},
+                            )
+                            row['question_latency_seconds'] = round(
+                                time.perf_counter() - question_started, 3
+                            )
                             if response.is_error: row['failure_detail']=api_failure(response,failures)
                             response.raise_for_status()
                             row['score']=score(case,response.json(),data['allowed_filenames'])
@@ -172,6 +207,9 @@ def run(output):
                         except Exception as error:
                             row['error']=type(error).__name__
                         row['latency_seconds']=round(time.monotonic()-start,2)
+                        row['stage_times_seconds'] = {
+                            name: values[:] for name, values in stage_times.items()
+                        }
                         report['cases'].append(row)
                         report['summary']=make_summary(report['cases'])
                         save(report,output)
