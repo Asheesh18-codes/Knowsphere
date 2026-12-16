@@ -6,6 +6,7 @@ from sqlalchemy import create_engine, select, func, update
 from sqlalchemy.exc import SQLAlchemyError
 from functools import lru_cache
 from pathlib import Path
+from app.graph_read_service import read_graph
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -42,7 +43,7 @@ app.include_router(auth_router)
 @app.middleware('http')
 async def private_response_cache_control(request, call_next):
     response = await call_next(request)
-    if request.url.path.startswith(('/auth/', '/workspaces', '/documents', '/index/', '/ask', '/conversations')):
+    if request.url.path.startswith(('/auth/', '/workspaces', '/documents', '/index/', '/ask', '/conversations', '/graph')):
         response.headers['Cache-Control'] = 'no-store'
     return response
 
@@ -152,6 +153,20 @@ def get_document(filename: str, workspace_id=Depends(get_owned_workspace)):
         raise HTTPException(
             status_code=503,
             detail="Document details could not be loaded.",
+        ) from error
+
+@app.get("/graph")
+def get_graph(workspace=Depends(get_owned_workspace)):
+    try:
+        engine = OwnedWorkspaceEngine(
+            get_database_engine(),
+            workspace,
+        )
+        return read_graph(engine, workspace.id)
+    except SQLAlchemyError as error:
+        raise HTTPException(
+            status_code=503,
+            detail="The graph is unavailable.",
         ) from error
 
 class AskRequest(BaseModel):
