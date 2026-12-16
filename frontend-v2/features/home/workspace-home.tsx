@@ -107,9 +107,9 @@ export function WorkspaceHome({
             <Share2 size={17} /> Knowledge Graph
           </div>
 
-          <a className={styles.navItem} href="#ask">
+          <Link className={styles.navItem} href="/chat">
             <CircleHelp size={17} /> Ask KnowSphere
-          </a>
+          </Link>
         </nav>
 
         <div className={styles.sidebarBottom}>
