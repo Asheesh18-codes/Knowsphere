@@ -1,0 +1,156 @@
+.page {
+  min-height: 100vh;
+  padding: 32px;
+  background:
+    radial-gradient(circle at 50% 100%, #e4dff1, transparent 38%),
+    #faf8f5;
+  color: var(--ks-void);
+  font-family: var(--ks-font-ui);
+}
+
+.header {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.header a {
+  display: inline-flex;
+  text-decoration: none;
+}
+
+.card {
+  width: min(100%, 430px);
+  margin: clamp(48px, 9vh, 100px) auto 40px;
+  padding: 38px;
+  border: 1px solid #e7e2e4;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 20px 60px #1d15350b;
+  text-align: center;
+}
+
+.card h1 {
+  margin: 0;
+  font-family: var(--ks-font-display);
+  font-size: 38px;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+.subtitle {
+  margin: 10px 0 26px;
+  color: #777382;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+  text-align: left;
+}
+
+.form label {
+  display: grid;
+  gap: 7px;
+  color: #494552;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.form input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid #e1dfe3;
+  border-radius: 8px;
+  background: white;
+  color: var(--ks-void);
+}
+
+.form small {
+  color: #777382;
+  font-size: 11px;
+}
+
+.form button,
+.google {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.form button {
+  border: 0;
+  background: var(--ks-void);
+  color: white;
+}
+
+.google {
+  border: 1px solid #e1dfe3;
+  background: white;
+  color: var(--ks-void);
+}
+
+.google span {
+  margin-right: 8px;
+  color: #4285f4;
+}
+
+.form button:disabled,
+.google:disabled {
+  opacity: 0.6;
+}
+
+.divider {
+  margin: 20px 0;
+  color: #918b9b;
+  font-size: 10px;
+}
+
+.back {
+  margin: 22px 0 0;
+  font-size: 12px;
+}
+
+.back a,
+.success a {
+  color: #7160ac;
+  text-decoration: none;
+}
+
+.error,
+.success {
+  margin: 0 0 18px;
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.error {
+  background: #fff0f0;
+  color: #943c3c;
+}
+
+.success {
+  background: #f3effb;
+  color: #514572;
+}
+
+.success h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+@media (max-width: 767px) {
+  .page {
+    padding: 24px;
+  }
+
+  .card {
+    margin-top: 48px;
+    padding: 28px 22px;
+  }
+}

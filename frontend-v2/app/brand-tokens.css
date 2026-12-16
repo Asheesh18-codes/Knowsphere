@@ -1,0 +1,40 @@
+:root {
+  --ks-void: #11131a;
+  --ks-surface: #1b1d28;
+  --ks-orbit: #8070b5;
+  --ks-mist: #d0c4ff;
+  --ks-paper: #f4f0e9;
+
+  --ks-font-display: var(--font-instrument), Georgia, serif;
+  --ks-font-ui: var(--font-geist), Arial, sans-serif;
+  --ks-font-mono: var(--font-geist-mono), monospace;
+
+  --ks-radius-sm: 8px;
+  --ks-radius-md: 12px;
+  --ks-radius-lg: 18px;
+}
+
+.ks-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ks-void);
+  white-space: nowrap;
+}
+
+.ks-logo--inverse {
+  color: #ffffff;
+}
+
+.ks-logo__mark {
+  width: 42px;
+  height: 42px;
+  flex: none;
+}
+
+.ks-logo__wordmark {
+  font-family: var(--ks-font-display);
+  font-size: 29px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}

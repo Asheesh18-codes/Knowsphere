@@ -7,7 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from functools import lru_cache
 from pathlib import Path
 from app.graph_read_service import read_graph
-
+from types import SimpleNamespace
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request
 from groq import Groq, GroqError
@@ -154,6 +154,74 @@ def get_document(filename: str, workspace_id=Depends(get_owned_workspace)):
             status_code=503,
             detail="Document details could not be loaded.",
         ) from error
+
+@app.get("/documents/{filename}/citation/{chunk_id}")
+def get_document_citation(
+    filename: str,
+    chunk_id: str,
+    document_id: uuid.UUID,
+    workspace=Depends(get_owned_workspace),
+):
+    """Return a cited passage and its document within the selected workspace."""
+    if get_search_mode() != "postgres":
+        raise HTTPException(
+            status_code=400,
+            detail="Citation navigation requires PostgreSQL search.",
+        )
+
+    try:
+        engine = OwnedWorkspaceEngine(get_database_engine(), workspace)
+
+        with engine.connect() as connection:
+            row = connection.execute(
+                select(
+                    Document,
+                    DocumentChunk.source_chunk_id.label("citation_chunk_id"),
+                    DocumentChunk.heading.label("citation_heading"),
+                    DocumentChunk.page_number.label("citation_page_number"),
+                    DocumentChunk.content.label("citation_text"),
+                )
+                .join(DocumentChunk, DocumentChunk.document_id == Document.id)
+                .where(
+                    Document.workspace_id == workspace.id,
+                    Document.id == document_id,
+                    Document.filename == filename,
+                    DocumentChunk.source_chunk_id == chunk_id,
+                )
+            ).mappings().first()
+
+            if row is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail="Citation source is no longer available.",
+                )
+
+            # Reuse the document service's handling of imported source files.
+            from app.postgres_document_service import _source
+
+            document = SimpleNamespace(**row)
+
+            return {
+                "filename": document.filename,
+                "title": document.title,
+                "content": _source(document),
+                "unextractable_pages": document.unextractable_pages,
+                "citation": {
+                    "chunk_id": row["citation_chunk_id"],
+                    "heading": row["citation_heading"],
+                    "page_number": row["citation_page_number"],
+                    "text": row["citation_text"],
+                },
+            }
+
+    except HTTPException:
+        raise
+    except (OSError, UnicodeError, RuntimeError, SQLAlchemyError) as error:
+        raise HTTPException(
+            status_code=503,
+            detail="Citation source could not be loaded.",
+        ) from error
+
 
 @app.get("/graph")
 def get_graph(workspace=Depends(get_owned_workspace)):

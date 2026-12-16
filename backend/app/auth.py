@@ -259,7 +259,12 @@ def recovery_configuration():
     sender = os.getenv('KNOWSPHERE_SMTP_USER', '').strip()
     password = os.getenv('KNOWSPHERE_SMTP_APP_PASSWORD', '')
     origin = os.getenv('KNOWSPHERE_RESET_ORIGIN', '').rstrip('/')
-    if not sender or not password or origin not in ('http://localhost:3000', 'http://127.0.0.1:3000'):
+    if not sender or not password or origin not in (
+        'http://localhost:3000',
+        'http://127.0.0.1:3000',
+        'http://localhost:3001',
+        'http://127.0.0.1:3001',
+    ):
         raise HTTPException(status_code=503, detail='Password recovery is not configured.')
     return sender, password, origin
 

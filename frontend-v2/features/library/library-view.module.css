@@ -1,0 +1,433 @@
+.shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  background: #fbf9f6;
+  color: var(--ks-void);
+  font-family: var(--ks-font-ui);
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 16px;
+  border-right: 1px solid #e9e5e3;
+  background: #faf8f5;
+}
+
+.workspaceName,
+.eyebrow {
+  color: #91869e;
+  font-family: var(--ks-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.workspaceName {
+  overflow: hidden;
+  margin: 32px 8px 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav {
+  display: grid;
+  gap: 4px;
+}
+
+.nav a,
+.nav span {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: #595463;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.nav [aria-disabled="true"] {
+  opacity: 0.45;
+}
+
+.nav .active {
+  background: #eeeaf8;
+  color: #6c58a7;
+  font-weight: 600;
+}
+
+.account {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+  padding: 18px 8px 0;
+  border-top: 1px solid #e9e5e3;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.account > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.account button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #7865a9;
+  font-size: 11px;
+}
+
+.main {
+  min-width: 0;
+  padding: 54px clamp(24px, 5vw, 72px) 80px;
+}
+
+.header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.header h1 {
+  margin: 10px 0 6px;
+  font-family: var(--ks-font-display);
+  font-size: 52px;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+.header p:not(.eyebrow) {
+  margin: 0;
+  color: #8d8794;
+  font-size: 13px;
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #8170b5;
+  color: white;
+}
+
+.dropzone {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 34px;
+  padding: 20px;
+  border: 1px dashed #b9aadf;
+  border-radius: 12px;
+  background: #f8f5fc;
+  color: #7969aa;
+}
+
+.dropzone div {
+  flex: 1;
+}
+
+.dropzone strong {
+  font-size: 13px;
+}
+
+.dropzone p {
+  margin: 6px 0 0;
+  color: #9891a2;
+  font-size: 11px;
+}
+
+.dropzone button,
+.toolbar button,
+.toolbar select,
+.actions button {
+  padding: 9px 11px;
+  border: 1px solid #e5e1e5;
+  border-radius: 8px;
+  background: #fff;
+  color: #625c6c;
+  font-size: 12px;
+}
+
+.uploadPanel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid #e8e1f1;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 13px;
+}
+
+.uploadPanel p {
+  margin: 6px 0 0;
+  color: #827b8b;
+  font-size: 12px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 28px;
+}
+
+.search {
+  display: flex;
+  min-width: 220px;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid #e5e1e5;
+  border-radius: 8px;
+  background: white;
+  color: #9b95a3;
+}
+
+.search input {
+  width: 100%;
+  min-height: 40px;
+  border: 0;
+  outline: 0;
+  color: var(--ks-void);
+}
+
+.resultCount {
+  margin: 24px 0 12px;
+  color: #96909e;
+  font-size: 11px;
+}
+
+.list,
+.grid {
+  display: grid;
+  gap: 10px;
+}
+
+.grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.document {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #eae6e6;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.grid .document {
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+.fileIcon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  place-items: center;
+  border-radius: 9px;
+  background: #f0ecf9;
+  color: #7968b1;
+}
+
+.documentInfo {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 7px;
+}
+
+.documentName {
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ks-void);
+  font-weight: 600;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.documentInfo small {
+  color: #9992a0;
+  font-size: 11px;
+}
+
+.status {
+  color: #5d9276;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.empty {
+  padding: 32px;
+  border: 1px solid #eae6e6;
+  border-radius: 10px;
+  background: white;
+  color: #8b8592;
+  text-align: center;
+}
+
+.error,
+.notice,
+.warning {
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.error,
+.warning {
+  background: #fff0f0;
+  color: #943c3c;
+}
+
+.notice {
+  background: #f0ebfb;
+  color: #5f508f;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #11131a99;
+}
+
+.modal {
+  width: min(820px, 100%);
+  max-height: 85vh;
+  overflow: auto;
+  padding: 28px;
+  border-radius: 14px;
+  background: white;
+}
+
+.modal header {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.modal header button {
+  align-self: start;
+  border: 0;
+  background: transparent;
+  color: #6d6675;
+}
+
+.modal h2 {
+  margin: 8px 0;
+  font-family: var(--ks-font-display);
+  font-size: 32px;
+  font-weight: 400;
+}
+
+.modal header p:last-child {
+  color: #918b9b;
+  font-size: 12px;
+}
+
+.modal pre {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-family: var(--ks-font-ui);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+@media (max-width: 1023px) {
+  .shell {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .shell {
+    display: block;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    gap: 12px;
+    padding: 18px 20px;
+  }
+
+  .workspaceName,
+  .account {
+    display: none;
+  }
+
+  .nav {
+    display: flex;
+    overflow-x: auto;
+  }
+
+  .nav a,
+  .nav span {
+    flex: none;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+
+  .main {
+    padding: 30px 20px 70px;
+  }
+
+  .header h1 {
+    font-size: 42px;
+  }
+
+  .dropzone,
+  .uploadPanel {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .document {
+    flex-wrap: wrap;
+  }
+}
