@@ -15,8 +15,9 @@ from pydantic import BaseModel, Field, field_validator
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi import File, UploadFile
+from groq import RateLimitError
 
-
+from app.graph_build_service import build_graph_for_chunk
 from app.embedding_service import EMBEDDING_MODEL
 from app.models import Document, DocumentChunk, Workspace, Conversation, ConversationMessage
 from app.postgres_search_service import search_postgres_chunks
@@ -309,6 +310,56 @@ def get_groq_client():
 
     return Groq()
 
+class GraphBuildRequest(BaseModel):
+    document_id: uuid.UUID
+    chunk_id: uuid.UUID
+
+
+@app.post("/graph/build/chunk")
+def build_graph_chunk(
+    request: GraphBuildRequest,
+    workspace=Depends(get_owned_workspace),
+):
+    """
+    Manually extract relationships from one passage.
+
+    The selected passage is sent to Groq.
+    """
+    try:
+        engine = OwnedWorkspaceEngine(get_database_engine(), workspace)
+        client = get_groq_client()
+
+        return build_graph_for_chunk(
+            engine=engine,
+            workspace_id=workspace.id,
+            document_id=request.document_id,
+            chunk_id=request.chunk_id,
+            client=client,
+        )
+
+    except RateLimitError as error:
+        raise HTTPException(
+            status_code=429,
+            detail="Graph extraction is rate limited. Try again later.",
+        ) from error
+
+    except GroqError as error:
+        raise HTTPException(
+            status_code=502,
+            detail="The graph extraction provider is unavailable.",
+        ) from error
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=409,
+            detail="The source is unavailable, changed, or could not be extracted.",
+        ) from error
+
+    except SQLAlchemyError as error:
+        raise HTTPException(
+            status_code=503,
+            detail="The graph could not be saved.",
+        ) from error
 
 def select_search_chunks(
     chunks: list[dict],

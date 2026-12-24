@@ -103,9 +103,9 @@ export function WorkspaceHome({
             <FolderOpen size={17} /> Collections
           </div>
 
-          <div className={styles.navItem} aria-disabled="true">
+          <Link className={styles.navItem} href="/graph">
             <Share2 size={17} /> Knowledge Graph
-          </div>
+          </Link>
 
           <Link className={styles.navItem} href="/chat">
             <CircleHelp size={17} /> Ask KnowSphere

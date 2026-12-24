@@ -6,7 +6,7 @@ export default defineConfig({
   reporter: "list",
 
   use: {
-    baseURL: "http://127.0.0.1:3001",
+    baseURL: "http://127.0.0.1:3107",
     trace: "retain-on-failure",
   },
 
