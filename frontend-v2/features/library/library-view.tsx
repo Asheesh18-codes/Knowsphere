@@ -21,6 +21,7 @@ import type {
   DocumentPreview,
   LibraryDocument,
 } from "./library-controller";
+import { GraphReview } from "./graph-review";
 import styles from "./library-view.module.css";
 
 type Props = {
@@ -87,6 +88,7 @@ export function LibraryView(props: Props) {
   const [type, setType] = useState("all");
   const [sort, setSort] = useState("recent");
   const [view, setView] = useState<"list" | "grid">("list");
+  const [reviewFilename, setReviewFilename] = useState<string | null>(null);
 
   const uploadBusy = uploadState === "checking" || uploadState === "uploading";
 
@@ -141,8 +143,12 @@ export function LibraryView(props: Props) {
           <Link href="/home"><Home size={17} /> Home</Link>
           <span className={styles.active}><FileText size={17} /> My Library</span>
           <span aria-disabled="true"><FolderOpen size={17} /> Collections</span>
-          <span aria-disabled="true"><Share2 size={17} /> Knowledge Graph</span>
-          <Link href="/home#ask"><Search size={17} /> Ask KnowSphere</Link>
+          <Link href="/graph">
+            <Share2 size={17} /> The Living Atlas
+          </Link>
+          <Link href="/chat">
+            <Search size={17} /> Ask KnowSphere
+          </Link>
         </nav>
 
         <div className={styles.account}>
@@ -331,6 +337,15 @@ export function LibraryView(props: Props) {
                 </span>
 
                 <div className={styles.actions}>
+                  {document.status === "ready" && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setReviewFilename(document.filename)}
+                    >
+                      Build Atlas
+                    </button>
+                  )}
                   <button
                     type="button"
                     disabled={busy}
@@ -392,6 +407,14 @@ export function LibraryView(props: Props) {
             <pre>{preview.content}</pre>
           </section>
         </div>
+      )}
+      {reviewFilename && (
+        <GraphReview
+          filename={reviewFilename}
+          workspaceId={workspace.id}
+          identity={identity}
+          onClose={() => setReviewFilename(null)}
+        />
       )}
     </div>
   );

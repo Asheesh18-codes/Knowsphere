@@ -1,6 +1,6 @@
 import uuid
 
-import app.graph_build_service as graph_build
+import app.graph_review_service as graph_review
 from tests.test_auth_workspace_isolation import environment, register, workspace
 from tests.test_graph_constraints import add_document_and_chunk
 
@@ -44,7 +44,7 @@ def test_graph_build_api_checks_csrf_and_workspace(
         assert text == "Test passage."
         return []
 
-    monkeypatch.setattr(graph_build, "extract_relationships", fake_extract)
+    monkeypatch.setattr(graph_review, "extract_relationships", fake_extract)
 
     import app.main as main
 

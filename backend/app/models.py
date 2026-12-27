@@ -22,6 +22,57 @@ class Base(DeclarativeBase):
     pass
 
 
+class GraphCandidate(Base):
+    """An extracted relationship awaiting an explicit workspace-owner decision."""
+
+    __tablename__ = "graph_candidates"
+
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["document_id", "workspace_id"],
+            ["documents.id", "documents.workspace_id"],
+            ondelete="CASCADE",
+            name="fk_graph_candidates_document_workspace",
+        ),
+        ForeignKeyConstraint(
+            ["chunk_id", "document_id"],
+            ["document_chunks.id", "document_chunks.document_id"],
+            ondelete="CASCADE",
+            name="fk_graph_candidates_chunk_document",
+        ),
+        UniqueConstraint(
+            "chunk_id", "source_digest", "candidate_digest",
+            name="uq_graph_candidate_content",
+        ),
+        CheckConstraint(
+            "status IN ('pending', 'approved', 'rejected')",
+            name="ck_graph_candidate_status",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    workspace_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("workspaces.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    document_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    chunk_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    source_digest: Mapped[str] = mapped_column(String(64), nullable=False)
+    candidate_digest: Mapped[str] = mapped_column(String(64), nullable=False)
+    relationship: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    extraction_version: Mapped[str] = mapped_column(String(100), nullable=False)
+    status: Mapped[str] = mapped_column(
+        String(16), nullable=False, server_default="pending"
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
 class User(Base):
     __tablename__ = "users"
 

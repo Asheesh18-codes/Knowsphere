@@ -105,6 +105,8 @@ Do not commit `.env` or share your key or database credentials.
 
 ### 4. Apply database migrations
 
+The Living Atlas review workflow requires the latest migration. It adds pending graph candidates; it does not run extraction or send documents to an external provider.
+
 From the `backend` folder:
 
     .\.venv\Scripts\python.exe -m alembic upgrade head
@@ -112,6 +114,8 @@ From the `backend` folder:
 The first upload or question downloads the local embedding model if it is not
 already available. Existing database documents and workspace ownership are not
 automatically changed by the migration.
+
+In `frontend-v2`, open My Library and select **Build Atlas** on a ready document. Extraction sends each selected passage to Groq. Review the quoted evidence and full passage, then choose **Add to Atlas** or **Dismiss**. Pending candidates persist across reloads; the per-passage progress shown in the dialog lasts for that open session. If extraction stops because of a rate limit or provider error, retry the failed passage. Existing approved graph edges are not replaced by re-extraction. The older `/graph/build/chunk` endpoint now also creates review candidates instead of directly saving relationships.
 
 ### 5. Start the application
 

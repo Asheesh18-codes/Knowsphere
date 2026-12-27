@@ -17,7 +17,13 @@ from fastapi.staticfiles import StaticFiles
 from fastapi import File, UploadFile
 from groq import RateLimitError
 
-from app.graph_build_service import build_graph_for_chunk
+from app.graph_review_service import (
+    SourceUnavailable,
+    decide_candidate,
+    document_passages,
+    extract_candidates,
+    list_candidates,
+)
 from app.embedding_service import EMBEDDING_MODEL
 from app.models import Document, DocumentChunk, Workspace, Conversation, ConversationMessage
 from app.postgres_search_service import search_postgres_chunks
@@ -315,27 +321,127 @@ class GraphBuildRequest(BaseModel):
     chunk_id: uuid.UUID
 
 
+class GraphDecision(BaseModel):
+    decision: str
+
+
+@app.get('/graph/review/documents/{filename}')
+def graph_document_passages(
+    filename: str,
+    workspace=Depends(get_owned_workspace),
+):
+    try:
+        engine = OwnedWorkspaceEngine(get_database_engine(), workspace)
+        return document_passages(engine, workspace.id, filename)
+    except SourceUnavailable as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except SQLAlchemyError as error:
+        raise HTTPException(
+            status_code=503,
+            detail='Document passages are unavailable.',
+        ) from error
+
+
+@app.get('/graph/review/documents/{document_id}/candidates')
+def graph_document_candidates(
+    document_id: uuid.UUID,
+    workspace=Depends(get_owned_workspace),
+):
+    try:
+        engine = OwnedWorkspaceEngine(get_database_engine(), workspace)
+        return list_candidates(engine, workspace.id, document_id)
+    except SourceUnavailable as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except SQLAlchemyError as error:
+        raise HTTPException(
+            status_code=503,
+            detail='Candidates are unavailable.',
+        ) from error
+
+
+@app.post('/graph/review/extract')
+def graph_extract_candidate(
+    request: GraphBuildRequest,
+    workspace=Depends(get_owned_workspace),
+):
+    try:
+        engine = OwnedWorkspaceEngine(get_database_engine(), workspace)
+        return extract_candidates(
+            engine,
+            workspace.id,
+            request.document_id,
+            request.chunk_id,
+            get_groq_client(),
+        )
+    except RateLimitError as error:
+        raise HTTPException(
+            status_code=429,
+            detail='Extraction is rate limited. Retry this passage later.',
+        ) from error
+    except GroqError as error:
+        raise HTTPException(
+            status_code=502,
+            detail='Extraction provider is unavailable. Retry this passage.',
+        ) from error
+    except SourceUnavailable as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except ValueError as error:
+        raise HTTPException(
+            status_code=422,
+            detail='The extraction response was invalid. Retry this passage.',
+        ) from error
+    except SQLAlchemyError as error:
+        raise HTTPException(status_code=503, detail='Candidates could not be saved.') from error
+
+
+@app.post('/graph/review/candidates/{candidate_id}/decision')
+def graph_review_candidate(
+    candidate_id: uuid.UUID,
+    request: GraphDecision,
+    workspace=Depends(get_owned_workspace),
+):
+    if request.decision not in ('approved', 'rejected'):
+        raise HTTPException(status_code=422, detail='Choose approved or rejected.')
+    try:
+        engine = OwnedWorkspaceEngine(get_database_engine(), workspace)
+        return decide_candidate(engine, workspace.id, candidate_id, request.decision)
+    except SourceUnavailable as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except SQLAlchemyError as error:
+        raise HTTPException(
+            status_code=503,
+            detail='Candidate could not be reviewed.',
+        ) from error
+
+
 @app.post("/graph/build/chunk")
 def build_graph_chunk(
     request: GraphBuildRequest,
     workspace=Depends(get_owned_workspace),
 ):
     """
-    Manually extract relationships from one passage.
+    Manually extract review candidates from one passage.
 
-    The selected passage is sent to Groq.
+    The selected passage is sent to Groq. No relationship is saved until
+    its candidate is approved through the review endpoint.
     """
     try:
         engine = OwnedWorkspaceEngine(get_database_engine(), workspace)
         client = get_groq_client()
 
-        return build_graph_for_chunk(
+        result = extract_candidates(
             engine=engine,
             workspace_id=workspace.id,
             document_id=request.document_id,
             chunk_id=request.chunk_id,
             client=client,
         )
+        return {
+            "document_id": str(request.document_id),
+            "chunk_id": str(request.chunk_id),
+            "relationships_extracted": result["extracted"],
+            "new_candidates": result["new_candidates"],
+        }
 
     except RateLimitError as error:
         raise HTTPException(
